@@ -99,7 +99,7 @@ print("KILL-TEST A — SENSOR-derived anomaly vs map (real sensors, real map)")
 print("=" * 72)
 sub = np.arange(0, n, 5)                         # 2 Hz
 bn, be, bd = (np.ravel(x) for x in
-              ppigrf.igrf(lat_s[sub], lon_s[sub], alt_s[sub] / 1000.0, datetime(2021, 12, 13)))
+              ppigrf.igrf(lon_s[sub], lat_s[sub], alt_s[sub] / 1000.0, datetime(2021, 12, 13)))
 igrf_total = np.sqrt(bn**2 + be**2 + bd**2)
 anom_sub = m1c[idx][sub] - igrf_total - diu[idx][sub]     # THE measured anomaly
 
@@ -134,7 +134,7 @@ print("=" * 72)
 # the first third of the segment (calibration window), then navigate on the rest.
 hz = np.arange(0, n, 10)                          # 1 Hz
 bn1, be1, bd1 = (np.ravel(x) for x in
-                 ppigrf.igrf(lat_s[hz], lon_s[hz], alt_s[hz] / 1000.0, datetime(2021, 12, 13)))
+                 ppigrf.igrf(lon_s[hz], lat_s[hz], alt_s[hz] / 1000.0, datetime(2021, 12, 13)))
 anom_1hz = m1c[idx][hz] - np.sqrt(bn1**2 + be1**2 + bd1**2) - diu[idx][hz]
 mv_1hz = np.array([sample_on(cont_raw, a, o) for a, o in zip(lat_s[hz], lon_s[hz])])
 cal_m = np.arange(0, len(hz) // 3)

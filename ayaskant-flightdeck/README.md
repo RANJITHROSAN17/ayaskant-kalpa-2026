@@ -1,8 +1,13 @@
 # AYASKANT FLIGHT DECK — real-data flight simulator
 
-**Double-click `index.html`.** A game-style flight deck that replays the **real
-USAF/MIT benchmark flights** with the real navigation tracks and the **real,
-measured detection times**.
+**Double-click `index.html`.** A game-style flight deck that replays archived
+USAF/MIT benchmark tracks and timelines.
+
+> **Status notice:** This visualizer reflects the legacy benchmark, whose IGRF
+> preprocessing used the recorded reference positions. It does not visualize results
+> from the revised GPS-denied estimator and should not be used as evidence of
+> end-to-end satellite-independent navigation until regenerated. See
+> [`kalpa-ayaskant/code/GPS_DENIED_VALIDATION.md`](../kalpa-ayaskant/code/GPS_DENIED_VALIDATION.md).
 
 ## What you get
 

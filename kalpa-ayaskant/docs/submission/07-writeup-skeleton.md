@@ -1,6 +1,8 @@
 # 07 · WRITE-UP SKELETON — ≤ 1,000 words (submission deliverable)
 
-*Format: paste into the Unstop template. Word budgets in brackets are hard. Pre-written framing is in quote blocks — adapt, don't rewrite. Every number comes from `06-evidence-bank.md` / `results/`. AI-assisted drafting must be disclosed per `10-declaration-ai-disclosure.md`.*
+*Draft template only—not submission-ready. Verify against the official challenge brief and update after the build window. Do not reuse claims below verbatim.*
+
+> **Validation hold (8 Dec 2026):** the committed real-flight report is an archived legacy run (reference-position IGRF correction and incorrect ppigrf coordinate order). The revised GPS-denied-after-initial-fix path has no regenerated real-data metrics yet. Replace every performance/novelty claim with verified results after the rerun; disclose pre-kickoff work exactly. See `../../code/GPS_DENIED_VALIDATION.md`.
 
 ---
 

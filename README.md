@@ -37,7 +37,9 @@ GNSS can be jammed or spoofed; inertial navigation drifts; magnetic-map matching
 
 ## Results snapshot
 
-The shipped report evaluates magnetic-aided navigation against INS on six benchmark segments from the USAF/MIT AIA open-flight dataset and Ottawa magnetic maps. S1–S4 are development-influenced; **S5 is a held-out segment and S6 is an unseen held-out flight**. The main position metric is horizontal error as a percentage of distance travelled.
+**Status correction (8 Dec 2026): the numbers below are an archived baseline, not proof of GPS-denied end-to-end navigation.** The earlier runner used recorded reference coordinates for per-sample IGRF core-field correction and passed latitude/longitude to `ppigrf` in the wrong order. The estimator has now been changed to iterate IGRF at its INS/MagNav estimated positions using the documented API order, but the real-flight report has not yet been regenerated with those fixes. Raw flights are not included in this checkout, so the revised method has no verified benchmark numbers yet. See [GPS-denied evaluation protocol](kalpa-ayaskant/code/GPS_DENIED_VALIDATION.md).
+
+The archived report evaluates six USAF/MIT AIA flight segments against INS. S1–S4 were development-influenced; S5 is a held-out segment and S6 an unseen held-out flight. Its main position metric is horizontal error as a percentage of distance travelled. **Do not quote these archived values as results of the revised GPS-denied pipeline.**
 
 | Segment | Evaluation | INS error | Magnetic-aided error | Reported comparison |
 |---|---|---:|---:|---:|
@@ -59,8 +61,8 @@ Open these files in a modern browser; they are self-contained and work locally:
 | Experience | What it shows | Evidence status |
 |---|---|---|
 | [Ayaskant concept demo](ayaskant-poc-demo/index.html) | Interactive spoofing scenarios, sensor disagreement, detection statistics, and an UNKNOWN/abstain path | **Synthetic world**; explanation only, not benchmark evidence |
-| [Flight Deck](ayaskant-flightdeck/index.html) | Real benchmark flight tracks and measured benchmark timelines, with a 2D/3D replay | Visualization of shipped results; does not rerun the estimator |
-| [Benchmark comparison](ayaskant-comparison.html) | A visual comparison of selected project and published results | Curated summary; consult cited source material |
+| [Flight Deck](ayaskant-flightdeck/index.html) | Archived benchmark flight tracks and timelines, with a 2D/3D replay | Legacy visualization; not a rerun of the revised GPS-denied estimator |
+| [Benchmark comparison](ayaskant-comparison.html) | A visual comparison of selected project and published results | Archived claims; not current GPS-denied evidence |
 | [War-room dashboard](kalpa-ayaskant/dashboard.html) | Project overview and hackathon planning materials | Planning/dashboard view |
 
 ### Reproduce the benchmark
@@ -96,8 +98,9 @@ node test-sim.js
 └── kalpa-ayaskant/
     ├── dashboard.html               project dashboard
     ├── code/
-    │   ├── run_full_test_suite.py   benchmark entry point of record
-    │   ├── results/                 report, machine-readable results, figures
+    │   ├── run_full_test_suite.py   experimental GPS-denied benchmark runner
+    │   ├── GPS_DENIED_VALIDATION.md  evaluation protocol, assumptions, and status
+    │   ├── results/                 archived report/results pending rerun
     │   ├── src/                      navigation, metrics, and fault-injection code
     │   └── specs/PARAKH_spec.md     integrity-system design
     ├── docs/                        technical design, strategy, evidence, submissions
@@ -109,7 +112,7 @@ node test-sim.js
 
 - **Not certified and not for operational navigation.** This is a hackathon research prototype, not an avionics system, safety case, or flight-ready GPS replacement.
 - **Fault injection is not RF testing.** Attack experiments alter data in software; they do not transmit or validate real-world GNSS interference.
-- **A demo is not evidence.** The concept demo is synthetic. Use the Python report for measured benchmark claims and keep its development/hold-out distinction intact.
+- **A demo is not evidence.** The concept demo is synthetic. The checked-in benchmark report is an archived run with reference-position IGRF preprocessing; do not cite it as GPS-denied end-to-end evidence. The revised estimator assumes one known initial fix, then uses INS/MagNav estimates; fresh held-out results and convergence checks are pending.
 - **Data rights are separate from code rights.** Raw DAF-MIT flight data is not redistributed. Users fetch it from the source and are responsible for its access terms; maps and other third-party materials retain their own licenses.
 - **Reproducibility matters.** Fixed seeds and a machine-readable results file support reruns, but results depend on the frozen code, data, maps, and stated evaluation protocol.
 

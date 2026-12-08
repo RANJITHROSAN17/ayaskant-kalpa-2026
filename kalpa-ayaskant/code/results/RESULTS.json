@@ -3,7 +3,7 @@
   {
    "seg": "S1",
    "flight": "Flt1002",
-   "label": "Renfrew free-fly, 557 m (map 555 m, dz\u22480)",
+   "label": "Renfrew free-fly, 557 m (map 555 m, dz≈0)",
    "holdout": false,
    "ins_pct": 1.1979577725001824,
    "mag_pct": 0.08592301623293722,
@@ -41,7 +41,7 @@
     },
     {
      "attack": "jamming",
-     "gps_err_end_m": NaN,
+     "gps_err_end_m": null,
      "detect_s": 0.0,
      "class": "GNSS_LOST",
      "expected": "GNSS_LOST",
@@ -115,7 +115,7 @@
     },
     {
      "attack": "jamming",
-     "gps_err_end_m": NaN,
+     "gps_err_end_m": null,
      "detect_s": 0.0,
      "class": "GNSS_LOST",
      "expected": "GNSS_LOST",
@@ -151,7 +151,7 @@
   {
    "seg": "S3",
    "flight": "Flt1007",
-   "label": "Perth free-fly, 799 m (map 800 m, dz\u22480)",
+   "label": "Perth free-fly, 799 m (map 800 m, dz≈0)",
    "holdout": false,
    "ins_pct": 0.013653619723618624,
    "mag_pct": 0.017730771630389365,
@@ -189,7 +189,7 @@
     },
     {
      "attack": "jamming",
-     "gps_err_end_m": NaN,
+     "gps_err_end_m": null,
      "detect_s": 0.0,
      "class": "GNSS_LOST",
      "expected": "GNSS_LOST",
@@ -225,7 +225,7 @@
   {
    "seg": "S4",
    "flight": "Flt2001",
-   "label": "Renfrew free-fly, 3100 m (map 555 m \u2014 HARD CASE)",
+   "label": "Renfrew free-fly, 3100 m (map 555 m — HARD CASE)",
    "holdout": false,
    "ins_pct": 0.4487636413997369,
    "mag_pct": 0.34165977062532715,
@@ -263,7 +263,7 @@
     },
     {
      "attack": "jamming",
-     "gps_err_end_m": NaN,
+     "gps_err_end_m": null,
      "detect_s": 0.0,
      "class": "GNSS_LOST",
      "expected": "GNSS_LOST",
@@ -337,7 +337,7 @@
     },
     {
      "attack": "jamming",
-     "gps_err_end_m": NaN,
+     "gps_err_end_m": null,
      "detect_s": 0.0,
      "class": "GNSS_LOST",
      "expected": "GNSS_LOST",
@@ -411,7 +411,7 @@
     },
     {
      "attack": "jamming",
-     "gps_err_end_m": NaN,
+     "gps_err_end_m": null,
      "detect_s": 0.0,
      "class": "GNSS_LOST",
      "expected": "GNSS_LOST",
@@ -444,5 +444,9 @@
     "note": "cross-flight calibration (fitted on Flt1002, same airframe)"
    }
   }
- ]
+ ],
+ "status": "ARCHIVED LEGACY: not a GPS-denied end-to-end evaluation",
+ "gps_denied_evidence": false,
+ "status_note": "The archived run used recorded reference latitude/longitude for per-sample IGRF correction and called ppigrf with coordinates in the wrong order. Regenerate with the revised estimator before citing GPS-denied performance; see ../GPS_DENIED_VALIDATION.md.",
+ "reference_coordinates_used_for_navigation_estimation": true
 }

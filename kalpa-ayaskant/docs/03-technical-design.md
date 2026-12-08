@@ -1,6 +1,8 @@
 # 03 · TECHNICAL DESIGN — Ayaskant / PARAKH
 
-*This is the engineering truth of the project. The write-up and deck are views of this document.*
+*Target architecture and design intent—not a claim that every block is implemented or validated.*
+
+> Current implementation status (8 Dec 2026): the browser PoC is synthetic. The checked-in benchmark is an archived legacy run with reference-position IGRF preprocessing and incorrect `ppigrf` coordinate order. A revised GPS-denied-after-initial-fix path is under test; fresh real-data results are pending. See `../code/GPS_DENIED_VALIDATION.md`.
 
 ---
 

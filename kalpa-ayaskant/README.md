@@ -2,7 +2,9 @@
 
 **Track 1 · Navigation Without GPS** · Solo contestant · Target: Grand Prize + Track Win + "Best Use of Evidence" + "Best Venture Potential"
 
-> **Ayaskant** (आयस्कान्त, Sanskrit: *lodestone*) — navigation that survives when the sky lies.
+> **Evidence status (8 Dec 2026):** the concept demo is synthetic. The committed real-flight report is an archived legacy run: its IGRF correction used reference positions and its ppigrf coordinates were passed in the wrong order. A GPS-denied-after-initial-fix estimator and tests are now in development; no revised real-data results have been verified yet. See `code/GPS_DENIED_VALIDATION.md`.
+
+> **Ayaskant** (आयस्कान्त, Sanskrit: *lodestone*) — a research direction for navigation when the sky lies.
 > A spoofing-resilient navigation supervisor fusing GNSS + INS + magnetic-anomaly map-matching,
 > built around **PARAKH** (परख, *to assay*): two-way integrity monitoring that detects GPS
 > spoofing/jamming in real time and keeps a truthful position when satellites are compromised.
@@ -29,15 +31,15 @@
 
 ## THE 60-SECOND PITCH
 
-GPS spoofing is now a daily Indian aviation problem (2,354 airline incidents since Nov 2023; DGCA emergency SoP Nov 2025). Existing receivers **cannot detect it** — FAA: *"RAIM does not protect against GNSS spoofing."* We built **Ayaskant**, a navigation supervisor that runs a magnetic-anomaly navigator in parallel with GNSS/INS and cross-checks them — **PARAKH**, two-way integrity monitoring. When GPS lies, the channels disagree; we detect it in seconds, isolate the fault, drop the poisoned measurements, and hold position with Earth's own magnetic field — while reporting honest protection levels so the pilot/autopilot knows how much to trust itself. Validated on real US Air Force/MIT open flight data (40 h, Ottawa), benchmarked honestly against INS drift.
+Ayaskant explores a navigation supervisor that pairs magnetic-anomaly map matching with GNSS/INS and uses **PARAKH** to monitor disagreement and choose a degraded mode. The interactive PoC illustrates the behavior in a synthetic world. The earlier real-flight report is not valid evidence of end-to-end GPS-denied operation: its IGRF preprocessing used reference coordinates and the ppigrf coordinate order was wrong. We are correcting the evaluation to use one declared initial fix, then only INS/MagNav estimates for navigation. Until that pipeline is rerun on the licensed flights and passes its convergence checks, describe performance claims as unverified. The idea addresses a real resilience problem; it is not yet a flight-ready navigation system.
 
-## WHY THIS WINS (the bet, in 5 lines)
+## WHY THIS COULD BE COMPETITIVE — conditional on validation
 
-1. **Rubric-shaped**: every judging line has a designed answer (see `docs/01-strategy.md`).
-2. **Evidence over hype**: real flights, public maps, transparent metrics (% of distance — the same convention Q-CTRL uses), no simulation theater.
-3. **Fresh novelty with the frontier mapped**: AMISS (Stanford, Nov 2026) covers map faults on synthetic data; nobody covers *GNSS-spoofing detection via magnetic cross-check* on real data. We cite AMISS and extend it. Honesty is a weapon.
-4. **India-rooted to the bone**: DGCA incidents, iDEX problem statements, GSI aeromagnetic data, NavIC resilience — this is India's own PNT-resilience gap. (Special award material.)
-5. **Solo-feasible by design**: everything before kickoff is infrastructure; the 36 h is spent only on PARAKH + evidence + story.
+1. **Rubric-aware**: the plan maps to likely judging dimensions (see `docs/01-strategy.md`); confirm against the official challenge brief when it is released.
+2. **A falsifiable evidence plan**: public flight data, stated metrics, held-outs, and explicit non-convergence reporting. The legacy results are archived and must not be used as GPS-denied proof.
+3. **A focused research question**: magnetic map matching as independent evidence for GNSS/INS integrity may be a useful niche. The prior-art scan is not proof of “first”; narrow novelty claims and verify them before submission.
+4. **India-relevant problem framing**: connect GNSS resilience to Indian aviation/UAV needs, with sources checked and limitations stated.
+5. **Build-window compliance**: pre-kickoff research and code must be declared exactly; do not imply the current prototype was built entirely during the 36-hour window.
 
 ## REPO MAP
 

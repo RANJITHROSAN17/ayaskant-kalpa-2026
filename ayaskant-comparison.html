@@ -42,6 +42,8 @@
   .b-r{background:rgba(248,81,73,.15);color:var(--red)}
   .b-b{background:rgba(88,166,255,.15);color:var(--blue)}
   .b-y{background:rgba(245,166,35,.15);color:var(--amber)}
+  .status-alert{margin:0 0 22px;padding:15px 17px;border:1px solid #8b5b32;border-left:4px solid var(--amber);border-radius:10px;background:#2a1d11;color:#ffe3b4;font-size:13px}
+  .status-alert strong{display:block;margin-bottom:3px;color:#ffd083}
   .footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px}
   .legend{display:flex;gap:18px;font-size:11.5px;color:var(--muted);margin:10px 2px 16px}
   .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
@@ -49,6 +51,9 @@
 </head>
 <body>
 <div class="wrap">
+
+<div class="status-alert"><strong>ARCHIVED COMPARISON — rankings are not currently verified.</strong>
+This page contains claims from an earlier GPS-referenced benchmark and prior-art scan. The estimator has since been changed to remove per-sample reference-position input from IGRF correction; the real-data rerun is pending. Do not treat “#1” or “#2” headlines below as validated current results. See <a href="kalpa-ayaskant/code/GPS_DENIED_VALIDATION.md">the evaluation status and protocol</a>.</div>
 
 <header>
   <div class="eyebrow">Benchmark comparison · real flight data · % of distance convention (lower = better)</div>

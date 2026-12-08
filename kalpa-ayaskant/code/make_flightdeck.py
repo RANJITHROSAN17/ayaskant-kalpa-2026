@@ -1,8 +1,9 @@
 #!/usr/bin/env python
-"""Export REAL benchmark data for the flight-deck visualizer.
+"""Export the revised GPS-denied benchmark replay for the Flight Deck.
 
-Runs the exact same pipeline as run_full_test_suite.py (same functions — numbers
-match the TEST_REPORT) and writes flight_data.js for ayaskant-flightdeck/index.html.
+Uses the same estimated-position IGRF/MagNav path as run_full_test_suite.py.
+The checked-in flight_data.js remains an archived legacy export until this script
+is rerun with the source flight files available.
 
     python make_flightdeck.py           # -> ../ayaskant-flightdeck/flight_data.js
 """
@@ -12,12 +13,10 @@ import json
 from pathlib import Path
 
 import numpy as np
-import ppigrf
-from datetime import datetime
 
 from src.datalib import load_flight, load_map
 from run_full_test_suite import (SEGMENTS, CAL, ATTACKS, continued_map, MapGrid,
-                                 segment_mask, err_m, R_E, nav_eval_portfolio,
+                                 segment_mask, err_m, R_E, gps_denied_mag_nav,
                                  run_attack_matrix, kill_test_a, compensate_v2)
 
 ROOT = Path(__file__).resolve().parent
@@ -33,7 +32,8 @@ def r5(x):
 
 def main():
     out = {"segments": [], "attacks": ATTACKS,
-           "generated": "from run_full_test_suite pipeline (real USAF/MIT flight data)"}
+           "generated": "experimental GPS-denied-after-initial-fix pipeline; real USAF/MIT flight data",
+           "status": "inspect per-segment GPS-denied IGRF convergence before interpreting metrics"}
     for spec in SEGMENTS:
         print(f"exporting {spec['id']} ...", flush=True)
         d = load_flight(ROOT / "data", spec["flight"])
@@ -45,8 +45,9 @@ def main():
             np.radians(np.diff(lon_s)) * R_E * np.cos(np.radians(lat_s[:-1])),
             np.radians(np.diff(lat_s)) * R_E)))
         i0 = idx[0]
-        ins_lat_al = (d["ins_lat"] - d["ins_lat"][i0] + d["lat"][i0])[idx]
-        ins_lon_al = (d["ins_lon"] - d["ins_lon"][i0] + d["lon"][i0])[idx]
+        initial_fix_lat, initial_fix_lon = float(lat_s[0]), float(lon_s[0])
+        ins_lat_al = (d["ins_lat"] - d["ins_lat"][i0] + initial_fix_lat)[idx]
+        ins_lon_al = (d["ins_lon"] - d["ins_lon"][i0] + initial_fix_lon)[idx]
         ins_err = err_m(ins_lat_al, ins_lon_al, lat_s, lon_s)
 
         grid, mys, mxs, malt = load_map(ROOT / "data", spec["map"])
@@ -55,21 +56,18 @@ def main():
         amap = MapGrid(mys, mxs, cont)
 
         hz = np.arange(0, n, 10)
-        bn, be, bd = (np.ravel(x) for x in
-                      ppigrf.igrf(lat_s[hz], lon_s[hz], alt_s[hz] / 1000.0, spec["date"]))
-        igrf_total = np.sqrt(bn**2 + be**2 + bd**2)
-        anom_full = d["mag_1_c"][idx] - np.interp(np.arange(n), hz, igrf_total) - d["diurnal"][idx]
+        mag_lat, mag_lon, primary, anom_full, gps_denied = gps_denied_mag_nav(
+            d["mag_1_c"][idx], d["diurnal"][idx], alt_s,
+            ins_lat_al, ins_lon_al, initial_fix_lat, initial_fix_lon,
+            amap, hz, spec["date"])
         anom_1hz = anom_full[hz]
-
-        mag_lat, mag_lon, primary = nav_eval_portfolio(
-            anom_1hz, lat_s, lon_s, ins_lat_al, ins_lon_al, amap, hz, DT1)
         mag_err = err_m(mag_lat, mag_lon, lat_s[hz], lon_s[hz])
         ins_err_1hz = ins_err[hz]
 
         sub = np.arange(0, n, 5)
         a_res, _ = kill_test_a(anom_full, lat_s, lon_s, amap, sub)
         obs_series = np.array([amap.grad_norm(a, o)
-                               for a, o in zip(lat_s[hz][::20], lon_s[hz][::20])])
+                               for a, o in zip(mag_lat[::20], mag_lon[::20])])
         obs_full = np.interp(np.arange(len(hz)), np.arange(len(obs_series)) * 20, obs_series)
         atk = run_attack_matrix(lat_s, lon_s, ins_lat_al, ins_lon_al, ins_err,
                                 mag_lat, mag_lon, mag_err, hz, DT1, amap, obs_full, anom_1hz)
@@ -80,7 +78,7 @@ def main():
         seg = {
             "id": spec["id"], "label": spec["label"], "alt": float(alt_s.mean()),
             "dist_km": seg_dist / 1000, "duration_s": float(len(hz) * DT1),
-            "primary": primary,
+            "primary": primary, "gps_denied": gps_denied,
             "metrics": {
                 "ins_pct": round(float(ins_err_1hz[-1]) / seg_dist * 100, 3),
                 "mag_pct": round(float(mag_err[-1]) / seg_dist * 100, 3),

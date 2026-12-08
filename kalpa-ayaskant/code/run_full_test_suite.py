@@ -1,9 +1,11 @@
 #!/usr/bin/env python
-"""COMPLETE REAL-DATA BENCHMARK SUITE — v2 (top-tier sweep).
+"""REAL-DATA BENCHMARK SUITE — GPS-denied core-correction iteration (experimental).
 
 Kill-tests A/B/C + full attack matrix + fault classification + FA-budget sweep across
-4 real segments (3 flights, 300-3100 m altitude tiers), USAF/MIT AIA open dataset +
-SGL/MagNav.jl Ottawa maps.
+six USAF/MIT AIA segments with SGL/MagNav.jl Ottawa maps. The estimator is initialized
+from one declared starting fix; afterward IGRF is evaluated at INS/MagNav estimates,
+not the reference trajectory. The checked-in legacy report must be regenerated before
+its results can be cited as evidence for this revised GPS-denied evaluation.
 
 v2 upgrades over v1 (all pre-kickoff infrastructure, declared):
   * compensation v2: 19-term Tolles-Lawson (incl. derivative cross-terms) + ridge
@@ -207,7 +209,7 @@ def win_score_local(dn, de, s0, W, anom_1hz, xn, ye, lat0, lon0, amap):
     return float((h_r @ y_r) / ((np.linalg.norm(h_r) + 1e-9) * (np.linalg.norm(y_r) + 1e-9)))
 
 
-def nav_eval(anom_1hz, lat_s, lon_s, ins_lat_al, ins_lon_al, amap, hz, dt1, W=120):
+def nav_eval(anom_1hz, lat0, lon0, ins_lat_al, ins_lon_al, amap, hz, dt1, W=120):
     """Global-peak sequence matching with exact Viterbi chaining.
 
     Per window: score a GLOBAL offset grid (surfaces can be multimodal and the true
@@ -215,7 +217,8 @@ def nav_eval(anom_1hz, lat_s, lon_s, ins_lat_al, ins_lon_al, amap, hz, dt1, W=12
     across windows by dynamic programming with a motion penalty (drift smoothness).
     Finally refine each chained state on a fine local grid + soft centroid."""
     m = len(hz)
-    lat0, lon0 = lat_s[0], lon_s[0]
+    # Only the declared initial fix is available to the estimator. The reference
+    # trajectory is intentionally not an argument to this function.
     xn = np.radians(ins_lat_al[hz] - lat0) * R_E
     ye = np.radians(ins_lon_al[hz] - lon0) * R_E * np.cos(np.radians(lat0))
     W, STEP, K = W, max(W // 2, 30), 10
@@ -349,7 +352,7 @@ def nav_eval(anom_1hz, lat_s, lon_s, ins_lat_al, ins_lon_al, amap, hz, dt1, W=12
     dn_t, de_t = uf(dn_t, 3, mode="nearest"), uf(de_t, 3, mode="nearest")
 
     mag_lat = ins_lat_al[hz] + np.degrees(dn_t / R_E)
-    mag_lon = ins_lon_al[hz] + np.degrees(de_t / (R_E * np.cos(np.radians(lat_s[hz]))))
+    mag_lon = ins_lon_al[hz] + np.degrees(de_t / (R_E * np.cos(np.radians(lat0))))
 
     # ---- second declared estimator: LOCAL-LOCK tracker -------------------------
     # rides the drift from the post-alignment start; wins on flat/aliased surfaces
@@ -379,7 +382,7 @@ def nav_eval(anom_1hz, lat_s, lon_s, ins_lat_al, ins_lon_al, amap, hz, dt1, W=12
     ldn_i = uf(np.interp(np.arange(m), l_ends, np.array(ldn)), 3, mode="nearest")
     lde_i = uf(np.interp(np.arange(m), l_ends, np.array(lde)), 3, mode="nearest")
     loc_lat = ins_lat_al[hz] + np.degrees(ldn_i / R_E)
-    loc_lon = ins_lon_al[hz] + np.degrees(lde_i / (R_E * np.cos(np.radians(lat_s[hz]))))
+    loc_lon = ins_lon_al[hz] + np.degrees(lde_i / (R_E * np.cos(np.radians(lat0))))
 
     def track_score(dn_s, de_s):
         vals, viol = [], 0.0
@@ -406,19 +409,86 @@ def nav_eval(anom_1hz, lat_s, lon_s, ins_lat_al, ins_lon_al, amap, hz, dt1, W=12
     return (mag_lat, mag_lon), (loc_lat, loc_lon), primary, j_vit, j_loc
 
 
-def nav_eval_portfolio(anom_1hz, lat_s, lon_s, ins_lat_al, ins_lon_al, amap, hz, dt1):
+def nav_eval_portfolio(anom_1hz, lat0, lon0, ins_lat_al, ins_lon_al, amap, hz, dt1):
     """Multi-scale dual-estimator portfolio: {viterbi, local} x {W=60, W=120}.
     Fine-feature maps (Perth: 1.5-5 km) need short windows; broad-feature maps
     (Renfrew at altitude) need long ones. Selection across all four candidates by
     the declared truth-free rule (match score minus implausible correction motion)."""
     best = None
     for W in (60, 120):
-        vit, loc, p, jv, jl = nav_eval(anom_1hz, lat_s, lon_s, ins_lat_al,
+        vit, loc, p, jv, jl = nav_eval(anom_1hz, lat0, lon0, ins_lat_al,
                                        ins_lon_al, amap, hz, dt1, W=W)
         for track, j, name in ((vit, jv, f"viterbi/W{W}"), (loc, jl, f"local/W{W}")):
             if best is None or j > best[3]:
                 best = (track[0], track[1], name, j)
     return best[0], best[1], best[2]
+
+
+def gps_denied_mag_nav(raw_total, diurnal, alt_m, ins_lat, ins_lon,
+                       initial_lat, initial_lon, amap, hz, date,
+                       max_core_iterations=3, convergence_m=25.0):
+    """Run MagNav with no post-initialization reference coordinates.
+
+    The magnetometer measures total field, so core-field removal needs a position.
+    Start with the INS dead-reckoned trajectory (anchored at one declared initial
+    fix), run MagNav, then re-evaluate IGRF at the estimated MagNav trajectory and
+    repeat. `raw_total`, `diurnal`, altitude, the INS track, initial fix, and map
+    are the only estimator inputs; the reference trajectory is deliberately absent.
+
+    Returns the estimated path, anomaly series used for the last pass, the chosen
+    matcher, and convergence diagnostics. This iterative approximation is research
+    code, not a validated real-time implementation. A non-converged result must be
+    reported as such rather than presented as a GPS-denied success.
+    """
+    raw_total = np.asarray(raw_total, dtype=float)
+    diurnal = np.asarray(diurnal, dtype=float)
+    alt_m = np.asarray(alt_m, dtype=float)
+    ins_lat = np.asarray(ins_lat, dtype=float)
+    ins_lon = np.asarray(ins_lon, dtype=float)
+    hz = np.asarray(hz, dtype=int)
+    if not (len(raw_total) == len(diurnal) == len(alt_m) == len(ins_lat) == len(ins_lon)):
+        raise ValueError("raw field, diurnal, altitude, and INS arrays must have equal length")
+    if len(hz) == 0 or np.any(hz < 0) or np.any(hz >= len(raw_total)):
+        raise ValueError("hz must contain valid sample indices")
+    if max_core_iterations < 1:
+        raise ValueError("max_core_iterations must be at least 1")
+
+    estimate_lat = ins_lat[hz].copy()
+    estimate_lon = ins_lon[hz].copy()
+    indices = np.arange(len(raw_total))
+    last_update_m = None
+    converged = False
+    anomaly_full = None
+    primary = ""
+
+    for iteration in range(1, max_core_iterations + 1):
+        # Crucially, IGRF is evaluated at the INS/MagNav estimate, never at the
+        # recorded reference coordinates. The initial fix is the only absolute fix.
+        # ppigrf's public API order is (longitude, latitude, altitude_km, date).
+        be, bn, bu = (np.ravel(x) for x in ppigrf.igrf(
+            estimate_lon, estimate_lat, alt_m[hz] / 1000.0, date))
+        core_total = np.sqrt(bn * bn + be * be + bu * bu)
+        core_full = np.interp(indices, hz, core_total)
+        anomaly_full = raw_total - core_full - diurnal
+
+        new_lat, new_lon, primary = nav_eval_portfolio(
+            anomaly_full[hz], initial_lat, initial_lon, ins_lat, ins_lon, amap, hz, 1.0)
+        dn = np.radians(new_lat - estimate_lat) * R_E
+        de = np.radians(new_lon - estimate_lon) * R_E * np.cos(np.radians(initial_lat))
+        updates = np.hypot(dn, de)
+        finite_updates = updates[np.isfinite(updates)]
+        last_update_m = float(np.max(finite_updates)) if len(finite_updates) else None
+        estimate_lat, estimate_lon = np.asarray(new_lat), np.asarray(new_lon)
+        if last_update_m is not None and last_update_m <= convergence_m:
+            converged = True
+            break
+
+    diagnostics = {
+        "core_iterations": iteration,
+        "core_position_update_max_m": last_update_m,
+        "core_iteration_converged": converged,
+    }
+    return estimate_lat, estimate_lon, primary, anomaly_full, diagnostics
 
 
 # ============================================================ kill-test A
@@ -510,13 +580,16 @@ def run_attack_matrix(lat_s, lon_s, ins_lat_al, ins_lon_al, ins_err, mag_lat, ma
             # corrupt the MAP in a low-observability patch -> mag channel is the liar
             j = int(np.argmin(obs_series))
             bad = MapGrid(amap.lat, amap.lon, amap.val.copy())
-            la, lo = lat_s[hz][j], lon_s[hz][j]
+            # Corrupt around the monitor's estimated location; the evaluator truth
+            # is not used to position the fault relative to the estimator output.
+            la, lo = mag_lat[j], mag_lon[j]
             dist = np.hypot((bad.lat[:, None] - la) * 111e3,
                             (bad.lon[None, :] - lo) * 111e3 * np.cos(np.radians(la)))
             bad.val[dist < 2500] += 60.0
             glat = lat_s[hz] + RNG.normal(0, 2e-5, m)
             glon = lon_s[hz] + RNG.normal(0, 2e-5 / np.cos(np.radians(lat_s[hz])), m)
-            mp_l, mp_o, _ = nav_eval_portfolio(anom_1hz, lat_s, lon_s, ins_lat_al, ins_lon_al, bad, hz, dt1)
+            mp_l, mp_o, _ = nav_eval_portfolio(
+                anom_1hz, float(lat_s[0]), float(lon_s[0]), ins_lat_al, ins_lon_al, bad, hz, dt1)
             cl = closed_loop(ins_lat_al[hz], ins_lon_al[hz], glat, glon)
             cl_err = err_m(cl[0], cl[1], lat_s[hz], lon_s[hz])
             refs = {
@@ -643,8 +716,12 @@ def run_segment(spec):
     seg_dist = np.sum(np.hypot(np.radians(np.diff(lon_s)) * R_E * np.cos(np.radians(lat_s[:-1])),
                                np.radians(np.diff(lat_s)) * R_E))
     i0 = idx[0]
-    ins_lat_al = (d["ins_lat"] - d["ins_lat"][i0] + d["lat"][i0])[idx]
-    ins_lon_al = (d["ins_lon"] - d["ins_lon"][i0] + d["lon"][i0])[idx]
+    # One declared starting fix is allowed for alignment. Thereafter the navigation
+    # estimator receives INS, magnetometer, altitude, map, and this initial origin;
+    # reference lat/lon remain evaluator-only.
+    initial_fix_lat, initial_fix_lon = float(lat_s[0]), float(lon_s[0])
+    ins_lat_al = (d["ins_lat"] - d["ins_lat"][i0] + initial_fix_lat)[idx]
+    ins_lon_al = (d["ins_lon"] - d["ins_lon"][i0] + initial_fix_lon)[idx]
     ins_err = err_m(ins_lat_al, ins_lon_al, lat_s, lon_s)
     print(f"  {n} samples, {n*0.1/60:.1f} min, {seg_dist/1000:.1f} km, alt {alt_s.mean():.0f}±{alt_s.std():.0f} m")
     print(f"  real INS drift: {ins_err[-1]:.0f} m = {ins_err[-1]/seg_dist*100:.3f}% of distance")
@@ -660,20 +737,27 @@ def run_segment(spec):
     print(f"  map {spec['map']} (alt {malt:.0f} m) dz={dz:+.0f} m; std {grid.std():.0f} -> {cont.std():.0f} nT")
 
     hz = np.arange(0, n, 10); dt1 = 1.0
-    bn, be, bd = (np.ravel(x) for x in
-                  ppigrf.igrf(lat_s[hz], lon_s[hz], alt_s[hz] / 1000.0, spec["date"]))
-    igrf_total = np.sqrt(bn**2 + be**2 + bd**2)
-    anom_full = d["mag_1_c"][idx] - np.interp(np.arange(n), hz, igrf_total) - d["diurnal"][idx]
+    # GPS-denied estimator path: core-field removal is iterated using INS/MagNav
+    # positions. Reference coordinates are not passed into the estimator.
+    mag_lat, mag_lon, primary, anom_full, gps_denied = gps_denied_mag_nav(
+        d["mag_1_c"][idx], d["diurnal"][idx], alt_s,
+        ins_lat_al, ins_lon_al, initial_fix_lat, initial_fix_lon,
+        amap, hz, spec["date"])
     anom_1hz = anom_full[hz]
+    core_update = gps_denied["core_position_update_max_m"]
+    core_update_text = f"{core_update:.1f} m" if core_update is not None else "n/a"
+    print(f"  GPS-denied core correction: {gps_denied['core_iterations']} pass(es), "
+          f"last position update {core_update_text}, "
+          f"{'CONVERGED' if gps_denied['core_iteration_converged'] else 'NOT CONVERGED'}")
 
     sub = np.arange(0, n, 5)
+    # Truth-track comparison here is an evaluation/negative-control operation only.
     a_res, (mv, ok) = kill_test_a(anom_full, lat_s, lon_s, amap, sub, ctrl_map=ctrl_map)
     print(f"  A: raw={a_res['r_raw']:+.3f} detail={a_res['r_det']:+.3f} "
           f"ctrl(shift={a_res['r_shift_det']:+.3f} wrong={a_res['r_ctrl']:+.3f}) "
           f"-> {'PASS' if a_res['ok'] else 'CHECK'}")
 
-    mag_lat, mag_lon, primary = nav_eval_portfolio(
-        anom_1hz, lat_s, lon_s, ins_lat_al, ins_lon_al, amap, hz, dt1)
+    # The reference track is consumed only below to score the estimator output.
     mag_err = err_m(mag_lat, mag_lon, lat_s[hz], lon_s[hz])
     mag_err_vit = mag_err          # portfolio primary (both columns shown below)
     mag_err_loc = mag_err
@@ -684,7 +768,9 @@ def run_segment(spec):
           f"local {pct(mag_err_loc):.3f}% -> primary={primary} "
           f"({'mag better %.1fx' % (ins_err_1hz[-1]/max(mag_err[-1],1)) if mag_err[-1] < ins_err_1hz[-1] else 'INS better'})")
 
-    obs_series = np.array([amap.grad_norm(a, o) for a, o in zip(lat_s[hz][::20], lon_s[hz][::20])])
+    # Fault-isolation observability is evaluated at the estimated MagNav position,
+    # not at the evaluator's reference path.
+    obs_series = np.array([amap.grad_norm(a, o) for a, o in zip(mag_lat[::20], mag_lon[::20])])
     obs_full = np.interp(np.arange(len(hz)), np.arange(len(obs_series)) * 20, obs_series)
     atk = run_attack_matrix(lat_s, lon_s, ins_lat_al, ins_lon_al, ins_err, mag_lat, mag_lon,
                             mag_err, hz, dt1, amap, obs_full, anom_1hz)
@@ -720,15 +806,17 @@ def run_segment(spec):
             src_note = f"cross-flight calibration (fitted on {src_flight}, same airframe)"
         comp, resid = compensate_v2(d, mask, cal_mask, spec["cabin"], spec["flux"], source=source)
         resid_before = float(np.std(d[spec["cabin"]][mask] - d["mag_1_c"][mask]))
-        anom_cabin = comp - np.interp(np.arange(n), hz, igrf_total) - d["diurnal"][idx]
-        cabin_lat, cabin_lon, _ = nav_eval_portfolio(anom_cabin[hz], lat_s, lon_s,
-                                                     ins_lat_al, ins_lon_al, amap, hz, dt1)
+        cabin_lat, cabin_lon, _, anom_cabin, cabin_gps_denied = gps_denied_mag_nav(
+            comp, d["diurnal"][idx], alt_s,
+            ins_lat_al, ins_lon_al, initial_fix_lat, initial_fix_lon,
+            amap, hz, spec["date"])
         cabin_nav = float(err_m(cabin_lat, cabin_lon, lat_s[hz], lon_s[hz])[-1])
         ratio = cabin_nav / max(float(mag_err[-1]), 1.0)
         verdict = "PASS (<3x)" if ratio < 3 else ("FAIL (>10x)" if ratio > 10 else "BORDERLINE")
         c_res = dict(resid_before=resid_before, residual_after=resid,
                      nav_stinger=float(mag_err[-1]), nav_cabin=cabin_nav,
-                     ratio=ratio, verdict=verdict, note=src_note)
+                     ratio=ratio, verdict=verdict, note=src_note,
+                     gps_denied=cabin_gps_denied)
         print(f"  C: residual {resid_before:.0f}->{resid:.0f} nT | nav "
               f"{c_res['nav_stinger']:.0f}->{cabin_nav:.0f} m (x{ratio:.1f}) {verdict} [{src_note}]")
     except Exception as e:
@@ -738,6 +826,7 @@ def run_segment(spec):
     return dict(spec=spec, n=n, dist=seg_dist, alt=float(alt_s.mean()), dz=dz,
                 ins_pct=pct(ins_err_1hz), mag_pct=pct(mag_err),
                 vit_pct=pct(mag_err_vit), loc_pct=pct(mag_err_loc), primary=primary,
+                gps_denied=gps_denied,
                 ins_final=float(ins_err_1hz[-1]), mag_final=float(mag_err[-1]),
                 mag_med=cep(mag_err, 50), mag_p95=cep(mag_err, 95),
                 ins_med=cep(ins_err_1hz, 50), ins_p95=cep(ins_err_1hz, 95),
@@ -756,7 +845,7 @@ def render_segment_figure(r):
                          "xtick.color": "#93a1b1", "ytick.color": "#93a1b1",
                          "axes.edgecolor": "#2a3441", "font.size": 9})
     fig, axs = plt.subplots(2, 2, figsize=(12, 8))
-    fig.suptitle(f"AYASKANT benchmark v2 · {spec['id']}: {spec['label']}",
+    fig.suptitle(f"AYASKANT GPS-denied experiment v3 · {spec['id']}: {spec['label']}",
                  fontsize=11, color="#f5a623", fontweight="bold")
     ax = axs[0, 0]
     im = ax.imshow(p["cont"], extent=[p["mxs"].min(), p["mxs"].max(), p["mys"].min(), p["mys"].max()],
@@ -781,7 +870,12 @@ def render_segment_figure(r):
     ax.legend(fontsize=7, facecolor="#161b22", edgecolor="#2a3441")
     ax = axs[1, 1]; ax.axis("off")
     lat_str = lambda v: f"{v:.0f} s" if v is not None else "MISS"
-    lines = ["ATTACK MATRIX (50 m/min-class; detect at 0.5 FA/h; class = fault isolation)",
+    g = r["gps_denied"]
+    update = g["core_position_update_max_m"]
+    update_text = f"{update:.1f}m" if update is not None else "n/a"
+    lines = [f"GPS-DENIED IGRF: {g['core_iterations']} pass(es), update {update_text}, "
+             f"{'CONVERGED' if g['core_iteration_converged'] else 'NOT CONVERGED'}",
+             "ATTACK MATRIX (50 m/min-class; detect at 0.5 FA/h; class = fault isolation)",
              f"{'attack':11s} {'GPS err':>8s} {'INS-o':>7s} {'INS-cl':>7s} {'MAG':>7s}  class",
              "-" * 62]
     for a in r["atk"]:
@@ -808,7 +902,7 @@ def main():
     figs = [render_segment_figure(r) for r in results]
     lat_str = lambda v: f"{v:.0f} s" if v is not None else "MISSED"
 
-    md = ["# COMPLETE REAL-DATA BENCHMARK REPORT — v2.1 (rigor pass)", "",
+    md = ["# GPS-DENIED REAL-DATA BENCHMARK REPORT — v3.0 (estimated-position IGRF; experimental)", "",
           "USAF/MIT AIA open flight dataset (Zenodo doi:10.5281/zenodo.4271803) +",
           "SGL/MagNav.jl Ottawa anomaly maps. Citation: [DataSet Name] provided by the",
           "United States Air Force pursuant to Cooperative Agreement Number FA8750-19-2-1000.",
@@ -816,15 +910,36 @@ def main():
           "**S5 is the HOLD-OUT segment**: the pipeline was frozen before it was ever run;",
           "no tuning was performed on it. Results below are labelled seen vs hold-out.", "",
           "## SUMMARY", "",
-          "| seg | scenario | alt | INS %dist | INS final | MAG %dist | MAG final | MAG med | MAG p95 | primary | adv | A detail |",
-          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          "| seg | scenario | alt | INS %dist | INS final | MAG %dist | MAG final | MAG med | MAG p95 | IGRF passes / converged | primary | adv | A detail |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in results:
         adv = r['ins_final'] / max(r['mag_final'], 1)
         hold = " (HOLD-OUT)" if r['spec']['id'] in ("S5", "S6") else ""
         md.append(f"| {r['spec']['id']}{hold} | {r['spec']['label']} | {r['alt']:.0f} m | "
                   f"{r['ins_pct']:.3f}% | {r['ins_final']:.0f} m | {r['mag_pct']:.3f}% | "
                   f"{r['mag_final']:.0f} m | {r['mag_med']:.0f} m | {r['mag_p95']:.0f} m | "
+                  f"{r['gps_denied']['core_iterations']} / "
+                  f"{'yes' if r['gps_denied']['core_iteration_converged'] else 'NO'} | "
                   f"{r['primary']} | {adv:.1f}x | {r['a']['r_det']:+.3f} |")
+
+    md += ["", "## GPS-DENIED NAVIGATION PROTOCOL (revised estimator)", "",
+           "- A single initial position fix at the start of each segment is assumed for alignment.",
+           "- After initialization, the MagNav estimator receives INS track/velocity, magnetometer",
+           "  and diurnal channels, altitude, and the anomaly map; it does not receive the reference",
+           "  trajectory. IGRF core-field removal is iterated at the INS/MagNav estimated positions.",
+           "- Reference lat/lon remain outside the estimator for error scoring, map-correlation/negative-control",
+           "  diagnostics, figure annotations, and construction of known GNSS fault injections. The run is offline analysis, not live RF testing.",
+           "- A segment is not a converged GPS-denied result unless the final IGRF-position update",
+           "  is at most 25 m. Report non-convergence; do not count it as a successful demonstration.", "",
+           "| seg | IGRF passes | final position update | converged |",
+           "|---|---:|---:|---|"]
+    for r in results:
+        g = r["gps_denied"]
+        update = g["core_position_update_max_m"]
+        update_text = f"{update:.1f} m" if update is not None else "n/a"
+        md.append(f"| {r['spec']['id']} | {g['core_iterations']} | "
+                  f"{update_text} | "
+                  f"{'yes' if g['core_iteration_converged'] else '**NO**'} |")
 
     md += ["", "## ATTACK MATRIX — detection latency at 0.5 false alarms/h + fault isolation", "",
            "| seg | attack | GPS err at end | INS open | INS closed | MAG (PARAKH) | classified | verdict |",
@@ -941,6 +1056,7 @@ def main():
             "holdout": r["spec"]["id"] in ("S5", "S6"),
             "ins_pct": r["ins_pct"], "mag_pct": r["mag_pct"],
             "ins_final_m": r["ins_final"], "mag_final_m": r["mag_final"],
+            "gps_denied_core_iteration": r["gps_denied"],
             "mag_med_m": r["mag_med"], "mag_p95_m": r["mag_p95"],
             "advantage": round(r["ins_final"] / max(r["mag_final"], 1), 2),
             "fingerprint_r": r["a"]["r_det"], "primary": r["primary"],
@@ -950,7 +1066,26 @@ def main():
                         for a in r["atk"]],
             "sensor_tier": {k: v for k, v in (r["c"] or {}).items()},
         })
-    (OUT / "RESULTS.json").write_text(_json.dumps({"results": machine}, indent=1))
+    def json_safe(value):
+        if isinstance(value, dict):
+            return {str(k): json_safe(v) for k, v in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [json_safe(v) for v in value]
+        if isinstance(value, (float, np.floating)) and not np.isfinite(value):
+            return None
+        if isinstance(value, np.integer):
+            return int(value)
+        return value
+
+    all_core_converged = all(r["gps_denied"]["core_iteration_converged"] for r in results)
+    result_document = {
+        "status": "experimental GPS-denied-after-initial-fix offline evaluation",
+        "per_sample_reference_coordinates_used_for_navigation_estimation": False,
+        "initial_position_fix_assumed": True,
+        "all_segments_core_iteration_converged": all_core_converged,
+        "results": machine,
+    }
+    (OUT / "RESULTS.json").write_text(_json.dumps(json_safe(result_document), indent=1, allow_nan=False))
     print(f"[report] {OUT/'RESULTS.json'}")
     (OUT / "TEST_REPORT.md").write_text("\n".join(md))
     print(f"\n[report] {OUT/'TEST_REPORT.md'}")

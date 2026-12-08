@@ -1,7 +1,10 @@
 # 07 · STATE-OF-THE-ART COMPARISON — "is our result better than existing?"
 
-*The honest three-scoreboard answer. Use these tables in the write-up (§4) and deck
-(slide 7). Rule: never claim "better" without naming who, where, and on what.*
+*Archived comparison notes. Do not copy rankings below into a submission without rechecking them against current code and sources.*
+
+> **Validation status (8 Dec 2026):** the results referenced here are from a legacy run that used reference positions for per-sample IGRF correction and called `ppigrf` coordinates in the wrong order. The revised GPS-denied estimator is experimental and has no regenerated real-flight metrics yet. Claims such as “#1,” “first,” or “ahead of the state of the art” below are unverified and must not be presented as current findings. See `../code/GPS_DENIED_VALIDATION.md`.
+
+*Rule: never claim “better” without naming who, where, and on what, and ensure the two systems were evaluated comparably.*
 
 ---
 
