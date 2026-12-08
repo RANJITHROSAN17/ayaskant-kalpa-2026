@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Ayaskant project dashboard: planning assumptions and research validation status.">
+<meta name="theme-color" content="#0e1116">
 <title>AYASKANT — Kalpa 2026 War Room</title>
 <style>
   :root{
@@ -27,8 +29,8 @@
   section{margin-top:38px}
   h2{font-size:20px;margin-bottom:14px;border-left:4px solid var(--amber);padding-left:12px}
   .grid{display:grid;gap:14px}
-  .g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-  .g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
   .card h3{font-size:15px;margin-bottom:8px}
   .stat .big{font-size:30px;font-weight:800;color:var(--amber)}
@@ -60,13 +62,19 @@
   pre{padding:14px;overflow-x:auto;border:1px solid var(--line);margin:8px 0}
   .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:800px){.cols2{grid-template-columns:1fr}}
+  .table-wrap{max-width:100%;overflow-x:auto}
+  .table-wrap table{min-width:680px}
+  .skip-link{position:absolute;left:-10000px;top:auto;padding:10px;background:var(--text);color:var(--bg);z-index:5}
+  .skip-link:focus{left:12px;top:12px}
+  a:focus-visible,button:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
   .footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
   a{color:var(--blue);text-decoration:none}
   .tag{font-size:11px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--muted);margin-right:6px;display:inline-block;margin-bottom:4px}
 </style>
 </head>
 <body>
-<div class="wrap">
+<a class="skip-link" href="#dashboard-content">Skip to dashboard content</a>
+<main class="wrap" id="dashboard-content">
 
 <header>
   <div class="eyebrow">Kalpa 2026 · Deep Tech Hackathon · Track 1 — Navigation Without GPS</div>
@@ -120,8 +128,9 @@
 <section>
   <h2>Draft rubric map — weights and organizer criteria unverified</h2>
   <div class="card" style="padding:0">
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Draft judging rubric table">
     <table>
-      <tr><th style="width:26%">Judging line</th><th style="width:9%">Weight</th><th>Our answer</th></tr>
+      <tr><th scope="col" style="width:26%">Judging line</th><th scope="col" style="width:9%">Weight</th><th scope="col">Our answer</th></tr>
       <tr><td>Unique value proposition</td><td class="w">25%*</td><td>Candidate question: can magnetic-map matching provide independent integrity evidence? Novelty and capability are unproven; do not claim detection/isolation performance without fresh evaluation.</td></tr>
       <tr><td>Technical depth &amp; rigor</td><td class="w">25%*</td><td>Plan: compare against baselines on held-out flights and report convergence, error, coverage, and fault outcomes. Archived results do not validate the revised estimator.</td></tr>
       <tr><td>Commercial potential</td><td class="w">25%*</td><td>Customer, market-size, funding, and pilot hypotheses only. Validate from primary sources and customer discovery; no partner or pilot commitment is established.</td></tr>
@@ -129,6 +138,7 @@
       <tr><td>Build window / pilot proximity</td><td class="w">10%*</td><td>Build-window history and pilot readiness are not established. Document exact completion dates and validate partner interest before making claims.</td></tr>
       <tr><td>Clarity</td><td class="w">5%*</td><td>Design target: one architecture diagram, an explicitly synthetic demo, and metrics with their dataset and limitations.</td></tr>
     </table>
+    </div>
     <p class="src">* Draft values copied from planning notes; confirm against the official rubric before relying on them.</p>
   </div>
 </section>
@@ -167,7 +177,7 @@ code/specs/PARAKH_spec.md</pre>
 <section>
   <h2>The one-liner to remember</h2>
   <div class="pitch" style="text-align:center;font-size:19px">
-    "When GPS and the magnetic field disagree, one of them is lying — <b>PARAKH figures out which.</b>"
+    "When GPS and magnetic evidence disagree, <b>Ayaskant explores how to assess the evidence—and when to abstain.</b>"
   </div>
 </section>
 
@@ -178,7 +188,7 @@ code/specs/PARAKH_spec.md</pre>
   Pre-kickoff work is declared per competition rules.
 </div>
 
-</div>
+</main>
 <script>
   const kick = new Date("2027-01-16T10:00:00+05:30");
   const reg  = new Date("2027-01-07T23:59:00+05:30");

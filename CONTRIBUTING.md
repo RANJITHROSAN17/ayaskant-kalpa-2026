@@ -20,6 +20,7 @@ From the repository root:
 
 ```sh
 python -m pip install -r kalpa-ayaskant/code/requirements.txt
+python scripts/check_html.py
 (cd kalpa-ayaskant/code && python -m unittest discover -s tests -v)
 (cd ayaskant-poc-demo && node test-sim.js)
 ```

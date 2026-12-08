@@ -40,6 +40,8 @@
     }
     .brand small { display: block; color: var(--muted); font-size: 10px; letter-spacing: .18em; font-weight: 600; }
     .repo { color: var(--muted); font-size: 13px; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    .skip-link { position: absolute; left: -10000px; top: auto; padding: 10px; background: var(--text); color: var(--bg); z-index: 5; }
+    .skip-link:focus { left: 12px; top: 12px; }
     .hero { padding: clamp(44px, 9vw, 106px) 0 58px; max-width: 850px; }
     .eyebrow { color: var(--mint); font: 700 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .17em; text-transform: uppercase; }
     h1 { margin: 16px 0 20px; font-size: clamp(42px, 8vw, 82px); line-height: .98; letter-spacing: -.065em; }
@@ -61,7 +63,8 @@
       overflow: hidden; border: 1px solid var(--line); border-radius: 17px; text-decoration: none;
       background: linear-gradient(145deg, #14202b, #0d151e 75%); transition: transform .18s ease, border-color .18s ease, background .18s ease;
     }
-    .card:hover, .card:focus-visible { transform: translateY(-3px); border-color: #617787; background: linear-gradient(145deg, #192a38, #0e1821 75%); outline: none; }
+    .card:hover { transform: translateY(-3px); border-color: #617787; background: linear-gradient(145deg, #192a38, #0e1821 75%); }
+    .card:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-color: var(--amber); }
     .card::after { position: absolute; content: "↗"; right: 23px; top: 19px; color: #8194a3; font-size: 22px; }
     .card .number { color: var(--amber); font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; }
     .card h3 { margin: 24px 0 8px; font-size: 22px; letter-spacing: -.035em; }
@@ -79,7 +82,7 @@
     footer a { text-underline-offset: 3px; }
     @media (max-width: 650px) {
       .wrap { width: min(100% - 28px, 560px); }
-      header { padding: 18px 0; }
+      header { padding: 18px 0; flex-wrap: wrap; }
       .repo { font-size: 11px; }
       .hero { padding-top: 56px; }
       .grid { grid-template-columns: 1fr; }
@@ -93,6 +96,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="wrap">
     <header>
       <a class="brand" href="./" aria-label="Ayaskant home">
@@ -102,12 +106,12 @@
       <a class="repo" href="https://github.com/RANJITHROSAN17/ayaskant-kalpa-2026">View project repository ↗</a>
     </header>
 
-    <main>
+    <main id="main-content">
       <section class="hero" aria-labelledby="main-title">
         <div class="eyebrow">Kalpa 2026 · Deep Tech Hackathon · Track 1</div>
         <h1 id="main-title">When the sky lies,<br><span>find another way.</span></h1>
         <p class="lede"><strong>Ayaskant</strong> explores magnetic-aided navigation alongside GNSS and inertial sensors. <strong>PARAKH</strong> compares the evidence, flags disagreement, and can say “unknown” instead of making an unjustified call.</p>
-        <div class="flow" aria-label="Navigation flow">
+        <div class="flow" role="img" aria-label="Navigation flow: GNSS, inertial navigation, and magnetic map matching feed the PARAKH integrity layer">
           <span>GNSS</span><b>+</b><span>INS</span><b>+</b><span>MAGNETIC MAP MATCHING</span><b>→</b><span>PARAKH INTEGRITY</span>
         </div>
       </section>

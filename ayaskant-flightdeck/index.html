@@ -3,17 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AYASKANT FLIGHT DECK — Real Flight Simulator</title>
+<meta name="description" content="Archived visualization of legacy benchmark flight tracks. It is not validation of the revised GPS-denied estimator.">
+<meta name="theme-color" content="#0a0e13">
+<title>Ayaskant Flight Deck — Archived track replay</title>
 <style>
   :root{--bg:#0a0e13;--panel:#12181f;--panel2:#1a222c;--line:#27313d;--text:#e8eef4;
         --muted:#8fa0b0;--amber:#f5a623;--green:#3fb950;--red:#ff5148;--blue:#58a6ff;--violet:#bc8cff;--cyan:#39c5cf}
   *{box-sizing:border-box;margin:0;padding:0}
+  button:focus-visible,input:focus-visible,a:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .skip-link{position:absolute;left:-10000px;top:auto;z-index:10;padding:10px;background:var(--text);color:var(--bg)}
+  .skip-link:focus{left:10px;top:10px}
   body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column}
   header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);flex:0 0 auto}
   .brand{font-size:17px;font-weight:800;letter-spacing:.06em;white-space:nowrap}
   .brand span{color:var(--amber);font-size:10.5px;letter-spacing:.16em;margin-left:7px}
   .seg-tabs{display:flex;gap:6px}
-  .tab{padding:6px 13px;font-size:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);cursor:pointer;white-space:nowrap}
+  .tab{padding:6px 13px;min-height:38px;font:inherit;font-size:12px;color:var(--text);border:1px solid var(--line);border-radius:8px;background:var(--panel2);cursor:pointer;white-space:nowrap}
   .tab.active{background:var(--amber);color:#141414;font-weight:700;border-color:var(--amber)}
   .pill{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:5px 11px;white-space:nowrap}
   .pill b{color:var(--amber)}
@@ -24,6 +29,7 @@
   main{flex:1 1 auto;display:grid;grid-template-columns:1fr 300px;gap:10px;padding:10px 16px 0;min-height:0}
   .stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
   #view{width:100%;height:100%;display:block;cursor:grab}
+  #view.drag-enabled{touch-action:none;cursor:grabbing}
   .caption{position:absolute;left:12px;right:12px;bottom:10px;background:rgba(10,14,19,.88);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:9px;padding:9px 13px;font-size:12.5px;opacity:0;transition:opacity .35s;pointer-events:none}
   .caption.show{opacity:1}
   .caption.warn{border-left-color:var(--red)} .caption.good{border-left-color:var(--green)}
@@ -31,7 +37,7 @@
   .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
   aside{display:flex;flex-direction:column;gap:10px;min-height:0}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px}
-  .card-title{font-size:10px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+  .card-title{font-size:10px;font-weight:600;line-height:1.4;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
   .state-pill{font-size:20px;font-weight:800;margin:2px 0;transition:color .3s}
   .s-nom{color:var(--green)} .s-sus{color:var(--amber)} .s-bad{color:var(--red)} .s-lost{color:var(--blue)} .s-map{color:var(--violet)}
   .kv{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px dashed var(--line)}
@@ -52,41 +58,77 @@
   .chart-strip{height:86px;background:var(--panel);border:1px solid var(--line);border-radius:10px;position:relative}
   #errChart{width:100%;height:100%;display:block}
   .chart-legend{position:absolute;top:6px;right:12px;font-size:10px;color:var(--muted)}
+  @media(max-width:980px){
+    body{height:auto;min-height:100vh;overflow:auto}
+    header{flex-wrap:wrap;gap:8px}
+    .seg-tabs{order:3;width:100%;overflow-x:auto;padding:2px 2px 7px}
+    .pill{white-space:normal}
+    main{flex:none;grid-template-columns:minmax(0,1fr);padding:10px 12px}
+    .stage{height:clamp(360px,58vh,600px)}
+    aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:auto}
+    aside>.card:last-child{min-height:180px}
+    footer{padding:8px 12px 18px}
+    .transport{flex-wrap:wrap}
+    .transport input[type=range]{min-width:160px;min-height:36px}
+    .chart-strip{height:130px}
+  }
+  @media(max-width:620px){
+    header{padding:10px;gap:8px}
+    .brand{font-size:15px}
+    .brand span{display:block;margin:2px 0 0}
+    .seg-tabs{gap:5px}
+    .tab{min-width:48px;min-height:44px}
+    .top-actions{width:100%;margin-left:0;display:flex}
+    .top-actions button{flex:1;min-height:42px}
+    main{padding:8px;gap:8px}
+    .stage{height:52vh;min-height:340px;max-height:480px}
+    .legend{font-size:9.5px;left:7px;top:7px}
+    aside{grid-template-columns:minmax(0,1fr);gap:8px}
+    .card{padding:11px}
+    .transport{gap:7px}
+    .transport .grp{width:100%;display:flex;flex-wrap:wrap}
+    .transport button,.atk-grp button{min-height:42px}
+    .atk-grp .pill{margin-left:0!important;width:100%}
+    .timecode{min-width:82px}
+    .chart-strip{height:120px}
+  }
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#flight-content">Skip to replay controls</a>
 
 <header>
-  <div class="brand">AYASKANT<span>FLIGHT DECK · REAL DATA</span></div>
-  <div class="seg-tabs" id="segTabs"></div>
-  <div class="pill">Archived benchmark · <b>legacy GPS-referenced IGRF preprocessing</b></div>
+  <h1 class="brand">AYASKANT<span>FLIGHT DECK · ARCHIVED TRACKS</span></h1>
+  <div class="seg-tabs" id="segTabs" role="group" aria-label="Select benchmark segment"></div>
+  <div class="pill">Archived legacy replay · <b>not evidence for the revised GPS-denied estimator</b></div>
   <div class="top-actions">
-    <button id="viewBtn">3D terrain</button>
-    <button id="tourBtn" class="primary">▶ Story mode</button>
-    <button id="resetBtn">↺ Reset</button>
+    <button id="viewBtn" type="button" aria-pressed="false" aria-label="Switch to 3D terrain view">3D terrain</button>
+    <button id="tourBtn" class="primary" type="button">▶ Story mode</button>
+    <button id="resetBtn" type="button">↺ Reset</button>
   </div>
 </header>
 
-<main>
+<main id="flight-content">
   <section class="stage">
-    <canvas id="view"></canvas>
+    <canvas id="view" role="img" aria-label="Archived flight replay map. Numeric position errors are shown in the adjacent status panel."></canvas>
     <div class="legend">
       <div><span class="dot" style="background:#fff"></span>True path (real flight)</div>
       <div><span class="dot" style="background:var(--blue)"></span>GPS (under attack)</div>
       <div><span class="dot" style="background:var(--amber)"></span>Magnetic navigator</div>
       <div><span class="dot" style="background:#8fa0b0"></span>INS (real drift)</div>
     </div>
-    <div id="caption" class="caption"></div>
+    <div id="caption" class="caption" aria-live="polite" aria-atomic="true"></div>
   </section>
 
   <aside>
     <div class="card">
-      <div class="card-title">PARAKH integrity — real timeline</div>
-      <div id="statePill" class="state-pill s-nom">NOMINAL</div>
-      <div id="stateLine" style="font-size:11.5px;color:var(--muted)">all channels consistent</div>
+      <h2 class="card-title">Legacy integrity output</h2>
+      <div id="statePill" class="state-pill s-nom" role="status" aria-live="polite" aria-atomic="true">NOMINAL</div>
+      <div id="stateLine" role="status" aria-live="polite" aria-atomic="true" style="font-size:11.5px;color:var(--muted)">all channels consistent</div>
     </div>
     <div class="card">
-      <div class="card-title">Live position error (m)</div>
+      <h2 class="card-title">Position error in archived replay (m)</h2>
       <div class="kv"><span>GPS</span><b id="errG">—</b></div>
       <div class="bar"><div class="fill f-gps" id="barG" style="width:0%"></div></div>
       <div class="kv"><span>Magnetic navigator</span><b id="errM">—</b></div>
@@ -95,49 +137,49 @@
       <div class="bar"><div class="fill f-ins" id="barI" style="width:0%"></div></div>
     </div>
     <div class="card">
-      <div class="card-title">This real segment</div>
+      <h2 class="card-title">Archived segment</h2>
       <div class="kv"><span>Scenario</span><b id="segLabel" style="max-width:170px;text-align:right">—</b></div>
       <div class="kv"><span>Distance / time</span><b id="segDist">—</b></div>
       <div class="kv"><span>INS final error</span><b id="segIns">—</b></div>
       <div class="kv"><span>MagNav final error</span><b id="segMag">—</b></div>
       <div class="kv"><span>Advantage</span><b id="segAdv" style="color:var(--amber)">—</b></div>
       <div class="kv"><span>Fingerprint r</span><b id="segR">—</b></div>
-      <div class="kv"><span>Real detection (this attack)</span><b id="segDet">—</b></div>
+      <div class="kv"><span>Legacy detection (this scenario)</span><b id="segDet">—</b></div>
     </div>
     <div class="card" style="flex:1;overflow:hidden;display:flex;flex-direction:column">
-      <div class="card-title">Event feed</div>
-      <div id="feed" style="overflow-y:auto;flex:1;font-size:11px;line-height:1.7"></div>
+      <h2 class="card-title">Event feed</h2>
+      <div id="feed" role="log" aria-label="Archived replay events" aria-live="polite" aria-relevant="additions" style="overflow-y:auto;flex:1;font-size:11px;line-height:1.7"></div>
     </div>
   </aside>
 </main>
 
 <footer>
   <div class="chart-strip">
-    <canvas id="errChart"></canvas>
+    <canvas id="errChart" role="img" aria-label="Archived position error over replay time; current values are shown in the status cards above"></canvas>
     <div class="chart-legend">error vs time · <span style="color:var(--blue)">GPS</span> · <span style="color:var(--amber)">MAG</span> · <span style="color:#8fa0b0">INS</span> · red zone = attack window</div>
   </div>
   <div class="transport">
-    <button id="playBtn" class="primary">⏸</button>
+    <button id="playBtn" class="primary" type="button" aria-label="Pause replay">⏸</button>
     <div class="timecode" id="tc">00:00 / 00:00</div>
-    <input type="range" id="seek" min="0" max="1000" value="0">
-    <div class="grp"><span class="lbl">Speed</span>
-      <button class="chip sp" data-sp="1">1×</button>
-      <button class="chip sp active" data-sp="10">10×</button>
-      <button class="chip sp" data-sp="50">50×</button>
+    <label class="lbl" for="seek">Timeline</label><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek through archived benchmark replay">
+    <div class="grp" role="group" aria-label="Replay speed"><span class="lbl">Speed</span>
+      <button class="chip sp" data-sp="1" aria-pressed="false">1×</button>
+      <button class="chip sp active" data-sp="10" aria-pressed="true">10×</button>
+      <button class="chip sp" data-sp="50" aria-pressed="false">50×</button>
     </div>
-    <button id="attackBtn">⏱ jump to attack</button>
-    <button id="detectBtn">🚨 jump to detection</button>
+    <button id="attackBtn" type="button">⏱ jump to attack</button>
+    <button id="detectBtn" type="button">🚨 jump to detection</button>
   </div>
-  <div class="atk-grp">
-    <span class="lbl">Attack scenario</span>
-    <button class="chip none atk active" data-atk="none">None</button>
-    <button class="chip atk" data-atk="drift50">Slow takeover 50 m/min</button>
-    <button class="chip atk" data-atk="drift100">Fast takeover 100 m/min</button>
-    <button class="chip atk" data-atk="static">Static spoof 500 m</button>
-    <button class="chip atk" data-atk="jamming">Jamming</button>
-    <button class="chip atk" data-atk="time_jump">Time/position jump</button>
-    <button class="chip atk" data-atk="map_fault">Map fault (magnetic side)</button>
-    <span class="pill" style="margin-left:auto">Honesty: playback of <b>real benchmark tracks</b>; attack offsets shown per the benchmark's attack model; detection times are <b>measured</b></span>
+  <div class="atk-grp" role="group" aria-labelledby="attack-label">
+    <span class="lbl" id="attack-label">Attack scenario</span>
+    <button class="chip none atk active" data-atk="none" aria-pressed="true">None</button>
+    <button class="chip atk" data-atk="drift50" aria-pressed="false">Slow takeover 50 m/min</button>
+    <button class="chip atk" data-atk="drift100" aria-pressed="false">Fast takeover 100 m/min</button>
+    <button class="chip atk" data-atk="static" aria-pressed="false">Static spoof 500 m</button>
+    <button class="chip atk" data-atk="jamming" aria-pressed="false">Jamming</button>
+    <button class="chip atk" data-atk="time_jump" aria-pressed="false">Time/position jump</button>
+    <button class="chip atk" data-atk="map_fault" aria-pressed="false">Map fault (magnetic side)</button>
+    <span class="pill" style="margin-left:auto">Archived legacy playback; software-injected attack scenarios and detection values come from that legacy run, not the revised GPS-denied evaluation</span>
   </div>
 </footer>
 
@@ -248,7 +290,7 @@ function draw2D(){
     ctx.beginPath(); ctx.moveTo(px,py-34); ctx.lineTo(px,py+34); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(px-34,py); ctx.lineTo(px+34,py); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle='#ff5148'; ctx.font='bold 11px sans-serif';
-    ctx.fillText(`DETECTED at ${fmtT(det)} (real)`, px+38, py-18);
+    ctx.fillText(`LEGACY DETECTED at ${fmtT(det)}`, px+38, py-18);
   }
   // aircraft
   ctx.save(); ctx.translate(px,py); ctx.rotate(-hdg);
@@ -343,12 +385,14 @@ function drawChart(){
 /* ---------------- HUD ---------------- */
 function setCaption(txt, kind){ const c=$('caption'); c.textContent=txt; c.className='caption show'+(kind?' '+kind:''); }
 function feed(txt, color){ const f=$('feed'); const d=document.createElement('div');
-  d.innerHTML=`<span style="color:${color||'#8fa0b0'}">▸ ${txt}</span>`; f.prepend(d);
+  const line=document.createElement('span'); line.style.color=color||'#8fa0b0'; line.textContent=`▸ ${txt}`;
+  d.append(line); f.prepend(d);
   while(f.children.length>24) f.removeChild(f.lastChild); }
 
 function drawHUD(){
   const i=Math.min(Math.floor(t), S.t.length-1);
   const eG=gpsErr(S,i), eM=S.errMag[i], eI=S.errIns[i];
+  $('seek').setAttribute('aria-valuetext', `${fmtT(t)} of ${fmtT(S.duration_s)}`);
   $('errG').textContent=Number.isFinite(eG)?Math.round(eG)+' m':'— (jammed)';
   $('errM').textContent=Math.round(eM)+' m'; $('errI').textContent=Math.round(eI)+' m';
   const mx=Math.max(200,eG||0,eM,eI);
@@ -358,11 +402,11 @@ function drawHUD(){
   const det=detectTime(), a=atk!=='none'?S.attacks[atk]:null;
   const st=$('statePill');
   if(atk==='none'){ st.textContent='NOMINAL'; st.className='state-pill s-nom';
-    $('stateLine').textContent='all channels consistent · benchmark run'; }
+    $('stateLine').textContent='all channels consistent · archived benchmark run'; }
   else if(atk==='jamming'){ st.textContent='GNSS LOST'; st.className='state-pill s-lost';
     $('stateLine').textContent='denial detected by validity · magnetic navigator carries'; }
   else if(det!==null && t>=det){ st.textContent='DETECTED'; st.className='state-pill s-bad';
-    $('stateLine').innerHTML=`real latency <b>${fmtT(det-a.start_s)}</b> · classified <b>${a.class}</b>`; }
+    $('stateLine').textContent=`archived detection latency ${fmtT(det-a.start_s)} · classified ${a.class}`; }
   else if(t>=a.start_s){ st.textContent='UNDER ATTACK'; st.className='state-pill s-sus';
     $('stateLine').textContent='slow takeover in progress — detection running'; }
   else { st.textContent='NOMINAL'; st.className='state-pill s-nom'; $('stateLine').textContent='attack scheduled at '+fmtT(a.start_s); }
@@ -379,7 +423,7 @@ function drawHUD(){
 let last=0, lastFeedT=-99;
 function frame(ts){
   const dtReal=Math.min((ts-last)/1000,0.12); last=ts;
-  if(playing && !stateDone()){ t+=dtReal*speed; if(t>=S.duration_s){t=S.duration_s-0.01;} }
+  if(playing && !stateDone()){ t+=dtReal*speed; if(t>=S.duration_s){t=S.duration_s-0.01;playing=false;syncPlayButton();} }
   // story/feed events
   const i=Math.floor(t);
   if(atk!=='none' && S.attacks[atk]){
@@ -390,8 +434,8 @@ function frame(ts){
         :'🎭 GPS takeover begins — the poisoned position creeps away while everything looks normal.','warn'); }
     const det=a.detect.mag;
     if(det!==null && Math.abs(t-det)<0.08 && lastFeedT!==det){ lastFeedT=det;
-      feed(`t=${fmtT(det)} PARAKH DETECTS (${Math.round(det-a.start_s)} s) → ${a.class}`,'#3fb950');
-      setCaption(`🚨 DETECTED after ${Math.round(det-a.start_s)} s of real benchmark time. Classified ${a.class} — GPS excluded, position held on magnetics.`,'good'); }
+      feed(`t=${fmtT(det)} archived run reports detection (${Math.round(det-a.start_s)} s) → ${a.class}`,'#3fb950');
+      setCaption(`Archived run reports detection after ${Math.round(det-a.start_s)} s. Classified ${a.class}. This is a legacy replay, not revised-method validation.`,'good'); }
   }
   if(view3d) draw3D(); else draw2D();
   drawChart(); drawHUD();
@@ -400,58 +444,67 @@ function frame(ts){
 function stateDone(){ return t>=S.duration_s-0.02; }
 
 /* ---------------- controls ---------------- */
+function setPressedGroup(selector,selected){
+  document.querySelectorAll(selector).forEach(b=>{const active=b===selected;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+}
+function syncPlayButton(){
+  const b=$('playBtn');b.textContent=playing?'⏸':'▶';b.setAttribute('aria-label',playing?'Pause replay':'Play replay');
+}
 function loadSeg(k){
   segIdx=k; S=D.segments[k]; t=0; lastFeedT=-99;
   buildHeat(S); build3d();
-  document.querySelectorAll('.tab').forEach((b,j)=>b.classList.toggle('active',j===k));
-  $('feed').innerHTML='';
-  setCaption(`Real flight ${S.id}: ${S.label}. ${S.dist_km.toFixed(0)} km of actual survey flying — watch the magnetic navigator track it.`,'');
+  document.querySelectorAll('.tab').forEach((b,j)=>{const active=j===k;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+  $('feed').replaceChildren();
+  setCaption(`Archived flight segment ${S.id}: ${S.label}. This replay uses legacy benchmark tracks; it is not a rerun of the revised estimator.`,'');
   feed(`Loaded ${S.id}: ${S.dist_km.toFixed(0)} km, ${fmtT(S.duration_s)}, INS drift ${S.metrics.ins_pct}%`,'#f5a623');
 }
 D.segments.forEach((s,k)=>{
-  const b=document.createElement('div'); b.className='tab'+(k===0?' active':''); b.textContent=s.id;
-  b.onclick=()=>loadSeg(k); $('segTabs').appendChild(b);
+  const b=document.createElement('button'); b.type='button'; b.className='tab'+(k===0?' active':'');
+  b.setAttribute('aria-pressed',String(k===0)); b.setAttribute('aria-label',`Select archived segment ${s.id}`);
+  b.textContent=s.id; b.addEventListener('click',()=>loadSeg(k)); $('segTabs').appendChild(b);
 });
 document.querySelectorAll('.chip.atk').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.chip.atk').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active'); atk=b.dataset.atk==='none'?'none':b.dataset.atk; lastFeedT=-99;
-  if(atk==='none') setCaption('Clean benchmark run — no attack. INS drifts; magnetics hold.','');
+  setPressedGroup('.chip.atk',b); atk=b.dataset.atk==='none'?'none':b.dataset.atk; lastFeedT=-99;
+  if(atk==='none') setCaption('Clean archived replay — no software attack selected. Compare the legacy tracks; this is not a revised-method run.','');
 }));
 document.querySelectorAll('.chip.sp').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.chip.sp').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active'); speed=parseFloat(b.dataset.sp);
+  setPressedGroup('.chip.sp',b); speed=parseFloat(b.dataset.sp);
 }));
 $('playBtn').addEventListener('click',()=>{
   if(stateDone()){ t=0; lastFeedT=-99; }
-  playing=!playing; $('playBtn').textContent=playing?'⏸':'▶';
+  playing=!playing; syncPlayButton();
 });
 $('seek').addEventListener('input',e=>{ t=e.target.value/1000*S.duration_s; lastFeedT=-99; });
-$('resetBtn').addEventListener('click',()=>{ t=0; playing=true; $('playBtn').textContent='⏸'; lastFeedT=-99; });
-$('attackBtn').addEventListener('click',()=>{ if(atk!=='none'&&S.attacks[atk]){ t=S.attacks[atk].start_s; lastFeedT=-99; playing=true; }});
+$('resetBtn').addEventListener('click',()=>{ t=0; playing=true; syncPlayButton(); lastFeedT=-99; });
+$('attackBtn').addEventListener('click',()=>{ if(atk!=='none'&&S.attacks[atk]){ t=S.attacks[atk].start_s; lastFeedT=-99; playing=true; syncPlayButton(); }});
 $('detectBtn').addEventListener('click',()=>{ if(atk!=='none'&&S.attacks[atk]&&S.attacks[atk].detect.mag!==null){
-  t=S.attacks[atk].detect.mag-2; lastFeedT=-99; playing=true; }});
-$('viewBtn').addEventListener('click',()=>{ view3d=!view3d; $('viewBtn').textContent=view3d?'2D moving map':'3D terrain'; });
+  t=S.attacks[atk].detect.mag-2; lastFeedT=-99; playing=true; syncPlayButton(); }});
+$('viewBtn').addEventListener('click',()=>{ view3d=!view3d; $('viewBtn').textContent=view3d?'2D moving map':'3D terrain'; $('viewBtn').setAttribute('aria-pressed',String(view3d)); $('viewBtn').setAttribute('aria-label',view3d?'Switch to 2D moving map':'Switch to 3D terrain view'); $('view').classList.toggle('drag-enabled',view3d); });
 $('tourBtn').addEventListener('click',()=>{
   loadSeg(1); atk='drift50';
-  document.querySelectorAll('.chip.atk').forEach(x=>x.classList.toggle('active',x.dataset.atk==='drift50'));
-  t=0; playing=true; speed=25;
-  document.querySelectorAll('.chip.sp').forEach(x=>x.classList.toggle('active',x.dataset.sp==='25'||x.dataset.sp==='50'));
-  setCaption('🎬 STORY MODE — S2: the segment where the real INS drifted 5,962 m. Attack: slow takeover.','good');
+  setPressedGroup('.chip.atk',document.querySelector('.chip.atk[data-atk="drift50"]'));
+  t=0; playing=true; syncPlayButton(); speed=25;
+  setPressedGroup('.chip.sp',document.querySelector('.chip.sp[data-sp="50"]'));
+  setCaption('🎬 STORY MODE — S2 archived track: the legacy data lists 5,962 m INS drift. Slow-takeover offsets and detections are from the archived experiment.','good');
 });
 // drag to rotate 3D
-$('view').addEventListener('mousedown',e=>{dragging=[e.clientX,e.clientY];});
-window.addEventListener('mouseup',()=>dragging=null);
-window.addEventListener('mousemove',e=>{
-  if(dragging&&view3d){ yaw+=(e.clientX-dragging[0])*0.006; pitch=Math.max(0.3,Math.min(1.4,pitch+(e.clientY-dragging[1])*0.004)); dragging=[e.clientX,e.clientY]; }
+$('view').addEventListener('pointerdown',e=>{if(!view3d)return;dragging=[e.clientX,e.clientY];$('view').setPointerCapture(e.pointerId);e.preventDefault();});
+$('view').addEventListener('pointerup',e=>{dragging=null;if($('view').hasPointerCapture(e.pointerId))$('view').releasePointerCapture(e.pointerId);});
+$('view').addEventListener('pointercancel',()=>{dragging=null;});
+$('view').addEventListener('pointermove',e=>{
+  if(dragging&&view3d){yaw+=(e.clientX-dragging[0])*0.006;pitch=Math.max(0.3,Math.min(1.4,pitch+(e.clientY-dragging[1])*0.004));dragging=[e.clientX,e.clientY];}
 });
 window.addEventListener('keydown',e=>{
+  if(e.target.closest('button,input,textarea,select,a,[contenteditable=true]'))return;
   if(e.code==='Space'){e.preventDefault();$('playBtn').click();}
-  if(e.key>='1'&&e.key<='4') loadSeg(parseInt(e.key)-1);
+  if(e.key>='1'&&e.key<='9'){const k=parseInt(e.key)-1;if(k<D.segments.length)loadSeg(k);}
 });
 
 /* ---------------- boot ---------------- */
 loadSeg(0);
-setInterval(()=>{ if(view3d && !dragging) yaw+=0.0016; }, 40);
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+playing=!reducedMotion;syncPlayButton();
+if(!reducedMotion)setInterval(()=>{if(view3d&&!dragging)yaw+=0.0016;},40);
 requestAnimationFrame(ts=>{last=ts;requestAnimationFrame(frame);});
 </script>
 </body>
