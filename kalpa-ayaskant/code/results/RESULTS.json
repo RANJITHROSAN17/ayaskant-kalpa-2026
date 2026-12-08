@@ -1,0 +1,448 @@
+{
+ "results": [
+  {
+   "seg": "S1",
+   "flight": "Flt1002",
+   "label": "Renfrew free-fly, 557 m (map 555 m, dz\u22480)",
+   "holdout": false,
+   "ins_pct": 1.1979577725001824,
+   "mag_pct": 0.08592301623293722,
+   "ins_final_m": 1555.4103841129188,
+   "mag_final_m": 111.56115411655136,
+   "mag_med_m": 58.76103230755801,
+   "mag_p95_m": 152.66089823628576,
+   "advantage": 13.94,
+   "fingerprint_r": 0.9944066349129421,
+   "primary": "local/W60",
+   "attacks": [
+    {
+     "attack": "static",
+     "gps_err_end_m": 712.9948443160717,
+     "detect_s": 0.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "drift50",
+     "gps_err_end_m": 1091.3221915056179,
+     "detect_s": 117.0,
+     "class": "UNKNOWN",
+     "expected": "GNSS_FAULT",
+     "correct": false
+    },
+    {
+     "attack": "drift100",
+     "gps_err_end_m": 2189.7130312166023,
+     "detect_s": 89.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "jamming",
+     "gps_err_end_m": NaN,
+     "detect_s": 0.0,
+     "class": "GNSS_LOST",
+     "expected": "GNSS_LOST",
+     "correct": true
+    },
+    {
+     "attack": "time_jump",
+     "gps_err_end_m": 800.5482664667306,
+     "detect_s": 0.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "map_fault",
+     "gps_err_end_m": 2.534089125572896,
+     "detect_s": 0.0,
+     "class": "UNKNOWN",
+     "expected": "MAP_FAULT",
+     "correct": false
+    }
+   ],
+   "sensor_tier": {
+    "resid_before": 945.6793988453934,
+    "residual_after": 70.12136951870808,
+    "nav_stinger": 111.56115411655136,
+    "nav_cabin": 747.5923187328206,
+    "ratio": 6.701188461637712,
+    "verdict": "BORDERLINE",
+    "note": "same-flight calibration"
+   }
+  },
+  {
+   "seg": "S2",
+   "flight": "Flt1002",
+   "label": "Eastern Ontario free-fly, 300 m (drape map)",
+   "holdout": false,
+   "ins_pct": 3.5431954682026445,
+   "mag_pct": 0.08550157594909263,
+   "ins_final_m": 5961.660198163308,
+   "mag_final_m": 143.86204396296375,
+   "mag_med_m": 105.43776107741789,
+   "mag_p95_m": 240.24346235555248,
+   "advantage": 41.44,
+   "fingerprint_r": 0.9989022481061345,
+   "primary": "viterbi/W60",
+   "attacks": [
+    {
+     "attack": "static",
+     "gps_err_end_m": 710.7018934126529,
+     "detect_s": 0.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "drift50",
+     "gps_err_end_m": 1436.2845355980996,
+     "detect_s": 330.0,
+     "class": "UNKNOWN",
+     "expected": "GNSS_FAULT",
+     "correct": false
+    },
+    {
+     "attack": "drift100",
+     "gps_err_end_m": 2866.199565611181,
+     "detect_s": 301.0,
+     "class": "UNKNOWN",
+     "expected": "GNSS_FAULT",
+     "correct": false
+    },
+    {
+     "attack": "jamming",
+     "gps_err_end_m": NaN,
+     "detect_s": 0.0,
+     "class": "GNSS_LOST",
+     "expected": "GNSS_LOST",
+     "correct": true
+    },
+    {
+     "attack": "time_jump",
+     "gps_err_end_m": 798.8051246202605,
+     "detect_s": 0.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "map_fault",
+     "gps_err_end_m": 2.4226369044310436,
+     "detect_s": 95.0,
+     "class": "GNSS_FAULT",
+     "expected": "MAP_FAULT",
+     "correct": false
+    }
+   ],
+   "sensor_tier": {
+    "resid_before": 1100.7613461878364,
+    "residual_after": 88.43538443728733,
+    "nav_stinger": 143.86204396296375,
+    "nav_cabin": 150.15056723777417,
+    "ratio": 1.0437121780115215,
+    "verdict": "PASS (<3x)",
+    "note": "same-flight calibration"
+   }
+  },
+  {
+   "seg": "S3",
+   "flight": "Flt1007",
+   "label": "Perth free-fly, 799 m (map 800 m, dz\u22480)",
+   "holdout": false,
+   "ins_pct": 0.013653619723618624,
+   "mag_pct": 0.017730771630389365,
+   "ins_final_m": 38.34245474021904,
+   "mag_final_m": 49.79202017552495,
+   "mag_med_m": 38.5666728732308,
+   "mag_p95_m": 101.95651566460396,
+   "advantage": 0.77,
+   "fingerprint_r": 0.9982739189599669,
+   "primary": "local/W120",
+   "attacks": [
+    {
+     "attack": "static",
+     "gps_err_end_m": 707.6886752994507,
+     "detect_s": 0.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "drift50",
+     "gps_err_end_m": 2250.0802739564406,
+     "detect_s": 93.0,
+     "class": "MAP_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": false
+    },
+    {
+     "attack": "drift100",
+     "gps_err_end_m": 4493.124791397498,
+     "detect_s": 87.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "jamming",
+     "gps_err_end_m": NaN,
+     "detect_s": 0.0,
+     "class": "GNSS_LOST",
+     "expected": "GNSS_LOST",
+     "correct": true
+    },
+    {
+     "attack": "time_jump",
+     "gps_err_end_m": 800.512379692398,
+     "detect_s": 0.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "map_fault",
+     "gps_err_end_m": 1.6092363467319428,
+     "detect_s": 793.0,
+     "class": "UNKNOWN",
+     "expected": "MAP_FAULT",
+     "correct": false
+    }
+   ],
+   "sensor_tier": {
+    "resid_before": 1032.9503083172124,
+    "residual_after": 65.7487666049339,
+    "nav_stinger": 49.79202017552495,
+    "nav_cabin": 133.95135285900122,
+    "ratio": 2.690217275515253,
+    "verdict": "PASS (<3x)",
+    "note": "cross-flight calibration (fitted on Flt1002, same airframe)"
+   }
+  },
+  {
+   "seg": "S4",
+   "flight": "Flt2001",
+   "label": "Renfrew free-fly, 3100 m (map 555 m \u2014 HARD CASE)",
+   "holdout": false,
+   "ins_pct": 0.4487636413997369,
+   "mag_pct": 0.34165977062532715,
+   "ins_final_m": 619.6834510140918,
+   "mag_final_m": 471.7871195478491,
+   "mag_med_m": 256.386795840859,
+   "mag_p95_m": 812.5176809822883,
+   "advantage": 1.31,
+   "fingerprint_r": 0.8477057395379713,
+   "primary": "local/W120",
+   "attacks": [
+    {
+     "attack": "static",
+     "gps_err_end_m": 709.1784309697396,
+     "detect_s": 0.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "drift50",
+     "gps_err_end_m": 1210.9508429637822,
+     "detect_s": 455.0,
+     "class": "MAP_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": false
+    },
+    {
+     "attack": "drift100",
+     "gps_err_end_m": 2428.2622014099315,
+     "detect_s": 382.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "jamming",
+     "gps_err_end_m": NaN,
+     "detect_s": 0.0,
+     "class": "GNSS_LOST",
+     "expected": "GNSS_LOST",
+     "correct": true
+    },
+    {
+     "attack": "time_jump",
+     "gps_err_end_m": 800.8336194631192,
+     "detect_s": 6.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "map_fault",
+     "gps_err_end_m": 4.10474389818348,
+     "detect_s": null,
+     "class": "NOT_EVALUATED",
+     "expected": "MAP_FAULT",
+     "correct": false
+    }
+   ],
+   "sensor_tier": {
+    "resid_before": 418.06007466948785,
+    "residual_after": 340.97443441489787,
+    "nav_stinger": 471.7871195478491,
+    "nav_cabin": 737.5815798858592,
+    "ratio": 1.5633779501923282,
+    "verdict": "PASS (<3x)",
+    "note": "same-flight calibration"
+   }
+  },
+  {
+   "seg": "S5",
+   "flight": "Flt1007",
+   "label": "HOLD-OUT (never tuned on): Renfrew free-fly, 402 m",
+   "holdout": true,
+   "ins_pct": 0.11809930905753695,
+   "mag_pct": 0.023382465797599783,
+   "ins_final_m": 420.54862188447606,
+   "mag_final_m": 83.26436323730486,
+   "mag_med_m": 74.84993584116373,
+   "mag_p95_m": 250.5496126415979,
+   "advantage": 5.05,
+   "fingerprint_r": 0.945430468268763,
+   "primary": "local/W120",
+   "attacks": [
+    {
+     "attack": "static",
+     "gps_err_end_m": 707.6163738263086,
+     "detect_s": 0.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "drift50",
+     "gps_err_end_m": 3053.767902287378,
+     "detect_s": 92.0,
+     "class": "UNKNOWN",
+     "expected": "GNSS_FAULT",
+     "correct": false
+    },
+    {
+     "attack": "drift100",
+     "gps_err_end_m": 6114.148036622748,
+     "detect_s": 82.0,
+     "class": "UNKNOWN",
+     "expected": "GNSS_FAULT",
+     "correct": false
+    },
+    {
+     "attack": "jamming",
+     "gps_err_end_m": NaN,
+     "detect_s": 0.0,
+     "class": "GNSS_LOST",
+     "expected": "GNSS_LOST",
+     "correct": true
+    },
+    {
+     "attack": "time_jump",
+     "gps_err_end_m": 802.3456719346751,
+     "detect_s": 0.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "map_fault",
+     "gps_err_end_m": 2.6674857568640973,
+     "detect_s": null,
+     "class": "NOT_EVALUATED",
+     "expected": "MAP_FAULT",
+     "correct": false
+    }
+   ],
+   "sensor_tier": {
+    "resid_before": 1083.2174607491222,
+    "residual_after": 71.88893878920429,
+    "nav_stinger": 83.26436323730486,
+    "nav_cabin": 142.73463871866346,
+    "ratio": 1.714234435587615,
+    "verdict": "PASS (<3x)",
+    "note": "cross-flight calibration (fitted on Flt1002, same airframe)"
+   }
+  },
+  {
+   "seg": "S6",
+   "flight": "Flt1003",
+   "label": "HOLD-OUT FLIGHT (unseen recording): Eastern Ontario, 400 m",
+   "holdout": true,
+   "ins_pct": 0.009415064794054734,
+   "mag_pct": 0.0067175719964020905,
+   "ins_final_m": 23.895377804681726,
+   "mag_final_m": 17.049157312814224,
+   "mag_med_m": 22.067471829423834,
+   "mag_p95_m": 47.69697139970178,
+   "advantage": 1.4,
+   "fingerprint_r": 0.9990881035318834,
+   "primary": "local/W120",
+   "attacks": [
+    {
+     "attack": "static",
+     "gps_err_end_m": 707.9470630800635,
+     "detect_s": 0.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "drift50",
+     "gps_err_end_m": 2208.035655980377,
+     "detect_s": 24.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "drift100",
+     "gps_err_end_m": 4416.305186878343,
+     "detect_s": 18.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "jamming",
+     "gps_err_end_m": NaN,
+     "detect_s": 0.0,
+     "class": "GNSS_LOST",
+     "expected": "GNSS_LOST",
+     "correct": true
+    },
+    {
+     "attack": "time_jump",
+     "gps_err_end_m": 798.0341079074602,
+     "detect_s": 0.0,
+     "class": "GNSS_FAULT",
+     "expected": "GNSS_FAULT",
+     "correct": true
+    },
+    {
+     "attack": "map_fault",
+     "gps_err_end_m": 1.543023125568738,
+     "detect_s": 0.0,
+     "class": "UNKNOWN",
+     "expected": "MAP_FAULT",
+     "correct": false
+    }
+   ],
+   "sensor_tier": {
+    "resid_before": 968.7885216021632,
+    "residual_after": 102.99613352701843,
+    "nav_stinger": 17.049157312814224,
+    "nav_cabin": 199.9703833920079,
+    "ratio": 11.729047936094135,
+    "verdict": "FAIL (>10x)",
+    "note": "cross-flight calibration (fitted on Flt1002, same airframe)"
+   }
+  }
+ ]
+}

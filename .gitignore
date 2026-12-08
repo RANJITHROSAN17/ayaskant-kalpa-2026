@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+kalpa-ayaskant/code/data/flights/*
+*.h5
+.DS_Store

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AYASKANT FLIGHT DECK — Real Flight Simulator</title>
+<style>
+  :root{--bg:#0a0e13;--panel:#12181f;--panel2:#1a222c;--line:#27313d;--text:#e8eef4;
+        --muted:#8fa0b0;--amber:#f5a623;--green:#3fb950;--red:#ff5148;--blue:#58a6ff;--violet:#bc8cff;--cyan:#39c5cf}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);flex:0 0 auto}
+  .brand{font-size:17px;font-weight:800;letter-spacing:.06em;white-space:nowrap}
+  .brand span{color:var(--amber);font-size:10.5px;letter-spacing:.16em;margin-left:7px}
+  .seg-tabs{display:flex;gap:6px}
+  .tab{padding:6px 13px;font-size:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);cursor:pointer;white-space:nowrap}
+  .tab.active{background:var(--amber);color:#141414;font-weight:700;border-color:var(--amber)}
+  .pill{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:5px 11px;white-space:nowrap}
+  .pill b{color:var(--amber)}
+  .top-actions{margin-left:auto;display:flex;gap:7px}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:12px;cursor:pointer}
+  button:hover{border-color:var(--amber);color:var(--amber)}
+  button.primary{background:var(--amber);color:#141414;font-weight:700;border-color:var(--amber)}
+  main{flex:1 1 auto;display:grid;grid-template-columns:1fr 300px;gap:10px;padding:10px 16px 0;min-height:0}
+  .stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  #view{width:100%;height:100%;display:block;cursor:grab}
+  .caption{position:absolute;left:12px;right:12px;bottom:10px;background:rgba(10,14,19,.88);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:9px;padding:9px 13px;font-size:12.5px;opacity:0;transition:opacity .35s;pointer-events:none}
+  .caption.show{opacity:1}
+  .caption.warn{border-left-color:var(--red)} .caption.good{border-left-color:var(--green)}
+  .legend{position:absolute;top:10px;left:12px;font-size:10.5px;color:var(--muted);background:rgba(10,14,19,.72);padding:7px 11px;border-radius:8px;border:1px solid var(--line);line-height:1.85}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  aside{display:flex;flex-direction:column;gap:10px;min-height:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px}
+  .card-title{font-size:10px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+  .state-pill{font-size:20px;font-weight:800;margin:2px 0;transition:color .3s}
+  .s-nom{color:var(--green)} .s-sus{color:var(--amber)} .s-bad{color:var(--red)} .s-lost{color:var(--blue)} .s-map{color:var(--violet)}
+  .kv{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px dashed var(--line)}
+  .kv b{font-variant-numeric:tabular-nums}
+  .bar{height:9px;background:var(--panel2);border-radius:6px;overflow:hidden;margin:5px 0}
+  .fill{height:100%;border-radius:6px;transition:width .25s}
+  .f-err{background:linear-gradient(90deg,var(--green),var(--amber),var(--red))}
+  .f-mag{background:var(--amber)} .f-ins{background:#5a6572} .f-gps{background:var(--blue)}
+  footer{flex:0 0 auto;padding:10px 16px 14px;display:flex;flex-direction:column;gap:9px}
+  .transport{display:flex;align-items:center;gap:12px}
+  .transport input[type=range]{flex:1;accent-color:var(--amber)}
+  .timecode{font-family:ui-monospace,monospace;font-size:13px;color:var(--amber);min-width:96px;text-align:center}
+  .atk-grp{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .chip{padding:5px 12px;font-size:11.5px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+  .chip.active{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+  .chip.none.active{background:var(--green);border-color:var(--green);color:#08240c}
+  .lbl{font-size:10px;letter-spacing:.13em;color:var(--muted);text-transform:uppercase}
+  .chart-strip{height:86px;background:var(--panel);border:1px solid var(--line);border-radius:10px;position:relative}
+  #errChart{width:100%;height:100%;display:block}
+  .chart-legend{position:absolute;top:6px;right:12px;font-size:10px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">AYASKANT<span>FLIGHT DECK · REAL DATA</span></div>
+  <div class="seg-tabs" id="segTabs"></div>
+  <div class="pill">USAF/MIT open flight dataset · <b>real tracks, real detections</b></div>
+  <div class="top-actions">
+    <button id="viewBtn">3D terrain</button>
+    <button id="tourBtn" class="primary">▶ Story mode</button>
+    <button id="resetBtn">↺ Reset</button>
+  </div>
+</header>
+
+<main>
+  <section class="stage">
+    <canvas id="view"></canvas>
+    <div class="legend">
+      <div><span class="dot" style="background:#fff"></span>True path (real flight)</div>
+      <div><span class="dot" style="background:var(--blue)"></span>GPS (under attack)</div>
+      <div><span class="dot" style="background:var(--amber)"></span>Magnetic navigator</div>
+      <div><span class="dot" style="background:#8fa0b0"></span>INS (real drift)</div>
+    </div>
+    <div id="caption" class="caption"></div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <div class="card-title">PARAKH integrity — real timeline</div>
+      <div id="statePill" class="state-pill s-nom">NOMINAL</div>
+      <div id="stateLine" style="font-size:11.5px;color:var(--muted)">all channels consistent</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Live position error (m)</div>
+      <div class="kv"><span>GPS</span><b id="errG">—</b></div>
+      <div class="bar"><div class="fill f-gps" id="barG" style="width:0%"></div></div>
+      <div class="kv"><span>Magnetic navigator</span><b id="errM">—</b></div>
+      <div class="bar"><div class="fill f-mag" id="barM" style="width:0%"></div></div>
+      <div class="kv"><span>INS (drifting)</span><b id="errI">—</b></div>
+      <div class="bar"><div class="fill f-ins" id="barI" style="width:0%"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">This real segment</div>
+      <div class="kv"><span>Scenario</span><b id="segLabel" style="max-width:170px;text-align:right">—</b></div>
+      <div class="kv"><span>Distance / time</span><b id="segDist">—</b></div>
+      <div class="kv"><span>INS final error</span><b id="segIns">—</b></div>
+      <div class="kv"><span>MagNav final error</span><b id="segMag">—</b></div>
+      <div class="kv"><span>Advantage</span><b id="segAdv" style="color:var(--amber)">—</b></div>
+      <div class="kv"><span>Fingerprint r</span><b id="segR">—</b></div>
+      <div class="kv"><span>Real detection (this attack)</span><b id="segDet">—</b></div>
+    </div>
+    <div class="card" style="flex:1;overflow:hidden;display:flex;flex-direction:column">
+      <div class="card-title">Event feed</div>
+      <div id="feed" style="overflow-y:auto;flex:1;font-size:11px;line-height:1.7"></div>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <div class="chart-strip">
+    <canvas id="errChart"></canvas>
+    <div class="chart-legend">error vs time · <span style="color:var(--blue)">GPS</span> · <span style="color:var(--amber)">MAG</span> · <span style="color:#8fa0b0">INS</span> · red zone = attack window</div>
+  </div>
+  <div class="transport">
+    <button id="playBtn" class="primary">⏸</button>
+    <div class="timecode" id="tc">00:00 / 00:00</div>
+    <input type="range" id="seek" min="0" max="1000" value="0">
+    <div class="grp"><span class="lbl">Speed</span>
+      <button class="chip sp" data-sp="1">1×</button>
+      <button class="chip sp active" data-sp="10">10×</button>
+      <button class="chip sp" data-sp="50">50×</button>
+    </div>
+    <button id="attackBtn">⏱ jump to attack</button>
+    <button id="detectBtn">🚨 jump to detection</button>
+  </div>
+  <div class="atk-grp">
+    <span class="lbl">Attack scenario</span>
+    <button class="chip none atk active" data-atk="none">None</button>
+    <button class="chip atk" data-atk="drift50">Slow takeover 50 m/min</button>
+    <button class="chip atk" data-atk="drift100">Fast takeover 100 m/min</button>
+    <button class="chip atk" data-atk="static">Static spoof 500 m</button>
+    <button class="chip atk" data-atk="jamming">Jamming</button>
+    <button class="chip atk" data-atk="time_jump">Time/position jump</button>
+    <button class="chip atk" data-atk="map_fault">Map fault (magnetic side)</button>
+    <span class="pill" style="margin-left:auto">Honesty: playback of <b>real benchmark tracks</b>; attack offsets shown per the benchmark's attack model; detection times are <b>measured</b></span>
+  </div>
+</footer>
+
+<script src="flight_data.js"></script>
+<script>
+'use strict';
+const D = window.FLIGHT_DATA;
+const $ = id => document.getElementById(id);
+const fmtT = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+
+/* ---------------- state ---------------- */
+let segIdx = 0, atk = 'none', t = 0, playing = true, speed = 10, view3d = false, tour = null;
+let S = D.segments[0];
+let heat = null, obs3d = null, yaw = 0.6, pitch = 0.9, dragging = null;
+
+function metersPerDeg(seg){ return [111320, 111320*Math.cos((seg.map.lat0+seg.map.lat1)/2*Math.PI/180)]; }
+
+/* ---------------- heatmap ---------------- */
+function colorFor(v, vmin, vmax){ // navy -> slate -> amber
+  const x = Math.max(-1, Math.min(1, (2*v-(vmin+vmax))/(vmax-vmin+1e-9)));
+  const stops = [[-1,[12,38,68]],[-0.5,[22,88,112]],[0,[46,60,76]],[0.5,[140,104,58]],[1,[245,166,35]]];
+  for(let i=1;i<stops.length;i++){ if(x<=stops[i][0]){
+    const [a,ca]=stops[i-1],[b,cb]=stops[i], tt=(x-a)/(b-a);
+    return `rgb(${ca[0]+(cb[0]-ca[0])*tt|0},${ca[1]+(cb[1]-ca[1])*tt|0},${ca[2]+(cb[2]-ca[2])*tt|0})`;
+  }}
+  return '#f5a623';
+}
+function buildHeat(seg){
+  const c = document.createElement('canvas');
+  c.width = seg.map.nx; c.height = seg.map.ny;
+  const g = c.getContext('2d');
+  for(let j=0;j<seg.map.ny;j++) for(let i=0;i<seg.map.nx;i++){
+    const v = seg.map.v[j*seg.map.nx+i];
+    g.fillStyle = colorFor(v, seg.map.vmin, seg.map.vmax);
+    g.fillRect(i, seg.map.ny-1-j, 1, 1);   // flip y (lat asc = up)
+  }
+  heat = c;
+}
+
+/* ---------------- helpers ---------------- */
+function localXY(seg, la, lo){ // meters east/north within map bounds
+  const [mLat, mLon] = metersPerDeg(seg);
+  return [(lo-seg.map.lon0)*mLon, (la-seg.map.lat0)*mLat];
+}
+function trackXY(seg, arr){ return arr.map(p => p ? localXY(seg, p[0], p[1]) : null); }
+function gpsErr(seg, i){
+  const g = curGps()[i]; if(!g) return NaN;
+  const tr = S.truth[i];
+  const [mLat, mLon] = metersPerDeg(seg);
+  return Math.hypot((g[0]-tr[0])*mLat, (g[1]-tr[1])*mLon);
+}
+function curGps(){
+  return atk === 'none' ? S.truth.map(p=>[p[0],p[1]]) : (S.attacks[atk] ? S.attacks[atk].gps : S.truth);
+}
+function detectTime(){
+  if(atk==='none') return null;
+  const a = S.attacks[atk]; return a ? a.detect.mag : null;
+}
+
+/* ---------------- 2D render ---------------- */
+function draw2D(){
+  const cv = $('view'), ctx = cv.getContext('2d');
+  const w = cv.clientWidth, h = cv.clientHeight;
+  ctx.fillStyle = '#0c1117'; ctx.fillRect(0,0,w,h);
+  const [mLat, mLon] = metersPerDeg(S);
+  const Wm = (S.map.lon1-S.map.lon0)*mLon, Hm = (S.map.lat1-S.map.lat0)*mLat;
+  const m = 34, sc = Math.min((w-2*m)/Wm, (h-2*m)/Hm);
+  const X = x => m + x*sc, Y = y => h - m - y*sc;
+  if(heat) ctx.drawImage(heat, X(0), Y(Hm), Wm*sc, Hm*sc);
+  // scale bar
+  ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(w-140, h-24); ctx.lineTo(w-40, h-24); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.font='10px sans-serif';
+  ctx.fillText((1000/(sc)).toFixed(0)+' m', w-118, h-30);
+
+  const i = Math.min(Math.floor(t), S.t.length-2), frac = t - Math.floor(t);
+  const upto = i+1;
+  const line = (pts, color, width, dash) => {
+    ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=width; ctx.setLineDash(dash||[]);
+    let st=false;
+    for(let k=0;k<upto;k++){ const p=pts[k]; if(!p){st=false;continue;}
+      const [x,y]=localXY(S,p[0],p[1]); if(!st){ctx.moveTo(X(x),Y(y));st=true;} else ctx.lineTo(X(x),Y(y)); }
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  line(S.ins, 'rgba(143,160,176,0.85)', 1.6, [6,4]);
+  if(atk!=='none' || true) line(curGps(), 'rgba(88,166,255,0.9)', 1.8);
+  line(S.mag, 'rgba(245,166,35,0.6)', 1.6);
+  line(S.truth, 'rgba(255,255,255,0.9)', 1.4);
+
+  const tp = S.truth[Math.min(i+1,S.truth.length-1)], tp0 = S.truth[i];
+  const [x0,y0] = localXY(S,tp0[0],tp0[1]), [x1,y1] = localXY(S,tp[0],tp[1]);
+  const px = X(x0+(x1-x0)*frac), py = Y(y0+(y1-y0)*frac);
+  const hdg = Math.atan2((y1-y0),(x1-x0));
+  // ghost: gps vs truth under attack
+  const g = curGps()[i];
+  if(g && atk!=='none'){
+    const [gx,gy]=localXY(S,g[0],g[1]);
+    ctx.setLineDash([5,4]); ctx.strokeStyle='rgba(255,81,72,0.9)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(X(gx),Y(gy)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#ff5148'; ctx.font='10.5px sans-serif';
+    ctx.fillText('poisoned GPS', X(gx)+7, Y(gy)-6);
+    ctx.beginPath(); ctx.arc(X(gx),Y(gy),4,0,7); ctx.fill();
+  }
+  // detection marker
+  const det = detectTime();
+  if(det!==null && t>=det){
+    ctx.strokeStyle='rgba(255,81,72,0.55)'; ctx.lineWidth=2; ctx.setLineDash([2,6]);
+    ctx.beginPath(); ctx.moveTo(px,py-34); ctx.lineTo(px,py+34); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px-34,py); ctx.lineTo(px+34,py); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#ff5148'; ctx.font='bold 11px sans-serif';
+    ctx.fillText(`DETECTED at ${fmtT(det)} (real)`, px+38, py-18);
+  }
+  // aircraft
+  ctx.save(); ctx.translate(px,py); ctx.rotate(-hdg);
+  ctx.fillStyle='#fff'; ctx.shadowColor='rgba(255,255,255,0.55)'; ctx.shadowBlur=9;
+  ctx.beginPath(); ctx.moveTo(14,0); ctx.lineTo(-8,7); ctx.lineTo(-4,0); ctx.lineTo(-8,-7); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* ---------------- 3D terrain render ---------------- */
+function build3d(){
+  const g = S.map, stepI = Math.max(1, Math.floor(g.nx/46)), stepJ = Math.max(1, Math.floor(g.ny/52));
+  const pts = [], nxs = Math.floor((g.nx-1)/stepI)+1, nys = Math.floor((g.ny-1)/stepJ)+1;
+  for(let j=0;j<nys;j++) for(let i=0;i<nxs;i++){
+    const ii=Math.min(i*stepI,g.nx-1), jj=Math.min(j*stepJ,g.ny-1);
+    pts.push([ii/(g.nx-1), jj/(g.ny-1), g.v[jj*g.nx+ii]]);
+  }
+  obs3d = {pts, nxs, nys};
+}
+function draw3D(){
+  const cv=$('view'), ctx=cv.getContext('2d');
+  const w=cv.clientWidth, h=cv.clientHeight;
+  ctx.fillStyle='#0a0f16'; ctx.fillRect(0,0,w,h);
+  const o = obs3d; if(!o) return;
+  const cx=w/2, cy=h/2+40, scale=Math.min(w,h)*0.62;
+  const vz=210, vrange=(S.map.vmax-S.map.vmin)||1;
+  const rot = (u,v,z) => {
+    const x=(u-0.5), y=(v-0.5), zz=z;
+    const x1=x*Math.cos(yaw)-y*Math.sin(yaw), y1=x*Math.sin(yaw)+y*Math.cos(yaw);
+    const z1=zz*Math.cos(pitch)-y1*Math.sin(pitch)*0.9, y2=zz*Math.sin(pitch)+y1*Math.cos(pitch);
+    return [cx+x1*scale*1.35, cy - z1*0.34*scale/vz*24 - y2*scale*0.52];
+  };
+  const quads=[];
+  for(let j=0;j<o.nys-1;j++) for(let i=0;i<o.nxs-1;i++){
+    const a=o.pts[j*o.nxs+i], b=o.pts[j*o.nxs+i+1], c=o.pts[(j+1)*o.nxs+i+1], d2=o.pts[(j+1)*o.nxs+i];
+    const P=[rot(a[0],a[1],a[2]),rot(b[0],b[1],b[2]),rot(c[0],c[1],c[2]),rot(d2[0],d2[1],d2[2])];
+    quads.push({P, z:(P[0][1]+P[1][1]+P[2][1]+P[3][1])/4, v:(a[2]+b[2]+c[2]+d2[2])/4});
+  }
+  quads.sort((q1,q2)=>q1.z-q2.z);
+  for(const q of quads){
+    ctx.fillStyle=colorFor(q.v, S.map.vmin, S.map.vmax);
+    ctx.beginPath(); ctx.moveTo(q.P[0][0],q.P[0][1]);
+    for(let k=1;k<4;k++) ctx.lineTo(q.P[k][0],q.P[k][1]);
+    ctx.closePath(); ctx.fill();
+  }
+  // track ribbon above terrain
+  const i = Math.min(Math.floor(t), S.t.length-2);
+  const drawTrack=(arr,color,wd)=>{
+    ctx.strokeStyle=color; ctx.lineWidth=wd; ctx.beginPath(); let st=false;
+    for(let k=0;k<=i;k+=2){ const p=arr[k]; if(!p){st=false;continue;}
+      const [mx,my]=localXY(S,p[0],p[1]);
+      const q=rot(0.5+mx/((S.map.lon1-S.map.lon0)*metersPerDeg(S)[1]), 0.5+my/((S.map.lat1-S.map.lat0)*metersPerDeg(S)[0]), 160);
+      if(!st){ctx.moveTo(q[0],q[1]);st=true;} else ctx.lineTo(q[0],q[1]); }
+    ctx.stroke();
+  };
+  drawTrack(S.ins,'rgba(143,160,176,0.8)',1.4);
+  drawTrack(curGps(),'rgba(88,166,255,0.85)',1.6);
+  drawTrack(S.mag,'rgba(245,166,35,0.8)',1.8);
+  drawTrack(S.truth,'rgba(255,255,255,0.9)',1.4);
+  // plane
+  const p=S.truth[i]; const [mx,my]=localXY(S,p[0],p[1]);
+  const q=rot(0.5+mx/((S.map.lon1-S.map.lon0)*metersPerDeg(S)[1]), 0.5+my/((S.map.lat1-S.map.lat0)*metersPerDeg(S)[0]), 190);
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(q[0],q[1],6,0,7); ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(q[0],q[1]); ctx.lineTo(q[0],q[1]+46); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='10px sans-serif';
+  ctx.fillText('3D terrain — drag to rotate', 16, h-16);
+}
+
+/* ---------------- error chart ---------------- */
+function drawChart(){
+  const cv=$('errChart'), ctx=cv.getContext('2d');
+  const w=cv.clientWidth, h=cv.clientHeight;
+  ctx.clearRect(0,0,w,h);
+  const pad=26, i=Math.min(Math.floor(t), S.t.length-1);
+  let hi=200; for(let k=0;k<=i;k++) hi=Math.max(hi, S.errIns[k]||0, S.errMag[k]||0, gpsErr(S,k)||0);
+  const X=k=>pad+(k/(S.t.length-1))*(w-pad-8), Y=v=>h-12-(Math.min(v,hi*1.25)/(hi*1.25))*(h-24);
+  if(atk!=='none' && S.attacks[atk]){
+    const k0=Math.floor(S.attacks[atk].start_s);
+    ctx.fillStyle='rgba(248,81,73,0.10)'; ctx.fillRect(X(k0),8,X(S.t.length-1)-X(k0),h-20);
+  }
+  const curve=(arr,color,wd)=>{ctx.strokeStyle=color;ctx.lineWidth=wd;ctx.beginPath();
+    for(let k=0;k<=i;k++){const v=arr[k]; if(!Number.isFinite(v))continue;
+      const x=X(k),y=Y(v); k===0?ctx.moveTo(x,y):ctx.lineTo(x,y);} ctx.stroke();};
+  curve(S.errIns,'#8fa0b0',1.2); curve(S.errMag,'#f5a623',1.6);
+  const gpsArr=[]; for(let k=0;k<S.t.length;k++) gpsArr.push(gpsErr(S,k));
+  curve(gpsArr,'#58a6ff',1.3);
+  const det=detectTime();
+  if(det!==null && t>=det){ctx.strokeStyle='rgba(255,81,73,0.8)';ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(X(Math.floor(det)),8);ctx.lineTo(X(Math.floor(det)),h-12);ctx.stroke();ctx.setLineDash([]);}
+}
+
+/* ---------------- HUD ---------------- */
+function setCaption(txt, kind){ const c=$('caption'); c.textContent=txt; c.className='caption show'+(kind?' '+kind:''); }
+function feed(txt, color){ const f=$('feed'); const d=document.createElement('div');
+  d.innerHTML=`<span style="color:${color||'#8fa0b0'}">▸ ${txt}</span>`; f.prepend(d);
+  while(f.children.length>24) f.removeChild(f.lastChild); }
+
+function drawHUD(){
+  const i=Math.min(Math.floor(t), S.t.length-1);
+  const eG=gpsErr(S,i), eM=S.errMag[i], eI=S.errIns[i];
+  $('errG').textContent=Number.isFinite(eG)?Math.round(eG)+' m':'— (jammed)';
+  $('errM').textContent=Math.round(eM)+' m'; $('errI').textContent=Math.round(eI)+' m';
+  const mx=Math.max(200,eG||0,eM,eI);
+  $('barG').style.width=(Number.isFinite(eG)?eG/mx*100:0)+'%';
+  $('barM').style.width=(eM/mx*100)+'%'; $('barI').style.width=(eI/mx*100)+'%';
+
+  const det=detectTime(), a=atk!=='none'?S.attacks[atk]:null;
+  const st=$('statePill');
+  if(atk==='none'){ st.textContent='NOMINAL'; st.className='state-pill s-nom';
+    $('stateLine').textContent='all channels consistent · benchmark run'; }
+  else if(atk==='jamming'){ st.textContent='GNSS LOST'; st.className='state-pill s-lost';
+    $('stateLine').textContent='denial detected by validity · magnetic navigator carries'; }
+  else if(det!==null && t>=det){ st.textContent='DETECTED'; st.className='state-pill s-bad';
+    $('stateLine').innerHTML=`real latency <b>${fmtT(det-a.start_s)}</b> · classified <b>${a.class}</b>`; }
+  else if(t>=a.start_s){ st.textContent='UNDER ATTACK'; st.className='state-pill s-sus';
+    $('stateLine').textContent='slow takeover in progress — detection running'; }
+  else { st.textContent='NOMINAL'; st.className='state-pill s-nom'; $('stateLine').textContent='attack scheduled at '+fmtT(a.start_s); }
+
+  $('tc').textContent=`${fmtT(t)} / ${fmtT(S.duration_s)}`;
+  $('seek').value=Math.round(t/S.duration_s*1000);
+  $('segLabel').textContent=S.label; $('segDist').textContent=`${S.dist_km.toFixed(0)} km / ${fmtT(S.duration_s)}`;
+  $('segIns').textContent=S.metrics.ins_pct+'%'; $('segMag').textContent=S.metrics.mag_pct+'%';
+  $('segAdv').textContent=S.metrics.adv+'×'; $('segR').textContent='+'+S.metrics.fingerprint_r;
+  $('segDet').textContent=atk==='none'?'—':(det!==null?`${Math.round(det-a.start_s)} s (${a.class})`:'MISSED');
+}
+
+/* ---------------- main loop ---------------- */
+let last=0, lastFeedT=-99;
+function frame(ts){
+  const dtReal=Math.min((ts-last)/1000,0.12); last=ts;
+  if(playing && !stateDone()){ t+=dtReal*speed; if(t>=S.duration_s){t=S.duration_s-0.01;} }
+  // story/feed events
+  const i=Math.floor(t);
+  if(atk!=='none' && S.attacks[atk]){
+    const a=S.attacks[atk];
+    if(Math.abs(t-a.start_s)<0.08 && lastFeedT!==a.start_s){ lastFeedT=a.start_s;
+      feed(`t=${fmtT(a.start_s)} ATTACK: ${atk==='jamming'?'GNSS denied (jamming)':'GPS takeover begins'}`,'#ff5148');
+      setCaption(atk==='jamming'?'📡 GNSS jammed — signal lost. Watch the magnetic navigator take over.'
+        :'🎭 GPS takeover begins — the poisoned position creeps away while everything looks normal.','warn'); }
+    const det=a.detect.mag;
+    if(det!==null && Math.abs(t-det)<0.08 && lastFeedT!==det){ lastFeedT=det;
+      feed(`t=${fmtT(det)} PARAKH DETECTS (${Math.round(det-a.start_s)} s) → ${a.class}`,'#3fb950');
+      setCaption(`🚨 DETECTED after ${Math.round(det-a.start_s)} s of real benchmark time. Classified ${a.class} — GPS excluded, position held on magnetics.`,'good'); }
+  }
+  if(view3d) draw3D(); else draw2D();
+  drawChart(); drawHUD();
+  requestAnimationFrame(frame);
+}
+function stateDone(){ return t>=S.duration_s-0.02; }
+
+/* ---------------- controls ---------------- */
+function loadSeg(k){
+  segIdx=k; S=D.segments[k]; t=0; lastFeedT=-99;
+  buildHeat(S); build3d();
+  document.querySelectorAll('.tab').forEach((b,j)=>b.classList.toggle('active',j===k));
+  $('feed').innerHTML='';
+  setCaption(`Real flight ${S.id}: ${S.label}. ${S.dist_km.toFixed(0)} km of actual survey flying — watch the magnetic navigator track it.`,'');
+  feed(`Loaded ${S.id}: ${S.dist_km.toFixed(0)} km, ${fmtT(S.duration_s)}, INS drift ${S.metrics.ins_pct}%`,'#f5a623');
+}
+D.segments.forEach((s,k)=>{
+  const b=document.createElement('div'); b.className='tab'+(k===0?' active':''); b.textContent=s.id;
+  b.onclick=()=>loadSeg(k); $('segTabs').appendChild(b);
+});
+document.querySelectorAll('.chip.atk').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.chip.atk').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); atk=b.dataset.atk==='none'?'none':b.dataset.atk; lastFeedT=-99;
+  if(atk==='none') setCaption('Clean benchmark run — no attack. INS drifts; magnetics hold.','');
+}));
+document.querySelectorAll('.chip.sp').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.chip.sp').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); speed=parseFloat(b.dataset.sp);
+}));
+$('playBtn').addEventListener('click',()=>{
+  if(stateDone()){ t=0; lastFeedT=-99; }
+  playing=!playing; $('playBtn').textContent=playing?'⏸':'▶';
+});
+$('seek').addEventListener('input',e=>{ t=e.target.value/1000*S.duration_s; lastFeedT=-99; });
+$('resetBtn').addEventListener('click',()=>{ t=0; playing=true; $('playBtn').textContent='⏸'; lastFeedT=-99; });
+$('attackBtn').addEventListener('click',()=>{ if(atk!=='none'&&S.attacks[atk]){ t=S.attacks[atk].start_s; lastFeedT=-99; playing=true; }});
+$('detectBtn').addEventListener('click',()=>{ if(atk!=='none'&&S.attacks[atk]&&S.attacks[atk].detect.mag!==null){
+  t=S.attacks[atk].detect.mag-2; lastFeedT=-99; playing=true; }});
+$('viewBtn').addEventListener('click',()=>{ view3d=!view3d; $('viewBtn').textContent=view3d?'2D moving map':'3D terrain'; });
+$('tourBtn').addEventListener('click',()=>{
+  loadSeg(1); atk='drift50';
+  document.querySelectorAll('.chip.atk').forEach(x=>x.classList.toggle('active',x.dataset.atk==='drift50'));
+  t=0; playing=true; speed=25;
+  document.querySelectorAll('.chip.sp').forEach(x=>x.classList.toggle('active',x.dataset.sp==='25'||x.dataset.sp==='50'));
+  setCaption('🎬 STORY MODE — S2: the segment where the real INS drifted 5,962 m. Attack: slow takeover.','good');
+});
+// drag to rotate 3D
+$('view').addEventListener('mousedown',e=>{dragging=[e.clientX,e.clientY];});
+window.addEventListener('mouseup',()=>dragging=null);
+window.addEventListener('mousemove',e=>{
+  if(dragging&&view3d){ yaw+=(e.clientX-dragging[0])*0.006; pitch=Math.max(0.3,Math.min(1.4,pitch+(e.clientY-dragging[1])*0.004)); dragging=[e.clientX,e.clientY]; }
+});
+window.addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();$('playBtn').click();}
+  if(e.key>='1'&&e.key<='4') loadSeg(parseInt(e.key)-1);
+});
+
+/* ---------------- boot ---------------- */
+loadSeg(0);
+setInterval(()=>{ if(view3d && !dragging) yaw+=0.0016; }, 40);
+requestAnimationFrame(ts=>{last=ts;requestAnimationFrame(frame);});
+</script>
+</body>
+</html>

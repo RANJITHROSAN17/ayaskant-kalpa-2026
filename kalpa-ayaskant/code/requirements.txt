@@ -1,0 +1,16 @@
+# Core requirements — all have pre-built wheels or are pure Python, for every
+# recent Python (3.10 - 3.15, Windows/macOS/Linux). No C compilation needed.
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+ppigrf>=1.1        # IGRF core-field model (pure Python)
+pyfive==1.2.0      # pure-Python HDF5 reader — PINNED: 1.3+ pulls numcodecs (a C
+                   # extension with no Python 3.15 wheels); 1.2.0 is pure Python
+fsspec             # pure Python — REQUIRED by pyfive 1.2.0 (imported but not
+                   # declared in its metadata; verified in a clean venv)
+pandas>=2.1
+tqdm>=4.66
+pyyaml>=6.0
+
+# OPTIONAL alternative HDF5 reader (only if you prefer it over pyfive):
+# h5py>=3.10

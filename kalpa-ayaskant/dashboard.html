@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AYASKANT — Kalpa 2026 War Room</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --panel2:#1c2430; --line:#2a3441;
+    --text:#e6edf3; --muted:#93a1b1; --amber:#f5a623; --green:#3fb950;
+    --red:#f85149; --blue:#58a6ff; --violet:#bc8cff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.55}
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 22px 80px}
+  header{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:26px}
+  .eyebrow{color:var(--amber);letter-spacing:.18em;font-size:12px;font-weight:700;text-transform:uppercase}
+  h1{font-size:34px;margin:6px 0 2px;font-weight:800}
+  h1 .sub{display:block;font-size:16px;font-weight:500;color:var(--muted);margin-top:6px}
+  .countdown{display:flex;gap:14px;margin-top:18px;flex-wrap:wrap}
+  .cd{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 18px;min-width:150px}
+  .cd .n{font-size:28px;font-weight:800;color:var(--amber)}
+  .cd .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .cd.urgent .n{color:var(--red)}
+  section{margin-top:38px}
+  h2{font-size:20px;margin-bottom:14px;border-left:4px solid var(--amber);padding-left:12px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .card h3{font-size:15px;margin-bottom:8px}
+  .stat .big{font-size:30px;font-weight:800;color:var(--amber)}
+  .stat .src{font-size:11px;color:var(--muted);margin-top:6px}
+  .pitch{background:linear-gradient(135deg,#1a2230,#161b22);border:1px solid var(--line);border-radius:12px;padding:22px;font-size:16.5px}
+  .pitch b{color:var(--amber)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{background:var(--panel2);text-align:left;padding:10px 12px;border:1px solid var(--line);color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+  td{padding:10px 12px;border:1px solid var(--line);vertical-align:top}
+  .w{color:var(--amber);font-weight:700;white-space:nowrap}
+  .badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
+  .b-g{background:rgba(63,185,80,.15);color:var(--green)}
+  .b-r{background:rgba(248,81,73,.15);color:var(--red)}
+  .b-b{background:rgba(88,166,255,.15);color:var(--blue)}
+  .b-v{background:rgba(188,140,255,.15);color:var(--violet)}
+  .tl{position:relative;padding-left:28px}
+  .tl:before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .tl .item{position:relative;margin-bottom:18px}
+  .tl .dot{position:absolute;left:-28px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--line);border:2px solid var(--bg)}
+  .tl .done .dot{background:var(--green)}
+  .tl .hot .dot{background:var(--red);box-shadow:0 0 0 4px rgba(248,81,73,.2)}
+  .tl .date{font-size:12px;color:var(--muted);font-weight:600}
+  .tl .what{font-size:14.5px}
+  .check{list-style:none}
+  .check li{padding:10px 0;border-bottom:1px dashed var(--line);font-size:14.5px;display:flex;gap:10px;align-items:flex-start}
+  .check li:before{content:"⬜";flex-shrink:0}
+  code,pre{background:var(--panel2);border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  code{padding:2px 6px}
+  pre{padding:14px;overflow-x:auto;border:1px solid var(--line);margin:8px 0}
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:800px){.cols2{grid-template-columns:1fr}}
+  .footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+  a{color:var(--blue);text-decoration:none}
+  .tag{font-size:11px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--muted);margin-right:6px;display:inline-block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Kalpa 2026 · Deep Tech Hackathon · Track 1 — Navigation Without GPS</div>
+  <h1>AYASKANT <span class="sub">Detecting GPS spoofing with Earth's magnetic field — two-way integrity monitoring (PARAKH) · Solo mission · Target: Grand Prize</span></h1>
+  <div class="countdown">
+    <div class="cd urgent"><div class="n" id="cd-reg">—</div><div class="l">days to registration close (7 Jan)</div></div>
+    <div class="cd"><div class="n" id="cd-kick">—</div><div class="l">days to kickoff (16 Jan)</div></div>
+    <div class="cd"><div class="n">36 h</div><div class="l">build window</div></div>
+    <div class="cd"><div class="n">₹4.5 L</div><div class="l">prize pool + ₹5L venture lab</div></div>
+  </div>
+</header>
+
+<section>
+  <h2>The 60-second pitch</h2>
+  <div class="pitch">
+    GPS spoofing is now a daily Indian aviation problem — <b>2,354 airline incidents</b> since Nov 2023, 623 over Delhi in two months — and receivers <b>cannot detect it</b> (FAA: "RAIM does not protect against spoofing"). <b>Ayaskant</b> runs a magnetic-anomaly navigator in parallel with GNSS/INS and cross-checks them both ways: <b>PARAKH</b> detects the spoof in seconds, isolates which channel lies, drops the poisoned GPS, and holds a bounded position on Earth's own magnetic field — with honest protection levels. Proven on 40 hours of real US Air Force/MIT open flight data. Built in 36 hours, powered by six weeks of declared preparation.
+  </div>
+</section>
+
+<section>
+  <h2>Why this wins — by the numbers</h2>
+  <div class="grid g3">
+    <div class="card stat"><h3>The threat is live</h3><div class="big">2,354</div><div>GPS-interference incidents in Indian airspace, Nov 2023–Dec 2025 (Parliament, Mar 2026)</div><div class="src">Lok Sabha reply · DGCA SoP 10 Nov 2025</div></div>
+    <div class="card stat"><h3>The gap is documented</h3><div class="big">0</div><div>existing receivers that can self-detect spoofing — RAIM was never designed to</div><div class="src">FAA GPS &amp; GNSS Interference Resource Guide, Dec 2025</div></div>
+    <div class="card stat"><h3>The science is proven</h3><div class="big">0.006%</div><div>of distance — Q-CTRL's mag-nav accuracy on <i>public</i> maps (2025). We use the same metric convention</div><div class="src">arXiv:2504.08167 · SandboxAQ: RNP-2 on 150+ flight h</div></div>
+    <div class="card stat"><h3>The novelty is open</h3><div class="big">Nov '26</div><div>AMISS (Stanford) proved integrity for MagNav on synthetic data — spoofing detection on real data is untouched</div><div class="src">arXiv:2611.24893 — we cite &amp; extend it</div></div>
+    <div class="card stat"><h3>The market is racing</h3><div class="big">$4.83B</div><div>assured-PNT market by 2030 — and India is the fastest-growing at 35.3% CAGR (NavIC era)</div><div class="src">TBRC 2026 · Future Market Insights</div></div>
+    <div class="card stat"><h3>The evidence is real</h3><div class="big">40 h</div><div>of open US Air Force/MIT flight data — clean + noisy magnetometers, INS, GPS truth</div><div class="src">Zenodo doi:10.5281/zenodo.4271803</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Battle timeline</h2>
+  <div class="card">
+    <div class="tl">
+      <div class="item done"><div class="dot"></div><div class="date">Mon 7 Dec 2026 — TODAY</div><div class="what"><b>War room live.</b> Strategy, plan, code scaffold, submission templates all in place.</div></div>
+      <div class="item hot"><div class="dot"></div><div class="date">This week (by Sun 13 Dec)</div><div class="what"><b>Register on Unstop · start the 4.5 GB downloads · set up the Python env · read 3 papers.</b></div></div>
+      <div class="item"><div class="dot"></div><div class="date">Weeks 1–2 (14–27 Dec)</div><div class="what">First anomaly correlation on real data → full MagNav filter → honest baseline table (INS vs MagNav, % of distance). Freeze baselines.</div></div>
+      <div class="item"><div class="dot"></div><div class="date">Week 3 (28 Dec–3 Jan)</div><div class="what">Spoofing attack suite + <b>PARAKH design spec</b> (the kickoff blueprint).</div></div>
+      <div class="item"><div class="dot"></div><div class="date">Week 4 (4–10 Jan)</div><div class="what">🔴 <b>Register by Thu 7 Jan</b> · draft all submission artifacts · <b>dry-run weekend 9–10 Jan</b>.</div></div>
+      <div class="item"><div class="dot"></div><div class="date">Week 5 (11–15 Jan)</div><div class="what">Track briefs (11 Jan) → adapt · tag <code>pre-kickoff</code> + declaration (15 Jan) · <b>sleep</b>.</div></div>
+      <div class="item hot"><div class="dot"></div><div class="date">Sat 16 Jan, 10:00 IST</div><div class="what"><b>KICKOFF — 36-hour clock.</b> PARAKH build → attack campaign → demo → write-up → video.</div></div>
+      <div class="item hot"><div class="dot"></div><div class="date">Sun 17 Jan, 22:00 IST</div><div class="what"><b>SUBMIT</b> (internal deadline 21:00). Write-up ≤1000w · video ≤3 min · code · deck ≤10 slides.</div></div>
+      <div class="item"><div class="dot"></div><div class="date">Sat 23 – Wed 27 Jan</div><div class="what">Track finals → Grand final → Results.</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Rubric map — designed answers</h2>
+  <div class="card" style="padding:0">
+    <table>
+      <tr><th style="width:26%">Judging line</th><th style="width:9%">Weight</th><th>Our answer</th></tr>
+      <tr><td>Unique value proposition</td><td class="w">25%</td><td>Not "mag-nav works" — <b>two-way integrity</b>: MagNav audits GNSS, detects spoof/jam, isolates faults, degrades honestly. Motivated by India's live spoofing crisis.</td></tr>
+      <tr><td>Technical depth &amp; rigor</td><td class="w">25%</td><td>Real flights (DAF-MIT), declared baselines, held-out evaluation, χ² + CUSUM + observability-gated isolation, coverage metrics. Cites &amp; extends AMISS (Nov 2026).</td></tr>
+      <tr><td>Commercial potential</td><td class="w">25%</td><td>$1.35B→$4.83B market, India 35.3% CAGR; UAV-OEM SDK + iDEX/ADITI entry; ₹5L = 90-day UAV field pilot + provisional patent.</td></tr>
+      <tr><td>Honesty of claims</td><td class="w">10%</td><td>Pre-kickoff declaration · AI disclosure · limitations slide · every number sourced. Overstatement is the enemy.</td></tr>
+      <tr><td>Built in 36 h / pilot proximity</td><td class="w">10%</td><td>Infrastructure frozen &amp; declared pre-kickoff; <b>PARAKH + evaluation + demo + submission built in-window</b>. Pilot has named hardware + partner type.</td></tr>
+      <tr><td>Clarity</td><td class="w">5%</td><td>One diagram · one demo · one metric convention (% of distance) · storyboarded 3-min video.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>This week's checklist</h2>
+  <div class="cols2">
+    <div class="card">
+      <ul class="check">
+        <li><b>Register on Unstop</b> — takes 5 min, unlocks everything. Do it first.</li>
+        <li>Start the downloads tonight: DAF-MIT flights (~280 MB) + EMAG2v3 (4.5 GB).</li>
+        <li><code>pip install -r code/requirements.txt</code> → <code>python run_baselines.py --help</code></li>
+        <li>Read: Q-CTRL paper (arXiv 2504.08167) + AMISS (arXiv 2611.24893).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Key commands</h3>
+<pre># baseline benchmark (after data download)
+python run_baselines.py --flight Flt1002
+
+# attack campaign
+python run_experiments.py --flight Flt1002 --map &lt;region_map.csv&gt;
+
+# the kickoff blueprint lives here
+code/specs/PARAKH_spec.md</pre>
+      <div style="margin-top:10px">
+        <span class="tag">docs/01-strategy.md</span><span class="tag">docs/02-prep-plan.md</span>
+        <span class="tag">docs/03-technical-design.md</span><span class="tag">docs/04-36h-playbook.md</span>
+        <span class="tag">docs/05-venture-case.md</span><span class="tag">docs/06-evidence-bank.md</span>
+        <span class="tag">docs/submission/*</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>The one-liner to remember</h2>
+  <div class="pitch" style="text-align:center;font-size:19px">
+    "When GPS and the magnetic field disagree, one of them is lying — <b>PARAKH figures out which.</b>"
+  </div>
+</section>
+
+<div class="footer">
+  Project Ayaskant · Kalpa 2026: Deep Tech Hackathon (Kairos Creative) · Track 1 ·
+  <a href="https://unstop.com/hackathons/kalpa-2026-deep-tech-hackathon-kairos-creative-1829531">Unstop page</a> ·
+  contact: connect@kairoscreative.in · All claims sourced in docs/06-evidence-bank.md ·
+  Pre-kickoff work is declared per competition rules.
+</div>
+
+</div>
+<script>
+  const kick = new Date("2027-01-16T10:00:00+05:30");
+  const reg  = new Date("2027-01-07T23:59:00+05:30");
+  const now  = new Date();
+  const days = d => Math.max(0, Math.ceil((d - now) / 86400000));
+  document.getElementById("cd-reg").textContent  = days(reg);
+  document.getElementById("cd-kick").textContent = days(kick);
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+# Ayaskant — Code Infrastructure (PRE-KICKOFF, DECLARED)
+
+This directory is the **pre-kickoff baseline infrastructure** declared under the rules:
+public data acquisition, established baselines (INS, Tolles-Lawson, EKF map-matching),
+the spoofing threat-model harness, and metrics. The **PARAKH integrity algorithm's final
+implementation is built at kickoff** (see `specs/PARAKH_spec.md` — that spec is the blueprint).
+
+## ⚡ KILL-TESTS — run these FIRST (they gate the go/no-go decision)
+
+Per `docs/00-worth-assessment.md`: Tests A/B/C decide whether the project is real
+before you spend the full 120 prep hours. **Smoke-test the harness today (no data needed):**
+
+```bash
+python run_killtests.py --test all --synthetic     # verifies harness logic — NOT evidence
+```
+
+Then, as data lands (real gates — exit code 0 = all pass):
+
+```bash
+# Test A — signal existence (works even before maps arrive, via self-map mode)
+python run_killtests.py --test a --flight Flt1002
+python run_killtests.py --test a --flight Flt1002 --map data/maps/ottawa.csv   # external map
+
+# Test B — slow-ramp spoof: does the mag auditor beat the INS auditor?
+python run_killtests.py --test b --flight Flt1002 --map data/maps/ottawa.csv
+
+# Test C — sensor tier: stinger vs in-cabin degradation (<3x pass / >10x boom-only)
+python run_killtests.py --test c --flight Flt1002 --map data/maps/ottawa.csv
+```
+
+Pass criteria live in `docs/00-worth-assessment.md`. Reports land in `results/killtests_report.md`.
+Map sources: the MagNav.jl Ottawa region map (if included with the challenge artifacts) or an
+EMAG2v3 crop saved as CSV with columns `lat,lon,value`.
+
+## Setup (Week 0)
+
+```bash
+cd code
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python run_baselines.py --help     # sanity check
+```
+
+## Data acquisition (start tonight — 4.5 GB runs long)
+
+1. **DAF-MIT AIA open flight data** (required):
+   - Zenodo record: https://zenodo.org/records/12723700 (v3) — DOI 10.5281/zenodo.4271803
+   - Download `Flt1002_train.h5`, `Flt1007_train.h5`, `Flt2001_train.h5` (+ readmes + datasheet PDF)
+   - Accept the Data Sharing Agreement (non-profit research use). Save files under `data/flights/`
+   - Required citation when used: `[DataSet Name] provided by the United States Air Force pursuant
+     to Cooperative Agreement Number FA8750-19-2-1000 – [dates used]`
+2. **EMAG2v3** anomaly grid (global, 2-arc-min): https://www.ngdc.noaa.gov/geomag/emag2_download.html
+   (doi:10.7289/V5H70CVX, ~4.5 GB CSV) → `data/maps/emag2v3/`. A region crop is enough to run.
+3. **WMM2025**: coefficients via NOAA NCEI (doi:10.25921/aqfd-sd83) or just `pip install ppigrf`
+   (uses IGRF — equivalent for our core-field removal purpose; note the choice in the write-up).
+
+```
+code/
+├── requirements.txt
+├── specs/PARAKH_spec.md       ← THE kickoff blueprint (algorithm design)
+├── src/
+│   ├── config.py              paths + conventions
+│   ├── data.py                flight .h5 loading + schema normalization
+│   ├── ins.py                 INS-only propagation (the baseline we must beat)
+│   ├── compensation.py        Tolles-Lawson aircraft-interference removal
+│   ├── magnav.py              anomaly extraction + EKF map-matching
+│   ├── observability.py       map information metric O(t) + route availability
+│   ├── spoofing.py            measurement-level attack suite (NO RF, ever)
+│   ├── metrics.py             % of distance, CEP, detection, coverage
+│   └── integrity.py           PARAKH reference sketch (kickoff build replaces this)
+├── run_baselines.py           dev/eval benchmark runner
+└── run_experiments.py         attack-campaign runner
+```
+
+## Conventions
+
+- Positions: geodetic degrees (WGS-84), altitudes meters. Local NED meters via equirectangular
+  approximation at flight scale (documented in `config.py`).
+- Magnetic values: nanotesla (nT) throughout.
+- **Primary metric**: horizontal error as % of distance travelled (Q-CTRL convention).
+- Dev/eval split: **Flt1002 = development** (tuning allowed). **Flt1007 + Flt2001 = held-out** (never tune).
+
+## Ethics / legality note
+
+`spoofing.py` corrupts measurement *data streams* to model attacks. Nothing is transmitted over
+the air at any point. RF spoofing hardware/simulation (e.g. gps-sdr-sim) is deliberately NOT used.
