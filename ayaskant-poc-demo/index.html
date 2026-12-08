@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Synthetic interactive Ayaskant concept demo. Scenarios illustrate behavior and are not flight-test evidence.">
+<meta name="theme-color" content="#0e1116">
 <title>AYASKANT — GPS Spoofing vs Magnetic Navigation (Concept Demo)</title>
 <style>
   :root{
@@ -13,10 +15,14 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
   body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
-       display:flex;flex-direction:column;overflow:hidden}
+       display:flex;flex-direction:column;overflow:hidden;height:100vh}
+  button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .skip-link{position:absolute;left:-10000px;top:auto;z-index:10;padding:10px;background:var(--text);color:var(--bg)}
+  .skip-link:focus{left:10px;top:10px}
+  main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
   /* ---------- top bar ---------- */
   .top{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);flex:0 0 auto}
-  .brand{font-size:19px;font-weight:800;letter-spacing:.06em}
+  .brand{font-size:19px;font-weight:800;letter-spacing:.06em;line-height:1.2}
   .brand span{color:var(--amber);font-size:12px;font-weight:600;letter-spacing:.14em;margin-left:8px}
   .pill{font-size:11px;color:var(--muted);border:1px solid var(--line);background:var(--panel);
         border-radius:20px;padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -46,7 +52,7 @@
   /* ---------- sidebar ---------- */
   .side{display:flex;flex-direction:column;gap:12px;min-height:0}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
-  .card-title{font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-bottom:9px}
+  .card-title{font-size:11px;font-weight:600;line-height:1.4;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-bottom:9px}
   .state-label{font-size:10px;letter-spacing:.18em;color:var(--muted)}
   .state-pill{font-size:23px;font-weight:800;margin:4px 0 2px;transition:color .3s}
   .st-NOMINAL{color:var(--green)} .st-SUSPECT{color:var(--amber)}
@@ -72,7 +78,7 @@
   .charts{flex:0 0 188px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:12px 18px 0}
   .chart-wrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px}
   .chart-wrap canvas{width:100%;height:100%;display:block}
-  .chart-title{position:absolute;top:8px;left:12px;font-size:10.5px;letter-spacing:.12em;
+  .chart-title{position:absolute;font-weight:600;line-height:1.3;top:8px;left:12px;font-size:10.5px;letter-spacing:.12em;
                color:var(--muted);text-transform:uppercase;pointer-events:none}
   /* ---------- controls ---------- */
   .controls{flex:0 0 auto;display:flex;align-items:center;gap:22px;flex-wrap:wrap;
@@ -86,25 +92,62 @@
   .slider-val{font-size:11.5px;color:var(--amber);min-width:58px;font-variant-numeric:tabular-nums}
   .footnote{width:100%;font-size:10.5px;color:var(--muted);margin-top:2px}
   .footnote b{color:var(--amber)}
-  @media (max-width:1100px){.grid{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap}.charts{grid-template-columns:1fr}}
+  @media (max-width:1100px){
+    body{height:auto;min-height:100vh;overflow:auto}
+    main{flex:none}
+    .top{flex-wrap:wrap}
+    .pill{white-space:normal;flex:1 1 100%;order:3}
+    .top-actions{margin-left:auto}
+    .grid{flex:none;grid-template-columns:minmax(0,1fr)}
+    .map-wrap{height:clamp(340px,55vh,520px);min-height:0}
+    .side{flex-direction:row;flex-wrap:wrap}
+    .side>.card{flex:1 1 280px}
+    .side>.log-card{flex-basis:100%;min-height:180px}
+    .charts{flex:none;grid-template-columns:1fr;grid-auto-rows:180px}
+    .controls{flex:none;align-items:flex-start}
+  }
+  @media (max-width:640px){
+    .top{padding:10px 12px;gap:8px}
+    .brand{font-size:16px}
+    .brand span{display:block;margin-left:0;margin-top:2px}
+    .top-actions{width:100%;margin-left:0}
+    .top-actions button{flex:1;min-height:42px}
+    .grid{padding:10px 10px 0;gap:10px}
+    .map-wrap{height:clamp(340px,55vh,480px)}
+    .map-toggles{left:7px;right:7px;top:7px;font-size:10px}
+    .legend{top:50px;left:7px;right:auto;font-size:10px;padding:5px 7px}
+    .caption{left:7px;right:7px;bottom:7px;font-size:12px}
+    .side{gap:8px}
+    .side>.card{flex-basis:100%}
+    .charts{padding:10px 10px 0;gap:8px}
+    .controls{padding:10px;gap:12px}
+    .grp{width:100%;flex-wrap:wrap;gap:7px}
+    .grp button{min-height:40px}
+    .lbl{min-width:48px}
+    input[type=range]{width:min(48vw,180px);min-height:36px}
+    .footnote{font-size:11px;line-height:1.5}
+  }
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#demo-content">Skip to demo controls</a>
 
-<div class="top">
-  <div class="brand">AYASKANT<span>CONCEPT DEMO</span></div>
+<header class="top">
+  <h1 class="brand">AYASKANT<span>CONCEPT DEMO</span></h1>
   <div class="pill">⚠️ <b>Simulated world</b> — algorithm behavior demo · real-flight evidence lives in the Python pipeline (<b>kalpa-ayaskant/code</b>)</div>
   <div class="top-actions">
-    <button id="tourBtn" class="primary">▶ Guided tour</button>
-    <button id="playBtn">⏸ Pause</button>
-    <button id="resetBtn">↺ Reset</button>
+    <button id="tourBtn" class="primary" type="button">▶ Guided tour</button>
+    <button id="playBtn" type="button" aria-label="Pause simulation">⏸ Pause</button>
+    <button id="resetBtn" type="button">↺ Reset</button>
   </div>
-</div>
+</header>
 
+<main id="demo-content">
 <div class="grid">
   <section class="map-wrap">
-    <canvas id="map"></canvas>
-    <div class="map-toggles"><label><input type="checkbox" id="obsToggle"> show magnetic observability (where mag-nav works)</label></div>
+    <canvas id="map" role="img" aria-label="Synthetic map view showing true path, GNSS, magnetic navigation, inertial navigation, and the Ayaskant output"></canvas>
+    <div class="map-toggles"><label><input type="checkbox" id="obsToggle" aria-label="Show magnetic observability overlay"> show magnetic observability (where mag-nav works)</label></div>
     <div class="legend">
       <div><span class="dot" style="background:#fff"></span>True path</div>
       <div><span class="dot" style="background:var(--blue)"></span>GPS / GNSS</div>
@@ -112,13 +155,13 @@
       <div><span class="dot" style="background:var(--green)"></span>PARAKH output</div>
       <div><span class="dot" style="background:#93a1b1"></span>INS only</div>
     </div>
-    <div id="caption" class="caption"></div>
+    <div id="caption" class="caption" aria-live="polite" aria-atomic="true"></div>
   </section>
 
   <aside class="side">
     <div class="card">
       <div class="state-label">PARAKH · TWO-WAY INTEGRITY</div>
-      <div id="statePill" class="state-pill st-NOMINAL">NOMINAL</div>
+      <div id="statePill" class="state-pill st-NOMINAL" role="status" aria-live="polite" aria-atomic="true">NOMINAL</div>
       <div id="decisionLine" style="font-size:12px;color:var(--muted)">decision: <b>FUSED</b> · all channels trusted</div>
       <div class="meters">
         <div class="meter">
@@ -135,7 +178,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title">How this works</div>
+      <h2 class="card-title">How this works</h2>
       <ol class="how">
         <li>Earth's crustal magnetic field is a <b>fingerprint map</b>.</li>
         <li>A particle filter matches magnetometer readings to the map → <b>position without satellites</b>.</li>
@@ -145,42 +188,42 @@
     </div>
 
     <div class="card log-card">
-      <div class="card-title">Event log</div>
-      <ul id="log"></ul>
+      <h2 class="card-title">Event log</h2>
+      <ul id="log" aria-label="Simulation event log" aria-live="polite" aria-relevant="additions"></ul>
     </div>
   </aside>
 </div>
 
 <div class="charts">
-  <div class="chart-wrap"><div class="chart-title">Horizontal error (m) — GPS vs magnetic vs PARAKH</div><canvas id="chart1"></canvas></div>
-  <div class="chart-wrap"><div class="chart-title">PARAKH detection statistics (z &amp; CUSUM)</div><canvas id="chart2"></canvas></div>
-  <div class="chart-wrap"><div class="chart-title">Magnetic match: measured vs map at estimate (nT)</div><canvas id="chart3"></canvas></div>
+  <div class="chart-wrap"><h2 class="chart-title">Horizontal error (m) — GPS vs magnetic vs PARAKH</h2><canvas id="chart1" role="img" aria-label="Chart of horizontal position error over time; current values are also shown in the status panel"></canvas></div>
+  <div class="chart-wrap"><h2 class="chart-title">PARAKH detection statistics (z &amp; CUSUM)</h2><canvas id="chart2" role="img" aria-label="Chart of detector statistics over time"></canvas></div>
+  <div class="chart-wrap"><h2 class="chart-title">Magnetic match: measured vs map at estimate (nT)</h2><canvas id="chart3" role="img" aria-label="Chart comparing measured and map magnetic values at the estimated position"></canvas></div>
 </div>
 
 <div class="controls">
-  <div class="grp"><span class="lbl">Attack</span>
-    <button class="chip attack" data-attack="none">None</button>
-    <button class="chip attack active" data-attack="drift">Slow takeover</button>
-    <button class="chip attack" data-attack="static">Static spoof</button>
-    <button class="chip attack" data-attack="jamming">Jamming</button>
-    <button class="chip attack" data-attack="mapfault">Map fault</button>
+  <div class="grp" role="group" aria-label="Synthetic attack scenario"><span class="lbl">Attack</span>
+    <button class="chip attack" data-attack="none" aria-pressed="false">None</button>
+    <button class="chip attack active" data-attack="drift" aria-pressed="true">Slow takeover</button>
+    <button class="chip attack" data-attack="static" aria-pressed="false">Static spoof</button>
+    <button class="chip attack" data-attack="jamming" aria-pressed="false">Jamming</button>
+    <button class="chip attack" data-attack="mapfault" aria-pressed="false">Map fault</button>
   </div>
-  <div class="grp"><span class="lbl">Ramp</span>
-    <input type="range" id="driftSlider" min="10" max="200" step="10" value="90">
+  <div class="grp"><label class="lbl" for="driftSlider">Ramp</label>
+    <input type="range" id="driftSlider" aria-describedby="driftVal" min="10" max="200" step="10" value="90">
     <span class="slider-val" id="driftVal">90 m/min</span>
   </div>
-  <div class="grp"><span class="lbl">Attack at</span>
-    <input type="range" id="startSlider" min="15" max="90" step="5" value="45">
+  <div class="grp"><label class="lbl" for="startSlider">Attack at</label>
+    <input type="range" id="startSlider" aria-describedby="startVal" min="15" max="90" step="5" value="45">
     <span class="slider-val" id="startVal">t = 45 s</span>
   </div>
-  <div class="grp"><span class="lbl">Sensor</span>
-    <button class="chip active" data-tier="stinger">Clean boom</button>
-    <button class="chip" data-tier="cabin">Noisy cabin</button>
+  <div class="grp" role="group" aria-label="Magnetometer installation tier"><span class="lbl">Sensor</span>
+    <button class="chip active" data-tier="stinger" aria-pressed="true">Clean boom</button>
+    <button class="chip" data-tier="cabin" aria-pressed="false">Noisy cabin</button>
   </div>
-  <div class="grp"><span class="lbl">Speed</span>
-    <button class="chip speed" data-speed="2">2×</button>
-    <button class="chip speed active" data-speed="10">10×</button>
-    <button class="chip speed" data-speed="25">25×</button>
+  <div class="grp" role="group" aria-label="Simulation speed"><span class="lbl">Speed</span>
+    <button class="chip speed" data-speed="2" aria-pressed="false">2×</button>
+    <button class="chip speed active" data-speed="10" aria-pressed="true">10×</button>
+    <button class="chip speed" data-speed="25" aria-pressed="false">25×</button>
   </div>
   <div class="footnote">
     <b>What you're seeing:</b> a simulated flight over a synthetic magnetic-anomaly map, with a real port of the PARAKH detector
@@ -188,6 +231,7 @@
     Numbers here illustrate algorithm <i>behavior</i>; measured performance claims come from the real-data pipeline (USAF/MIT open flight dataset).
   </div>
 </div>
+</main>
 
 <script src="sim.js"></script>
 <script>
@@ -202,6 +246,18 @@ let showObs = false;
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
+function setPressedGroup(selector, selected) {
+  document.querySelectorAll(selector).forEach(button => {
+    const active = button === selected;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+}
+function syncPlayButton() {
+  const button = $('playBtn');
+  button.textContent = running ? '⏸ Pause' : '▶ Play';
+  button.setAttribute('aria-label', running ? 'Pause simulation' : 'Play simulation');
+}
 const fmt = (v, n = 0) => Number.isFinite(v) ? v.toFixed(n) : '—';
 
 function setCaption(text, kind) {
@@ -212,7 +268,12 @@ function setCaption(text, kind) {
 function pushLog(ev) {
   const ul = $('log');
   const li = document.createElement('li');
-  li.innerHTML = `<span class="t">t=${fmt(ev.t)}s</span><span class="e-${ev.kind}">${ev.text}</span>`;
+  const time = document.createElement('span');
+  time.className = 't'; time.textContent = `t=${fmt(ev.t)}s`;
+  const message = document.createElement('span');
+  message.className = ['e-alarm','e-warn','e-recover','e-info'].includes(`e-${ev.kind}`) ? `e-${ev.kind}` : 'e-info';
+  message.textContent = ev.text;
+  li.append(time, message);
   ul.prepend(li);
   while (ul.children.length > 26) ul.removeChild(ul.lastChild);
 }
@@ -439,7 +500,7 @@ function drawHUD() {
   const pill = $('statePill');
   pill.textContent = K.state;
   pill.className = 'state-pill ' + (STATE_COLORS[K.state] || 'st-NOMINAL');
-  $('decisionLine').innerHTML = `decision: <b>${K.decision}</b> · ${DECISION_TEXT[K.decision] || ''}`;
+  $('decisionLine').textContent = `decision: ${K.decision} · ${DECISION_TEXT[K.decision] || ''}`;
 
   const maxScale = Math.max(120, Math.min(state.pl * 2.2, 600));
   $('errBar').style.width = Math.min(100, (e.sol / maxScale) * 100) + '%';
@@ -485,7 +546,7 @@ function frame(ts) {
       setCaption(`Flight complete — GPS error: ${fmt(last.errG)} m · PARAKH output error: ${fmt(last.errSol)} m` +
         (alarmEv ? ` · detected at t=${fmt(alarmEv.t)} s` : '') +
         (state.cfg.attack === 'none' ? ' · no attack flown' : ''), 'good');
-      running = false; $('playBtn').textContent = '▶ Play';
+      running = false; syncPlayButton();
     }
     drawMap();
     drawChart('chart1', [
@@ -515,27 +576,24 @@ function reset(newCfg) {
   state = S.createSim(cfg);
   renderHeat(state.world);
   lastEvents = 0; simAccum = 0;
-  $('log').innerHTML = '';
-  running = true; $('playBtn').textContent = '⏸ Pause';
+  $('log').replaceChildren();
+  running = true; syncPlayButton();
   if (!tourOn) setCaption('Configure the attack below — or press ▶ Guided tour for the full story.', '');
 }
 
 /* ---------- controls ---------- */
 document.querySelectorAll('.chip.attack').forEach(btn => btn.addEventListener('click', () => {
-  document.querySelectorAll('.chip.attack').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  setPressedGroup('.chip.attack', btn);
   tourOn = false;
   reset({ attack: btn.dataset.attack });
 }));
 document.querySelectorAll('.chip[data-tier]').forEach(btn => btn.addEventListener('click', () => {
-  document.querySelectorAll('.chip[data-tier]').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  setPressedGroup('.chip[data-tier]', btn);
   tourOn = false;
   reset({ sensorTier: btn.dataset.tier });
 }));
 document.querySelectorAll('.chip.speed').forEach(btn => btn.addEventListener('click', () => {
-  document.querySelectorAll('.chip.speed').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  setPressedGroup('.chip.speed', btn);
   speed = parseFloat(btn.dataset.speed);
 }));
 $('driftSlider').addEventListener('input', e => {
@@ -552,18 +610,19 @@ $('obsToggle').addEventListener('change', e => { showObs = e.target.checked; });
 $('playBtn').addEventListener('click', () => {
   if (state.done) { tourOn = false; reset(); return; }
   running = !running;
-  $('playBtn').textContent = running ? '⏸ Pause' : '▶ Play';
+  syncPlayButton();
 });
 $('resetBtn').addEventListener('click', () => { tourOn = false; reset(); });
 $('tourBtn').addEventListener('click', () => {
   tourOn = true; tourIdx = 0;
-  document.querySelectorAll('.chip.attack').forEach(b => b.classList.toggle('active', b.dataset.attack === 'drift'));
+  setPressedGroup('.chip.attack', document.querySelector('.chip.attack[data-attack="drift"]'));
   reset({ attack: 'drift', attackStart: 45, driftRate: 90 });
   speed = 10;
-  document.querySelectorAll('.chip.speed').forEach(b => b.classList.toggle('active', b.dataset.speed === '10'));
+  setPressedGroup('.chip.speed', document.querySelector('.chip.speed[data-speed="10"]'));
   setCaption('🎬 Guided tour — 30 seconds of your time.', 'good');
 });
 window.addEventListener('keydown', e => {
+  if (e.target.closest('button,input,textarea,select,a,[contenteditable=true]')) return;
   if (e.code === 'Space') { e.preventDefault(); $('playBtn').click(); }
   if (e.key === 'r' || e.key === 'R') $('resetBtn').click();
 });
@@ -571,7 +630,9 @@ window.addEventListener('resize', () => { if (state) drawMap(); });
 
 /* ---------- boot ---------- */
 reset({ attack: 'drift' });
-tourOn = true; tourIdx = 0;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+tourOn = !reducedMotion; tourIdx = 0;
+if (reducedMotion) { running = false; syncPlayButton(); setCaption('Playback is paused because reduced motion is enabled. Press Play or Guided tour to start.', ''); }
 requestAnimationFrame(ts => { lastFrame = ts; requestAnimationFrame(frame); });
 </script>
 </body>

@@ -22,6 +22,8 @@ jobs:
       - name: Run unit tests
         working-directory: kalpa-ayaskant/code
         run: python -m unittest discover -s tests -v
+      - name: Check static HTML pages and local references
+        run: python scripts/check_html.py
       - name: Run synthetic PoC behavior tests
         working-directory: ayaskant-poc-demo
         run: node test-sim.js

@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AYASKANT — Benchmark Comparisons vs Existing Systems</title>
+<meta name="description" content="Historical Ayaskant benchmark context. Archived comparisons are not current GPS-denied results or rankings.">
+<meta name="theme-color" content="#0e1116">
+<title>Ayaskant — Archived benchmark context</title>
 <style>
   :root{--bg:#0e1116;--panel:#161b22;--panel2:#1c2430;--line:#2a3441;--text:#e6edf3;
         --muted:#93a1b1;--amber:#f5a623;--green:#3fb950;--red:#f85149;--blue:#58a6ff;--violet:#bc8cff}
@@ -45,12 +47,28 @@
   .status-alert{margin:0 0 22px;padding:15px 17px;border:1px solid #8b5b32;border-left:4px solid var(--amber);border-radius:10px;background:#2a1d11;color:#ffe3b4;font-size:13px}
   .status-alert strong{display:block;margin-bottom:3px;color:#ffd083}
   .footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px}
-  .legend{display:flex;gap:18px;font-size:11.5px;color:var(--muted);margin:10px 2px 16px}
+  .legend{display:flex;flex-wrap:wrap;gap:12px 18px;font-size:11.5px;color:var(--muted);margin:10px 2px 16px}
+  .skip-link{position:absolute;left:-10000px;top:auto;padding:10px;background:var(--text);color:var(--bg);z-index:5}
+  .skip-link:focus{left:12px;top:12px}
+  a:focus-visible,button:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+  .table-scroll{max-width:100%;overflow-x:auto}
+  .table-scroll table{min-width:720px}
+  @media(max-width:760px){
+    .wrap{padding:18px 14px 40px}
+    h1{font-size:26px}
+    .barrow{grid-template-columns:minmax(0,1fr) 72px;gap:7px}
+    .barlabel{grid-column:1/-1;text-align:left;font-size:12px}
+    .bartrack{grid-column:1}
+    .barval{grid-column:2;grid-row:2}
+    .chart{padding:14px}
+    h2{margin-top:28px}
+  }
   .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
 </style>
 </head>
 <body>
-<div class="wrap">
+<a class="skip-link" href="#main-content">Skip to comparison content</a>
+<main class="wrap" id="main-content">
 
 <div class="status-alert"><strong>ARCHIVED COMPARISON — rankings are not currently verified.</strong>
 This page contains claims from an earlier GPS-referenced benchmark and prior-art scan. The estimator has since been changed to remove per-sample reference-position input from IGRF correction; the real-data rerun is pending. The figures and comparisons below are historical claims from the archived report and have not been revalidated; no ranking is asserted here. See <a href="kalpa-ayaskant/code/GPS_DENIED_VALIDATION.md">the evaluation status and protocol</a>.</div>
@@ -87,9 +105,9 @@ This page contains claims from an earlier GPS-referenced benchmark and prior-art
 </div>
 
 <h2>Historical fault-injection results — not an RF benchmark</h2>
-<div class="chart" style="padding:0">
+<div class="chart table-scroll" role="region" tabindex="0" aria-label="Archived fault-injection comparison table" style="padding:0">
 <table>
-  <tr><th>Approach in legacy comparison</th><th>Slow-takeover spoofing (the hard case)</th><th>Evidence basis</th><th>Verdict</th></tr>
+  <tr><th scope="col">Approach in legacy comparison</th><th scope="col">Slow-takeover spoofing (the hard case)</th><th scope="col">Evidence basis</th><th scope="col">Verdict</th></tr>
   <tr><td>RAIM (receiver-side)</td><td><b>Cannot detect at all</b> — by design</td><td>FAA interference guide, Dec 2025</td><td><span class="badge b-y">Scope-limited</span></td></tr>
   <tr><td>Galileo OSNMA / SAS</td><td>Replay/meaconing survives; zero help under jamming</td><td>EUSPA 2025; practical attacks pass OSNMA</td><td><span class="badge b-y">Claim needs source review</span></td></tr>
   <tr><td>INS-based monitoring (2021–26 literature)</td><td>Documented failure mode: spoof drift read as INS drift</td><td>67-paper review; phone-MEMS valid ~150 s</td><td><span class="badge b-y">Not a head-to-head</span></td></tr>
@@ -100,9 +118,9 @@ This page contains claims from an earlier GPS-referenced benchmark and prior-art
 </div>
 
 <h2>Other archived measurements (unranked)</h2>
-<div class="chart" style="padding:0">
+<div class="chart table-scroll" role="region" tabindex="0" aria-label="Other archived benchmark measurements table" style="padding:0">
 <table>
-  <tr><th>Benchmark</th><th>Prior-art note</th><th>Legacy report value</th><th>Status</th></tr>
+  <tr><th scope="col">Benchmark</th><th scope="col">Prior-art note</th><th scope="col">Legacy report value</th><th scope="col">Status</th></tr>
   <tr><td>Fingerprint evidence (sensor vs map, detail band)</td><td>— (papers rarely show controls)</td><td>r = +0.85…+0.998 with negative controls collapsing</td><td><span class="badge b-y">Not comparable</span></td></tr>
   <tr><td>Sensor tier (boom vs in-cabin)</td><td>qualitative guidance only</td><td>measured ×1.0–1.6 on calm segments + unique failure mode identified (interference mimics spatial shift)</td><td><span class="badge b-y">Unranked</span></td></tr>
   <tr><td>Fault isolation (who is lying)</td><td>AMISS: map faults, synthetic</td><td>prototype 17/24 correct + 3 safe abstains on real data; the actual build-window history has not been independently established here</td><td><span class="badge b-y">Archived, unverified</span></td></tr>
@@ -122,10 +140,10 @@ This page contains claims from an earlier GPS-referenced benchmark and prior-art
 </div>
 
 <div class="footer">
-  Sources: Q-CTRL arXiv:2504.08167 (Table I) · AMISS arXiv:2611.24893 · MDPI Electronics 2026 multi-source-fusion review · FAA GPS &amp; GNSS Interference Resource Guide 2025 · EUSPA OSNMA · Electronics 2026 TERCOM simulation · our benchmark: results/TEST_REPORT.md (USAF/MIT open flight dataset doi:10.5281/zenodo.4271803, SGL/MagNav.jl Ottawa maps).
+  Sources: Q-CTRL arXiv:2504.08167 (Table I) · AMISS arXiv:2611.24893 · MDPI Electronics 2026 multi-source-fusion review · FAA GPS &amp; GNSS Interference Resource Guide 2025 · EUSPA OSNMA · Electronics 2026 TERCOM simulation · our benchmark: <a href="kalpa-ayaskant/code/results/TEST_REPORT.md">archived TEST_REPORT.md</a> (USAF/MIT open flight dataset doi:10.5281/zenodo.4271803, SGL/MagNav.jl Ottawa maps).
   These cross-study values are included only as historical context; they use different platforms, routes, sensors, and protocols. The older comparison does not establish a world accuracy ceiling, novelty, or superiority. The revised real-flight evaluation is pending.
 </div>
 
-</div>
+</main>
 </body>
 </html>

@@ -83,8 +83,9 @@ python run_full_test_suite.py
 The benchmark writes `results/TEST_REPORT.md`, `results/RESULTS.json`, and figures. It may take several minutes and downloads roughly 280 MB. To run the synthetic demo’s behavioral checks instead:
 
 ```bash
-cd ayaskant-poc-demo
-node test-sim.js
+cd ../..  # return to the repository root
+python scripts/check_html.py
+(cd ayaskant-poc-demo && node test-sim.js)
 ```
 
 ## How to read this repository
@@ -98,6 +99,7 @@ node test-sim.js
 ├── ayaskant-flightdeck/              archived benchmark replay visualization
 ├── ayaskant-comparison.html          archived, unranked historical comparisons
 ├── make_release.py                   safe convenience bundle builder
+├── scripts/check_html.py             HTML/local-link/accessibility smoke checks
 ├── CONTRIBUTING.md / SECURITY.md     contribution and responsible-use guidance
 └── kalpa-ayaskant/
     ├── dashboard.html                planning dashboard (draft dates/rubric)

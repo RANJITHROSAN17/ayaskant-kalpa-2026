@@ -40,7 +40,7 @@ CONTRIBUTING.md / SECURITY.md   contribution and responsible-use guidance
 
 **Strengths:** clear positioning, direct links to the PoC, hub, Flight Deck, comparison, and dashboard; beginner setup steps; a useful architecture sketch; explicit archived-results warning; safety/data-rights limits; and a meaningful explanation of abstention/unknown behavior. The README states honestly that public source cannot be made technically uncopyable.
 
-**Remaining opportunities:** add genuine, current screenshots only after capturing/reviewing them; add a short screen-reader/keyboard/accessibility pass to the browser experiences; keep the repository tree and dated status current; and avoid presenting the dashboard as a confirmed competition schedule. No screenshots, awards, or video were fabricated for this audit.
+**Remaining opportunities:** add genuine, current screenshots only after capturing/reviewing them; complete visual/screen-reader/keyboard testing in real browsers; keep the repository tree and dated status current; and avoid presenting the dashboard as a confirmed competition schedule. No screenshots, awards, or video were fabricated for this audit.
 
 ## Quality, reproducibility, and security checks
 
@@ -49,12 +49,12 @@ CONTRIBUTING.md / SECURITY.md   contribution and responsible-use guidance
 | GPS-denied estimator unit suite | **5 passed** using the project virtualenv (`python -m unittest discover -s tests -v` from `kalpa-ayaskant/code`) |
 | Synthetic PoC behavior suite | **Passed** (`node test-sim.js`); covers nominal, slow/static spoof, jamming, map fault, sensor tier, and determinism scenarios |
 | Python compilation | **Passed** for the release builder and code/test modules |
-| HTML parse smoke check | No parse errors in the six primary pages |
+| Static HTML checks | `scripts/check_html.py` validates all six primary pages for one H1, duplicate IDs, local references, labeled inputs, image alt attributes, and accessible canvas names |
 | Release builder | Created a 19.51 MB ZIP from 92 remaining indexed files; archive check found no `.h5`, raw-flight paths, AppleDouble entries, or `.env` files |
 | Real-flight end-to-end benchmark | **Not run**: raw flight data is absent; this audit does not validate revised real-world performance |
 | Secret scan | Basic pattern scan only; no apparent secrets found |
 
-A GitHub Actions workflow now runs the Python unit suite and synthetic Node tests for pushes and pull requests. It does **not** run the real-data benchmark, which requires separately obtained data. There is no browser automation, full accessibility suite, dependency lockfile, or automated third-party license validation; these are reasonable follow-up items, not reasons to add unnecessary infrastructure before the core evidence rerun.
+A GitHub Actions workflow now runs the Python unit suite, dependency-free static HTML/local-reference checks, and synthetic Node tests for pushes and pull requests. It does **not** run the real-data benchmark, which requires separately obtained data. There is no browser automation, full accessibility suite, dependency lockfile, or automated third-party license validation; these are reasonable follow-up items, not reasons to add unnecessary infrastructure before the core evidence rerun.
 
 `make_release.py` only packages files known to Git, excludes raw flights/HDF5 and common secret filename patterns, and writes to ignored `dist/`. It is a convenience, not a license grant or a method of protecting publicly readable source. Review third-party terms before sharing any generated archive.
 
@@ -90,6 +90,25 @@ A GitHub Actions workflow now runs the Python unit suite and synthetic Node test
 | Docker / container setup | Not needed for a static Pages site and small Python research runner; it would not solve data licensing or validation. |
 | Front-end package/lint configuration | Not needed for the dependency-free static pages; consider browser tests when the UI changes materially. |
 | Real benchmark artifact | Outstanding blocker: requires licensed source data and a successful revised-method run. |
+
+## Static HTML review
+
+Reviewed the six project-owned pages: `index.html`, `hub.html`, `ayaskant-comparison.html`, `ayaskant-poc-demo/index.html`, `ayaskant-flightdeck/index.html`, and `kalpa-ayaskant/dashboard.html`.
+
+### Findings addressed
+
+- The two full-screen demos hid overflow and had no small-screen layout, so controls/content could be clipped on phones and short viewports. Added scrollable responsive layouts and stacked chart/control regions.
+- The Flight Deck segment selectors were clickable `<div>` elements rather than keyboard-operable buttons. They are now buttons with pressed-state semantics; 3D dragging uses pointer events for touch and mouse.
+- The demos lacked accessible names for canvases and labels/pressed states for some controls. Added skip links, visible keyboard focus, explicit range labels, group names, selected-state ARIA, and status/event announcements.
+- Initial autoplay now respects `prefers-reduced-motion`; playback controls announce their current action. Global Space shortcuts no longer override activation when focus is on an interactive element.
+- Replaced HTML-string insertion in the demo event feeds with DOM/text APIs. This removes unnecessary markup injection sinks in data-driven display code.
+- Made dashboard/comparison tables horizontally scrollable with keyboard-focusable named regions; added responsive sizing and semantic headings/metadata.
+- Flight Deck labels now consistently identify its tracks and detection values as an archived legacy replay, not revised-method validation.
+- Added `scripts/check_html.py` and included it in CI. It checks duplicate IDs, local file/fragment references, one page-level H1, input labels, image alt attributes, and accessible names for canvases.
+
+### Limits of this review
+
+No graphical browser engine or assistive technology was available in this environment, so these changes were statically checked, not visually verified at device widths or exercised with an actual screen reader. CSS contrast ratios, layout quality across browsers, touch interactions, and dynamic ARIA announcements still need manual browser/accessibility QA. The HTML checker is a smoke test, not a conformance validator or security scanner.
 
 ## Readiness score (engineering assessment, not a judging prediction)
 
