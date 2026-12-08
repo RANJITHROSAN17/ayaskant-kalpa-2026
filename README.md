@@ -1,70 +1,137 @@
-# AYASKANT — Magnetic-Aided Navigation with Two-Way GPS-Spoofing Integrity
+<div align="center">
 
-**Kalpa 2026 Deep Tech Hackathon · Track 1: Navigation Without GPS**
+# AYASKANT
+### Navigation that keeps its bearings when the sky lies.
 
-> Indian airlines reported **2,354 GPS-interference incidents** since 2023 — and no
-> receiver can detect spoofing (RAIM never could). Ayaskant runs a magnetic-anomaly
-> navigator beside GPS/INS and **PARAKH**, a two-way integrity layer, cross-checks them:
-> when GPS lies, PARAKH names the liar, drops GPS, and holds an honest position on
-> Earth's magnetic fingerprint.
+**A magnetic-aided navigation research prototype · Kalpa 2026 Deep Tech Hackathon · Track 1**
 
-## Benchmark (real USAF/MIT flight data — reproduced on two independent machines)
+[Explore the concept demo](ayaskant-poc-demo/index.html) · [Replay benchmark flights](ayaskant-flightdeck/index.html) · [See the comparison](ayaskant-comparison.html) · [Open the project dashboard](kalpa-ayaskant/dashboard.html)
 
-| Segment | Condition | INS drift | **Ayaskant** | Result |
-|---|---|---|---|---|
-| S1 | 557 m, rich terrain | 1.198% | **0.086%** | 13.9× better |
-| S2 | 300 m, INS drifted 5,962 m | 3.543% | **0.086%** | **41.4× better** |
-| S3 | 799 m, perfect-INS day | 0.014% | 0.018% | honest loss (published) |
-| S4 | 3,100 m hard case | 0.449% | **0.342%** | 1.3× better |
-| S5 | hold-out segment | 0.118% | **0.023%** | 5.1× better |
-| **S6** | **hold-out flight (never tuned on)** | 0.009% | **0.007%** | **1.4× better, r=+0.999** |
+*Ayaskant* (आयस्कान्त, “lodestone”) pairs magnetic-anomaly navigation with GNSS/INS.
+Its integrity layer, **PARAKH** (परख, “to examine”), asks not just “do these sensors disagree?” but “which source should we trust—and when should we abstain?”
 
-Spoofing detection (fault-injection, 6 attack types × 6 segments): PARAKH fastest or
-sole detector in 22/24 rows; realistic closed-loop GNSS/INS monitoring **misses in 8**.
-% of distance convention throughout (as used by Q-CTRL's published trials).
+</div>
 
-## Quick start
+---
+
+## The idea in one picture
+
+```text
+ GNSS ──────────────┐
+                     ├── PARAKH: compare · detect · isolate · report confidence ──► trusted navigation output
+ INS ───────────────┤
+                     │
+ Magnetometer ─► magnetic-map matching ──────────────────────────────────────────┘
+```
+
+GNSS can be jammed or spoofed; inertial navigation drifts; magnetic-map matching depends on the quality and distinctiveness of the map and sensor installation. Ayaskant explores a **second navigation reference plus an integrity referee**—not a claim that any one sensor is infallible or that this research prototype is ready to fly.
+
+## Why this project is different
+
+- **A second answer, not another GNSS alarm.** Magnetic map matching supplies an independent position estimate to compare against the GNSS/INS solution.
+- **Two-way fault reasoning.** A disagreement is evidence, not proof that GPS is at fault. PARAKH considers map-side faults too and can return **UNKNOWN** rather than confidently blaming the wrong source.
+- **Evidence and explanation travel together.** The repository includes a reproducible Python benchmark, a real-track replay, a separate synthetic concept demo, and provenance/compliance notes. The demo is designed to make the system legible—not to substitute for measured results.
+- **Limitations are part of the result.** Hold-outs, imperfect fault isolation, map observability, and sensor-tier effects are surfaced instead of hidden behind a single headline score.
+
+## Results snapshot
+
+The shipped report evaluates magnetic-aided navigation against INS on six benchmark segments from the USAF/MIT AIA open-flight dataset and Ottawa magnetic maps. S1–S4 are development-influenced; **S5 is a held-out segment and S6 is an unseen held-out flight**. The main position metric is horizontal error as a percentage of distance travelled.
+
+| Segment | Evaluation | INS error | Magnetic-aided error | Reported comparison |
+|---|---|---:|---:|---:|
+| S1 | Development-influenced · 557 m | 1.198% | **0.086%** | 13.9× lower error |
+| S2 | Development-influenced · 300 m | 3.543% | **0.086%** | 41.4× lower error |
+| S3 | Development-influenced · 799 m | **0.014%** | 0.018% | INS was better |
+| S4 | Development-influenced hard case · 3,101 m | 0.449% | **0.342%** | 1.3× lower error |
+| S5 | Held-out segment · 402 m | 0.118% | **0.023%** | 5.1× lower error |
+| S6 | Held-out flight · 401 m | 0.009% | **0.007%** | 1.4× lower error |
+
+These are **research benchmark results, not operational performance guarantees**. The report’s attack matrix uses software fault-injection scenarios, not live RF spoofing. Across 36 attack cases, it records 23 correct classifications, 8 safe abstentions, 3 wrong confident classifications, and 2 not evaluated. In particular, fault isolation remains a known weakness; a fast alarm is not the same as a correct diagnosis. Read the complete [benchmark report](kalpa-ayaskant/code/results/TEST_REPORT.md) and [provenance map](kalpa-ayaskant/PROVENANCE.md) before quoting results.
+
+## Try it
+
+### No-install browser experiences
+
+Open these files in a modern browser; they are self-contained and work locally:
+
+| Experience | What it shows | Evidence status |
+|---|---|---|
+| [Ayaskant concept demo](ayaskant-poc-demo/index.html) | Interactive spoofing scenarios, sensor disagreement, detection statistics, and an UNKNOWN/abstain path | **Synthetic world**; explanation only, not benchmark evidence |
+| [Flight Deck](ayaskant-flightdeck/index.html) | Real benchmark flight tracks and measured benchmark timelines, with a 2D/3D replay | Visualization of shipped results; does not rerun the estimator |
+| [Benchmark comparison](ayaskant-comparison.html) | A visual comparison of selected project and published results | Curated summary; consult cited source material |
+| [War-room dashboard](kalpa-ayaskant/dashboard.html) | Project overview and hackathon planning materials | Planning/dashboard view |
+
+### Reproduce the benchmark
+
+Requires Python 3.10 or newer. The raw flight files are not included; the downloader fetches them from the source and converts them locally. Please review the dataset terms in [`LICENSE_COMPLIANCE.md`](kalpa-ayaskant/LICENSE_COMPLIANCE.md) before downloading or reusing data.
 
 ```bash
 cd kalpa-ayaskant/code
-python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python get_data.py          # fetches real flights from Zenodo (~280 MB)
-python run_full_test_suite.py   # regenerates results/TEST_REPORT.md (~15 min)
-```
-Windows: `setup.bat` then `run_tests.bat` do the same. No compiler needed (Python 3.10–3.15).
-
-## Explore without installing anything
-
-| Open | What it is |
-|---|---|
-| `ayaskant-flightdeck/index.html` | flight-deck simulator replaying the REAL flights + real detection times (2D + 3D terrain) |
-| `ayaskant-comparison.html` | scoreboard vs published systems (Q-CTRL, INS-based detection, OSNMA, AMISS) |
-| `ayaskant-poc-demo/index.html` | animated concept demo (simulated world — labeled) |
-| `kalpa-ayaskant/code/results/` | shipped TEST_REPORT.md, RESULTS.json, evidence figures |
-
-## Repository structure
-
-```
-kalpa-ayaskant/         war room: strategy, prep plan, 36-h playbook, venture case,
-                        evidence bank, submission templates, declarations
-  code/                 the benchmark of record: run_full_test_suite.py
-ayaskant-flightdeck/    real-data simulator (visualization of the benchmark)
-ayaskant-poc-demo/      synthetic concept demo (no real data — labeled)
-LICENSE_COMPLIANCE.md   dataset rights: analysis + policy + clarification draft
-PROVENANCE.md           which code produced which artifact + trust checklist
+python -m venv .venv
+# macOS / Linux
+source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python get_data.py
+python run_full_test_suite.py
 ```
 
-## Honesty, reproducibility & licensing
+The benchmark writes `results/TEST_REPORT.md`, `results/RESULTS.json`, and figures. It may take several minutes and downloads roughly 280 MB. To run the synthetic demo’s behavioral checks instead:
 
-- All pre-kickoff work is declared (`kalpa-ayaskant/docs/submission/10-declaration...md`);
-  the production PARAKH build is the hackathon's 36-hour deliverable.
-- Fixed seeds (0/42), frozen pipeline, `RESULTS.json` machine-readable — rerun and diff.
-- Held-out evaluations (S5 segment, S6 complete flight) were never used for tuning.
-- Dataset: DAF-MIT AIA (Zenodo doi:10.5281/zenodo.4271803), US Gov work / public domain
-  (17 U.S.C. 105), used under its Data Sharing Agreement for non-profit research —
-  **raw flight files are not redistributed here** (`get_data.py` fetches from source).
-  Maps: SGL via MIT-AI-Accelerator/MagNav.jl (MIT). See LICENSE_COMPLIANCE.md.
+```bash
+cd ayaskant-poc-demo
+node test-sim.js
+```
 
-*Citation: [DataSet Name] provided by the United States Air Force pursuant to Cooperative
-Agreement Number FA8750-19-2-1000.*
+## How to read this repository
+
+```text
+.
+├── README.md                       project overview and safe starting point
+├── ayaskant-poc-demo/               synthetic interactive concept demo + tests
+├── ayaskant-flightdeck/             browser replay + generated benchmark tracks
+├── ayaskant-comparison.html         visual comparison page
+└── kalpa-ayaskant/
+    ├── dashboard.html               project dashboard
+    ├── code/
+    │   ├── run_full_test_suite.py   benchmark entry point of record
+    │   ├── results/                 report, machine-readable results, figures
+    │   ├── src/                      navigation, metrics, and fault-injection code
+    │   └── specs/PARAKH_spec.md     integrity-system design
+    ├── docs/                        technical design, strategy, evidence, submissions
+    ├── LICENSE_COMPLIANCE.md        dataset rights and redistribution policy
+    └── PROVENANCE.md                artifact-to-code map and trust checklist
+```
+
+## Research boundaries & responsible interpretation
+
+- **Not certified and not for operational navigation.** This is a hackathon research prototype, not an avionics system, safety case, or flight-ready GPS replacement.
+- **Fault injection is not RF testing.** Attack experiments alter data in software; they do not transmit or validate real-world GNSS interference.
+- **A demo is not evidence.** The concept demo is synthetic. Use the Python report for measured benchmark claims and keep its development/hold-out distinction intact.
+- **Data rights are separate from code rights.** Raw DAF-MIT flight data is not redistributed. Users fetch it from the source and are responsible for its access terms; maps and other third-party materials retain their own licenses.
+- **Reproducibility matters.** Fixed seeds and a machine-readable results file support reruns, but results depend on the frozen code, data, maps, and stated evaluation protocol.
+
+## Protecting the project
+
+This repository is public so judges and reviewers can inspect the work. **Public visibility does not grant permission to copy, rebrand, republish, or host a competing copy of the project.** Project-authored source, documentation, and page designs are reserved under [`LICENSE`](LICENSE); third-party datasets and dependencies are excluded and remain subject to their own terms.
+
+A repository license is a legal notice, **not technical copy protection**. Because the browser experiences are static files and the source is publicly readable, no README, watermark, or JavaScript check can make them impossible to copy or redeploy. Preventing practical copying requires keeping deployable source private (or serving it from infrastructure you control) and sharing only an authorized demo. Please preserve the Ayaskant/PARAKH identity and attribution when discussing this project.
+
+## Citation & provenance
+
+For benchmark context, cite the dataset as specified by its maintainers:
+
+> [DataSet Name] provided by the United States Air Force pursuant to Cooperative Agreement Number FA8750-19-2-1000.
+
+See [`PROVENANCE.md`](kalpa-ayaskant/PROVENANCE.md) for which code produces each artifact, and [`LICENSE_COMPLIANCE.md`](kalpa-ayaskant/LICENSE_COMPLIANCE.md) for dataset use and redistribution notes.
+
+---
+
+<div align="center">
+
+**AYASKANT · PARAKH**<br>
+*Navigation that tells the truth—even when it has to say “I don’t know.”*
+
+© 2026 Ayaskant project authors · All rights reserved. See [LICENSE](LICENSE).
+
+</div>
