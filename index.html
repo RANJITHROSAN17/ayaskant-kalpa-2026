@@ -4,160 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d13">
-  <meta name="description" content="Explore Ayaskant: a magnetic-aided navigation research prototype with interactive demos and benchmark replays.">
-  <title>Ayaskant — Navigation that tells the truth</title>
+  <meta name="description" content="Launch the Ayaskant interactive proof-of-concept demo.">
+  <meta http-equiv="refresh" content="0; url=./ayaskant-poc-demo/">
+  <title>Ayaskant · Opening interactive demo</title>
   <style>
-    :root {
-      color-scheme: dark;
-      --bg: #080d13;
-      --panel: #101923;
-      --panel-hi: #152230;
-      --line: #233546;
-      --text: #ecf3f8;
-      --muted: #9aabba;
-      --amber: #ffc05b;
-      --mint: #74dfbd;
-      --blue: #7cb9ff;
-      --violet: #b99bff;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--text);
-      background:
-        radial-gradient(ellipse at 78% 8%, #183326 0, transparent 35rem),
-        radial-gradient(ellipse at 12% 30%, #192b42 0, transparent 40rem), var(--bg);
-      font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    a { color: inherit; }
-    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
-    header { display: flex; align-items: center; justify-content: space-between; padding: 26px 0; }
-    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 800; letter-spacing: .13em; }
-    .sigil {
-      display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #967444;
-      border-radius: 13px; color: var(--amber); background: #ffc05b12; font-size: 19px;
-    }
-    .brand small { display: block; color: var(--muted); font-size: 10px; letter-spacing: .18em; font-weight: 600; }
-    .repo { color: var(--muted); font-size: 13px; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-    .hero { padding: clamp(44px, 9vw, 106px) 0 58px; max-width: 850px; }
-    .eyebrow { color: var(--mint); font: 700 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .17em; text-transform: uppercase; }
-    h1 { margin: 16px 0 20px; font-size: clamp(42px, 8vw, 82px); line-height: .98; letter-spacing: -.065em; }
-    h1 span { color: var(--amber); }
-    .lede { max-width: 720px; color: #c1ccd5; font-size: clamp(17px, 2vw, 20px); }
-    .lede strong { color: white; }
-    .flow {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 27px;
-      color: var(--muted); font: 700 12px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .flow span { padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; background: #0c141caa; }
-    .flow b { color: var(--amber); font-size: 15px; }
-    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin: 0 0 18px; }
-    h2 { margin: 0; font-size: 23px; letter-spacing: -.035em; }
-    .section-head p { margin: 0; max-width: 430px; color: var(--muted); font-size: 13px; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .card {
-      position: relative; display: flex; flex-direction: column; min-height: 230px; padding: 23px;
-      overflow: hidden; border: 1px solid var(--line); border-radius: 17px; text-decoration: none;
-      background: linear-gradient(145deg, #14202b, #0d151e 75%); transition: transform .18s ease, border-color .18s ease, background .18s ease;
-    }
-    .card:hover, .card:focus-visible { transform: translateY(-3px); border-color: #617787; background: linear-gradient(145deg, #192a38, #0e1821 75%); outline: none; }
-    .card::after { position: absolute; content: "↗"; right: 23px; top: 19px; color: #8194a3; font-size: 22px; }
-    .card .number { color: var(--amber); font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; }
-    .card h3 { margin: 24px 0 8px; font-size: 22px; letter-spacing: -.035em; }
-    .card p { max-width: 440px; margin: 0; color: var(--muted); font-size: 14px; }
-    .tag { align-self: flex-start; margin-top: auto; padding: 6px 9px; border: 1px solid #324656; border-radius: 99px; color: #c5d2dc; font-size: 11px; }
-    .card.demo .number { color: var(--mint); }
-    .card.flight .number { color: var(--amber); }
-    .card.compare .number { color: var(--blue); }
-    .card.warroom .number { color: var(--violet); }
-    .truth { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; margin: 18px 0 56px; padding: 20px 22px; border: 1px solid #46513a; border-radius: 14px; background: #161b15aa; }
-    .truth strong { display: block; margin-bottom: 4px; color: #e8d4a8; font-size: 13px; }
-    .truth p { margin: 0; color: #b3b8aa; font-size: 12px; }
-    .truth a { color: var(--amber); font-size: 12px; white-space: nowrap; }
-    footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 22px 0 32px; border-top: 1px solid #1f2b36; color: #8393a1; font-size: 12px; }
-    footer a { text-underline-offset: 3px; }
-    @media (max-width: 650px) {
-      .wrap { width: min(100% - 28px, 560px); }
-      header { padding: 18px 0; }
-      .repo { font-size: 11px; }
-      .hero { padding-top: 56px; }
-      .grid { grid-template-columns: 1fr; }
-      .card { min-height: 195px; }
-      .section-head { display: block; }
-      .section-head p { margin-top: 6px; }
-      .truth { grid-template-columns: 1fr; gap: 10px; }
-      .truth a { white-space: normal; }
-    }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #080d13; color: #ecf3f8; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; text-align: center; }
+    main { max-width: 560px; padding: 32px; }
+    p { color: #9aabba; line-height: 1.6; }
+    a { color: #ffc05b; }
   </style>
+  <script>window.location.replace('./ayaskant-poc-demo/');</script>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <a class="brand" href="./" aria-label="Ayaskant home">
-        <span class="sigil" aria-hidden="true">⌁</span>
-        <span>AYASKANT<small>PARAKH · NAVIGATION INTEGRITY</small></span>
-      </a>
-      <a class="repo" href="https://github.com/RANJITHROSAN17/ayaskant-kalpa-2026">View project repository ↗</a>
-    </header>
-
-    <main>
-      <section class="hero" aria-labelledby="main-title">
-        <div class="eyebrow">Kalpa 2026 · Deep Tech Hackathon · Track 1</div>
-        <h1 id="main-title">When the sky lies,<br><span>find another way.</span></h1>
-        <p class="lede"><strong>Ayaskant</strong> explores magnetic-aided navigation alongside GNSS and inertial sensors. <strong>PARAKH</strong> compares the evidence, flags disagreement, and can say “unknown” instead of making an unjustified call.</p>
-        <div class="flow" aria-label="Navigation flow">
-          <span>GNSS</span><b>+</b><span>INS</span><b>+</b><span>MAGNETIC MAP MATCHING</span><b>→</b><span>PARAKH INTEGRITY</span>
-        </div>
-      </section>
-
-      <section aria-labelledby="explore-title">
-        <div class="section-head">
-          <h2 id="explore-title">Explore the project</h2>
-          <p>Each experience opens directly. Start with the concept demo, then compare it with the benchmark replay.</p>
-        </div>
-        <div class="grid">
-          <a class="card demo" href="./ayaskant-poc-demo/">
-            <span class="number">01 / INTERACTIVE</span>
-            <h3>Concept demo</h3>
-            <p>Trigger spoofing, jamming, or a map fault. Watch the channels diverge and see how the integrity logic responds.</p>
-            <span class="tag">Synthetic scenario · runs in browser</span>
-          </a>
-          <a class="card flight" href="./ayaskant-flightdeck/">
-            <span class="number">02 / BENCHMARK REPLAY</span>
-            <h3>Flight Deck</h3>
-            <p>Replay the real benchmark tracks, inspect the error timelines, and explore the measured detection events.</p>
-            <span class="tag">Real benchmark tracks · visualization only</span>
-          </a>
-          <a class="card compare" href="./ayaskant-comparison.html">
-            <span class="number">03 / CONTEXT</span>
-            <h3>Benchmark comparison</h3>
-            <p>See the project’s results alongside selected published navigation and integrity approaches.</p>
-            <span class="tag">Curated comparison · check source citations</span>
-          </a>
-          <a class="card warroom" href="./kalpa-ayaskant/dashboard.html">
-            <span class="number">04 / PROJECT VIEW</span>
-            <h3>War-room dashboard</h3>
-            <p>Browse the project overview, hackathon plan, evidence links, and technical work map.</p>
-            <span class="tag">Project dashboard</span>
-          </a>
-        </div>
-      </section>
-
-      <aside class="truth" aria-label="Research status note">
-        <div>
-          <strong>Research prototype — not flight-ready or certified.</strong>
-          <p>The concept demo is synthetic; the benchmark replay visualizes shipped results. Attack cases are software fault injections, not live RF testing.</p>
-        </div>
-        <a href="./kalpa-ayaskant/code/results/TEST_REPORT.md">Read the complete benchmark report ↗</a>
-      </aside>
-    </main>
-
-    <footer>
-      <span>AYASKANT · PARAKH · Kalpa 2026</span>
-      <span><a href="./README.md">Project README</a> · <a href="./LICENSE">Reuse terms</a></span>
-    </footer>
-  </div>
+  <main>
+    <h1>Opening Ayaskant’s interactive demo…</h1>
+    <p>If you are not redirected, <a href="./ayaskant-poc-demo/">open the proof of concept directly</a>.</p>
+    <p><a href="./hub.html">Browse all Ayaskant front-end experiences</a></p>
+  </main>
 </body>
 </html>
