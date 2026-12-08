@@ -22,6 +22,8 @@
   main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
   /* ---------- top bar ---------- */
   .top{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);flex:0 0 auto}
+  .hub-link{color:var(--cyan);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+  .hub-link:hover{text-decoration:underline;text-underline-offset:3px}
   .brand{font-size:19px;font-weight:800;letter-spacing:.06em;line-height:1.2}
   .brand span{color:var(--amber);font-size:12px;font-weight:600;letter-spacing:.14em;margin-left:8px}
   .pill{font-size:11px;color:var(--muted);border:1px solid var(--line);background:var(--panel);
@@ -135,6 +137,7 @@
 
 <header class="top">
   <h1 class="brand">AYASKANT<span>CONCEPT DEMO</span></h1>
+  <a class="hub-link" href="../hub.html">All experiences</a>
   <div class="pill">⚠️ <b>Simulated world</b> — algorithm behavior demo · real-flight evidence lives in the Python pipeline (<b>kalpa-ayaskant/code</b>)</div>
   <div class="top-actions">
     <button id="tourBtn" class="primary" type="button">▶ Guided tour</button>
