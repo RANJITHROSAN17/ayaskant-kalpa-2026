@@ -5,7 +5,9 @@
 
 **A magnetic-aided navigation research prototype · Kalpa 2026 Deep Tech Hackathon · Track 1**
 
-[Explore the concept demo](ayaskant-poc-demo/index.html) · [Replay benchmark flights](ayaskant-flightdeck/index.html) · [See the comparison](ayaskant-comparison.html) · [Open the project dashboard](kalpa-ayaskant/dashboard.html)
+[Open the live project hub](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/) · [Concept demo](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-poc-demo/) · [Flight Deck](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-flightdeck/) · [Comparison](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-comparison.html) · [Dashboard](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/kalpa-ayaskant/dashboard.html)
+
+*Tip: links to `.html` files inside the GitHub repository show source code. Use the live project hub above to open and interact with the front-end pages.*
 
 *Ayaskant* (आयस्कान्त, “lodestone”) pairs magnetic-anomaly navigation with GNSS/INS.
 Its integrity layer, **PARAKH** (परख, “to examine”), asks not just “do these sensors disagree?” but “which source should we trust—and when should we abstain?”
