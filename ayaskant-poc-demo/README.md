@@ -12,7 +12,7 @@ Click **Start the guided walkthrough** for a short tour of the simulated slow GP
 - GPS jamming
 - Magnetic map fault
 
-The scenario controls and lower-noise / higher-noise sensor models are configurable. The live map shows the simulated reference path, GNSS, magnetic estimate, INS dead reckoning, and PARAKH output. The status panel, decision timeline, and three charts show the demo logic's decisions over time.
+The scenario controls and lower-noise / higher-noise sensor models are configurable. The live map shows the simulated reference path, GNSS, magnetic estimate, INS dead reckoning, and PARAKH output. Zoom with the map buttons or mouse wheel/trackpad, then drag to pan; **Fit** restores the complete route view. The status panel, decision timeline, and three charts show the demo logic's decisions over time.
 
 ## What the page is explaining
 
