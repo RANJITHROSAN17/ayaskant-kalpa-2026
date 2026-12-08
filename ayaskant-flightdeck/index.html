@@ -15,6 +15,8 @@
   .skip-link:focus{left:10px;top:10px}
   body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column}
   header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);flex:0 0 auto}
+  .hub-link{color:var(--cyan);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+  .hub-link:hover{text-decoration:underline;text-underline-offset:3px}
   .brand{font-size:17px;font-weight:800;letter-spacing:.06em;white-space:nowrap}
   .brand span{color:var(--amber);font-size:10.5px;letter-spacing:.16em;margin-left:7px}
   .seg-tabs{display:flex;gap:6px}
@@ -100,6 +102,7 @@
 
 <header>
   <h1 class="brand">AYASKANT<span>FLIGHT DECK · ARCHIVED TRACKS</span></h1>
+  <a class="hub-link" href="../hub.html">All experiences</a>
   <div class="seg-tabs" id="segTabs" role="group" aria-label="Select benchmark segment"></div>
   <div class="pill">Archived legacy replay · <b>not evidence for the revised GPS-denied estimator</b></div>
   <div class="top-actions">

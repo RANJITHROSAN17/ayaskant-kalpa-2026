@@ -54,16 +54,18 @@ These are **research benchmark results, not operational performance guarantees**
 
 ## Try it
 
-### No-install browser experiences
+### Browser experiences
 
-Open these files in a modern browser; they are self-contained and work locally:
+**The Pages root opens the concept PoC by design.** To browse everything, open the [Ayaskant experience hub](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/hub.html). Each page is also directly available below. Links to `github.com/.../blob/.../*.html` show the source code; use the Pages links to run the interface.
 
-| Experience | What it shows | Evidence status |
-|---|---|---|
-| [Ayaskant concept demo](ayaskant-poc-demo/index.html) | Interactive spoofing scenarios, sensor disagreement, detection statistics, and an UNKNOWN/abstain path | **Synthetic world**; explanation only, not benchmark evidence |
-| [Flight Deck](ayaskant-flightdeck/index.html) | Archived benchmark flight tracks and timelines, with a 2D/3D replay | Legacy visualization; not a rerun of the revised GPS-denied estimator |
-| [Benchmark comparison](ayaskant-comparison.html) | A visual comparison of selected project and published results | Archived claims; not current GPS-denied evidence |
-| [War-room dashboard](kalpa-ayaskant/dashboard.html) | Project overview and hackathon planning materials | Planning/dashboard view |
+| Experience | Live page | What it shows | Evidence status |
+|---|---|---|---|
+| Ayaskant concept demo | [Open demo](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-poc-demo/) | Interactive spoofing scenarios, sensor disagreement, detection statistics, and an UNKNOWN/abstain path | **Synthetic world**; explanation only, not benchmark evidence |
+| Flight Deck | [Open replay](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-flightdeck/) | Archived benchmark flight tracks and timelines, with a 2D/3D replay | Legacy visualization; not a rerun of the revised GPS-denied estimator |
+| Benchmark comparison | [Open comparison](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-comparison.html) | Historical project and published-result context | Archived claims; not current GPS-denied evidence |
+| War-room dashboard | [Open dashboard](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/kalpa-ayaskant/dashboard.html) | Project overview and hackathon planning materials | Planning/dashboard view |
+
+For local use, download or clone the repository and open the corresponding `index.html` file in a modern browser. The pages are self-contained; relative links from GitHub's source viewer do not render the site.
 
 ### Reproduce the benchmark
 

@@ -103,6 +103,7 @@ Reviewed the six project-owned pages: `index.html`, `hub.html`, `ayaskant-compar
 - Initial autoplay now respects `prefers-reduced-motion`; playback controls announce their current action. Global Space shortcuts no longer override activation when focus is on an interactive element.
 - Replaced HTML-string insertion in the demo event feeds with DOM/text APIs. This removes unnecessary markup injection sinks in data-driven display code.
 - Made dashboard/comparison tables horizontally scrollable with keyboard-focusable named regions; added responsive sizing and semantic headings/metadata.
+- Added an “All experiences” route from the standalone demos, comparison page, and dashboard, and changed README demo links to direct GitHub Pages URLs. GitHub `blob/.../*.html` URLs expose source; they are not the deployed UI.
 - Flight Deck labels now consistently identify its tracks and detection values as an archived legacy replay, not revised-method validation.
 - Added `scripts/check_html.py` and included it in CI. It checks duplicate IDs, local file/fragment references, one page-level H1, input labels, image alt attributes, and accessible names for canvases.
 
