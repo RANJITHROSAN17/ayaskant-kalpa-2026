@@ -1,42 +1,33 @@
 # 00 · WORTH ASSESSMENT — is this real or a toy? (Read before committing)
 
-*An independent, adversarial audit of Project Ayaskant — written because the question
-"is this worth doing?" deserves a falsifiable answer, not enthusiasm. Updated after
-prior-art stress-testing (multi-source spoof-detection literature, OSNMA authentication,
-drone-magnetometry feasibility). Every claim is sourced in `06-evidence-bank.md` §G.*
+> **Status (8 Dec 2026):** This is an internal, preliminary feasibility memo, not an independent audit, verified market study, complete prior-art search, or assessment of validated Ayaskant performance. Its cited URLs and claims have not been independently rechecked in this pass; consult `06-evidence-bank.md` and re-open primary sources. The revised estimator has no regenerated real-flight results. Scores below are removed because they implied precision unsupported by the available evidence.
+
+*This memo frames questions to test and records candidate evidence. It is not an endorsement, product-readiness claim, or hackathon win prediction.*
 
 ---
 
 ## VERDICT
 
-**Worth doing — with two honest asterisks.** The problem is unambiguously real, the
-underlying science is proven at industry level, and the specific gap we target is
-confirmed by the field's own literature. This is not a hackathon toy dressed up as a
-product. But: (1) our contribution is a *differentiated piece of an active field*, not a
-category-of-one invention — the claim must be phrased precisely; (2) real-world viability
-is **tier-dependent**: it works with a boom-mounted sensor on a drone/aircraft, not with a
-phone-grade chip inside the airframe. Both asterisks are manageable — and one of them is
-tested in Week 1 for ~10 hours before you invest the rest.
+**Worth investigating; not yet demonstrated.** The problem appears consequential based on the cited material, but those sources need rechecking. Prior work shows that magnetic navigation has been tested by other teams; it does not validate this implementation. Whether magnetic-map matching provides useful GNSS-integrity evidence, whether the method is novel, and whether a viable buyer exists remain open questions. The revised real-flight evaluation is the immediate technical gate.
 
-| Layer | Grade | One-line |
+| Question | Current status | What would change the assessment |
 |---|---|---|
-| Problem is real | **10/10** | Regulators are issuing emergency procedures; Parliament is briefed; the FAA documents the receiver gap |
-| Science works | **9/10** | Q-CTRL 22 m, SandboxAQ RNP-2 on 150+ flight hours, Boeing flight tests — on public maps |
-| Our contribution is meaningful | **8/10** | Confirmed gap (below) — but phrase the novelty precisely or a literate jury will |
-| Product viability | **7/10** | Real market, real buyers (defense/UAV), but sensor-tier dependent + long aviation certification tail |
-| Hackathon win potential | **8.5/10** | Rubric-shaped, evidence-heavy, differentiated, honest |
-| **Overall** | **DO IT** | With the kill-tests below gating the deep commitment |
+| Is the user problem material? | Plausible; cited incident/rule claims need primary-source verification. | Confirm current primary sources and talk to affected operators. |
+| Does the method work? | Unknown for the revised estimator; archived results are not valid evidence. | Pass the declared real-flight protocol on held-out data, including convergence and failure analysis. |
+| Is the contribution distinct? | Unsettled; the literature review is incomplete. | Document a reproducible prior-art search and narrowly delimit the claim. |
+| Is there a product/customer? | Hypothesis only; no buyer, pilot, or market demand is established here. | Conduct customer discovery and obtain evidence of a specific unmet need. |
+| Is this likely to win? | Not estimable from this repository; official rubric and competition outcome are unverified. | Confirm the rubric and assess against demonstrated results, not planned features. |
 
 ---
 
-## LAYER 1 · THE PROBLEM — 10/10, unarguable
+## LAYER 1 · THE PROBLEM — source-backed hypothesis to verify
 
 - 2,354 GPS-interference incidents reported by Indian airlines (Nov 2023–Dec 2025); 623 over Delhi in Jan–Feb 2026 alone; Ministers confirmed it in both houses; DGCA issued an emergency SoP (10 Nov 2025) asking **humans** to detect and report within 10 minutes.
 - The FAA's own guide: **"RAIM does not protect against GNSS spoofing"** — and spoofed data can corrupt the INS, trigger false terrain warnings, and persist after the event.
 - Defense side: Indian Army GPS-denied drone trials reportedly failed across the board post-Op Sindoor; iDEX/ADITI problem statements explicitly demand GNSS-denied navigation.
 - This is a *deteriorating* threat (cheap SDR spoofers, conflict-zone spillover), and the regulatory response is currently "report it manually." Detection automation is a product-shaped hole.
 
-## LAYER 2 · THE SCIENCE — 9/10, proven at industry level
+## LAYER 2 · PRIOR WORK — not validation of this implementation
 
 - Q-CTRL (2025): 22 m final accuracy = 0.006% of distance on **public** maps, 11–46× better than a strategic-grade INS. SandboxAQ: RNP-2 met 100% of 150+ flight hours on public NAMAM maps in an unmodified Beechcraft. Boeing flew quantum + AQNav without GPS for 4 hours (2024).
 - Crucially for us: Q-CTRL's **ground-vehicle trial at ~50× noise-to-signal ratio still beat the INS 7×** (180 m on 17.5 km). The method degrades gracefully in noise — it does not need lab conditions.
@@ -44,47 +35,33 @@ tested in Week 1 for ~10 hours before you invest the rest.
 
 ## LAYER 3 · OUR CONTRIBUTION — the sharp honest picture
 
-**What the stress-test found:** "cross-check GNSS against an independent sensor to detect
-spoofing" is an established research class — a 2026 review covers 67 publications
-(2021–2026), with INS, vision, odometer, DME, carrier-phase and comms-signal as the
-fusion sources. **Anyone claiming "first to cross-check GNSS with an independent sensor"
-is wrong.** I updated our novelty statement accordingly.
+**Prior-art lead, not a completed review:** the cited literature is a starting point. Its scope and the search for magnetic-map-matching work must be rechecked. Do not make a “first” claim based on this memo.
 
-**But the same literature hands us the justification:**
+**Candidate rationale to check in the primary papers:**
 1. INS-based detectors have a documented, structural weakness: INS drifts, and slow-ramp
    spoofing is *misinterpreted by the filter as INS drift* (the review's "positive feedback
    contamination trap"). One measured setup held up only ~150 s on a phone-grade IMU
    before drift ruined the auditor. Slow-ramp spoofing is exactly the FAA's takeover case.
 2. The review's stated fix: an external reference that is **absolute, drift-free, and
    outside GNSS's closed-loop correction** (their example: ground-based DME beacons).
-   **Magnetic-anomaly map-matching is exactly such a reference** — and it does not appear
-   among the mainstream fusion sources in that review. No infrastructure needed (unlike
-   DME), works in darkness/over water (unlike vision), works under jamming (unlike any
-   signal-based scheme).
-3. On the MagNav side, AMISS (Stanford, Nov 2026) covers integrity for the *mag channel*
-   on *synthetic* data — the GNSS-audit direction on real flights remains open.
-4. The industry is literally asking for our product category: GPS World (Aug 2026),
-   "Signal authentication is not navigation integrity," argues that receivers need an
-   *independent evidence check between authentications*, honest degraded modes, and
-   protection levels. That is PARAKH's design, stated by someone else, three months ago.
+   **Magnetic-anomaly map-matching could be investigated as one candidate reference.** Its
+   availability, independence, coverage, and performance under jamming/terrain conditions
+   need to be established rather than assumed.
+3. AMISS and GPS World are cited as potentially relevant sources in the evidence bank.
+   Re-open the papers/articles and check what they actually establish before describing
+   the relationship to Ayaskant or claiming a market need.
 
-**Correct novelty claim (use this wording):**
-> "To our knowledge, the first evaluation of magnetic-anomaly map-matching as the
-> independent absolute reference for GNSS spoofing detection and two-way fault isolation,
-> on real flight data, addressing the documented weakness of INS-based detectors against
-> slow-ramp takeover spoofing."
+**Unverified research question (not novelty wording):**
+> Can magnetic-anomaly map matching provide useful independent evidence for GNSS integrity under a clearly specified threat model and real-flight evaluation protocol?
 
-**Grade: 8/10.** Differentiated and defensible; not a monopoly. (For a hackathon, more
-than enough. For a patent, the claims must center the fault-isolation + observability-gating
-logic, not "compare two sensors.")
+This is a question to test, not a “first,” novelty, patentability, or superiority claim. The current prior-art scan is incomplete, and no revised real-flight results are available.
 
-## LAYER 4 · THE BUSINESS — 7/10, with a clear-eyed beachhead
+## LAYER 4 · BUSINESS HYPOTHESES — unvalidated
 
-The case FOR:
-- Assured-PNT $1.35B (2025) → $4.83B (2030); India the fastest-growing region (35.3% CAGR, NavIC push).
-- Buyers exist with budget: iDEX/ADITI (grants to ₹25 cr; a QPS magnetometer startup already won ₹25 cr), UAV OEMs, DGCA-driven airline demand.
-- Competitive positioning is clean: SandboxAQ/Q-CTRL sell **hardware-heavy full stacks** (quantum sensors); authentication vendors work **inside the signal** (OSNMA/SAS). We are the **sensor-agnostic software integrity layer** — complementary to both. Nobody's product overlaps squarely with "mag-nav as GNSS auditor."
-- Timing: OSNMA just went operational (Jul 2025) → the "auth vs integrity" conversation is live in every avionics boardroom right now.
+Potentially relevant context, all requiring verification:
+- Published market reports offer top-down forecasts; these do not establish Ayaskant's addressable market, customer need, or willingness to pay.
+- Grants, UAV OEMs, and aviation operators are possible discovery targets, not buyers or partners confirmed by this project.
+- Product positioning versus other navigation/integrity offerings is provisional; no complete competitor scan or customer validation is recorded here.
 
 The case AGAINST (be honest with yourself):
 - **Sensor tier**: platform interference is 100–1000× the anomaly signal (Q-CTRL). Drone-magnetometry literature: ~10 nT noise at 0.5 m from the airframe vs anomalies of ~280–700 nT at low altitude — but only ~<1 nT noise at 3 m on a boom. So: **a chip inside the airframe won't do it; a boom-mounted sensor will.** Our pilot design must specify this (it's standard practice in drone magnetics, so it's a BOM detail, not a miracle — but it must be stated, not hidden).
@@ -100,23 +77,14 @@ The case AGAINST (be honest with yourself):
 | F3 | Authentication (OSNMA/SAS) makes spoofing rare | Market evaporates | Partially: meaconing persists within clock bounds; GPS unauthenticated; many legacy receivers; **jamming untouched by authentication**; and the integrity layer is complementary, not competing. Re-check market in Q2-2027. |
 | F4 | Slow-ramp spoofing defeats even the mag auditor | Novelty claim fails | **Kill-test B below.** If detection latency is poor, reframe as "integrity + availability layer" (still defensible, weaker story). |
 
-## THE KILL-TESTS (do these BEFORE spending the full 120 h)
+## FEASIBILITY TESTS — proposed gates; revised-method results pending
 
-> **STATUS UPDATE (2026-12-07): all three kill-tests have now been executed on REAL data**
-> (USAF/MIT flights Flt1002/1007/2001 + SGL Ottawa maps; `code/results/TEST_REPORT.md`):
-> - **Test A — PASS** (3/4 segments; detail-band r = +0.85…+0.999 with collapsing controls)
-> - **Test B — PASS**: the map-referenced auditor detects slow-takeover spoofing that the
->   realistic closed-loop GNSS/INS auditor MISSES (S2: only detector; S4 hard case: 292 s
->   vs MISSED) — the differentiation claim is validated on real noise
-> - **Test C — PASS with measured caveat**: in-cabin sensor + Tolles-Lawson ≈ boom sensor
->   on calm segments (x1.1-1.3; residuals 946→84 nT); fails on maneuvering segments
->   (interference mimics spatial shift) → **pilot hardware spec = boom-mounted sensor**
-> - Navigation: map-matching beats drifting INS by 1.2-23.4x on 3/4 segments (incl. the
->   3100-m hard case); loses only to a near-perfect INS (38 m/280 km) — honestly reported.
-> **Verdict: premise confirmed. Proceed to full prep.**
+> **Status (8 Dec 2026):** The checked-in report is an archived legacy run and is not valid
+> evidence for the revised GPS-denied estimator. No real-flight rerun of the revised method
+> has been verified. Earlier reported outcomes (including kill-test labels) must not be
+> treated as current results. See `../code/GPS_DENIED_VALIDATION.md`.
 
-Cheap, decisive, and they run inside prep Weeks 0–2. If a test fails, you pivot or stop —
-that's the point.
+The following are proposed experiments, not completed checks. Re-plan them against the current event schedule and evaluation protocol; if a gate fails, document the failure and adjust the research question.
 
 - **Test A — does the signal exist in the data? (≈2 h, Week 0)**
   Correlate compensated anomaly vs map along the true track on Flt1002.
@@ -130,14 +98,9 @@ that's the point.
 - **Test D — market smell test. (Weeks 2–4, opportunistic)**
   Two conversations: someone in the drone/defense ecosystem, someone in avionics/aviation ops. Not a survey — ask "who detects spoofing today, and what would you pay for the detector?" If nobody cares even hypothetically, downgrade the venture narrative (the hackathon entry still stands).
 
-## FINAL WORD
+## NEXT DECISION
 
-The rare combination here is: **real problem + proven physics + confirmed literature gap +
-data to prove it independently + a regulator literally asking for the detector.** Most
-deep-tech pitches have one or two of those. Do the three kill-tests first — if they pass
-(as the literature strongly suggests they will), commit fully: the 120 prep hours, the 36
-build hours, and seriously consider the Venture Lab track afterwards.
-
-*Residual uncertainties I cannot resolve from a desk: exact MEMS-tier performance on your
-target platform (Test C gives a proxy, not a verdict), and how fast authentication adoption
-suppresses the spoofing market (F3 — re-check mid-2027).*
+Treat this project as a research prototype with an interesting, unvalidated hypothesis.
+The next decision gate is the revised real-data evaluation, followed by a documented prior-art
+review and customer discovery. Do not infer product readiness, regulatory demand, event
+compliance, or commercial viability from plans or archived metrics.

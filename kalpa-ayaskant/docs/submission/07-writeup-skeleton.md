@@ -12,9 +12,9 @@
 
 ### §1 Context — what we built and when [80 words]
 
-> During the 36-hour build window we implemented PARAKH, a two-way integrity monitor that cross-checks GNSS against magnetic-anomaly navigation on real flight data, detects spoofing and jamming, isolates the faulty channel, and maintains a bounded position fix when satellite signals lie. Pre-kickoff work — public data acquisition, baseline reproduction, threat-model design (fully declared below) — was infrastructure; the integrity algorithm, its evaluation campaign, the demo, and this submission were built inside the window.
+> **Replace this placeholder only after the event:** [State what was actually built, by whom, and when. Link a complete dated declaration. Separate pre-event work from work completed in the official build window. Do not claim specific capabilities, real-data evaluation, spoof/jam detection, fault isolation, or a bounded navigation solution unless directly demonstrated by verified results.]
 
-*(Fill exact hours + link the declaration.)*
+*(Current build-window history is unknown; this template is not a declaration.)*
 
 ### §2 Problem [120 words]
 

@@ -79,7 +79,7 @@
   </div>
 </header>
 
-<div class="validation-notice"><b>Validation status (8 Dec 2026):</b> the interactive PoC is synthetic. The committed real-data report is an archived legacy run: it used the recorded reference position for IGRF correction and passed coordinates to ppigrf in the wrong order. A corrected estimator now iterates IGRF at INS/MagNav estimates after one declared initial fix, but fresh real-flight metrics are still pending. Do not quote the old scores as GPS-denied results. See <a href="code/GPS_DENIED_VALIDATION.md">the evaluation protocol</a>.</div>
+<div class="validation-notice"><b>Planning/status note (8 Dec 2026):</b> Timeline and judging-rubric sections below are draft planning assumptions; confirm all dates, eligibility, weights, market figures, and organizer requirements against current official sources. No participation, registration, award, or submission outcome is asserted here. <b>Evaluation status:</b> the interactive PoC is synthetic. The committed real-data report is an archived legacy run: it used the recorded reference position for IGRF correction and passed coordinates to ppigrf in the wrong order. A corrected estimator now iterates IGRF at INS/MagNav estimates after one declared initial fix, but fresh real-flight metrics are still pending. Do not quote the old scores as GPS-denied results. See <a href="code/GPS_DENIED_VALIDATION.md">the evaluation protocol</a>.</div>
 
 <section>
   <h2>The 60-second pitch</h2>
@@ -92,10 +92,10 @@
   <h2>Problem context and candidate differentiators</h2>
   <div class="grid g3">
     <div class="card stat"><h3>The threat is live</h3><div class="big">2,354</div><div>GPS-interference incidents in Indian airspace, Nov 2023–Dec 2025 (Parliament, Mar 2026)</div><div class="src">Lok Sabha reply · DGCA SoP 10 Nov 2025</div></div>
-    <div class="card stat"><h3>The gap is documented</h3><div class="big">0</div><div>existing receivers that can self-detect spoofing — RAIM was never designed to</div><div class="src">FAA GPS &amp; GNSS Interference Resource Guide, Dec 2025</div></div>
+    <div class="card stat"><h3>RAIM scope</h3><div class="big">Not anti-spoof</div><div>RAIM alone is not an anti-spoofing solution; receiver capabilities vary. Verify the exact scope against the source before quoting.</div><div class="src">FAA GPS &amp; GNSS Interference Resource Guide, Dec 2025</div></div>
     <div class="card stat"><h3>Published MagNav reference</h3><div class="big">0.006%</div><div>Q-CTRL's published best on its own flight setup. This is external context, not an Ayaskant result or direct head-to-head.</div><div class="src">arXiv:2504.08167 · compare protocols before ranking</div></div>
-    <div class="card stat"><h3>Research gap under review</h3><div class="big">Open question</div><div>Does map-matched magnetics improve GNSS/INS integrity on held-out real flights? Prior-art review suggests a niche, not a proven “first.”</div><div class="src">AMISS is adjacent work; run a wider literature review</div></div></div>
-    <div class="card stat"><h3>The market is racing</h3><div class="big">$4.83B</div><div>assured-PNT market by 2030 — and India is the fastest-growing at 35.3% CAGR (NavIC era)</div><div class="src">TBRC 2026 · Future Market Insights</div></div>
+    <div class="card stat"><h3>Research gap under review</h3><div class="big">Open question</div><div>Does map-matched magnetics improve GNSS/INS integrity on held-out real flights? Prior-art review suggests a niche, not a proven “first.”</div><div class="src">AMISS is adjacent work; run a wider literature review</div></div>
+    <div class="card stat"><h3>Market-size estimate (unverified)</h3><div class="big">$4.83B</div><div>third-party forecast only; does not establish Ayaskant demand or a serviceable market</div><div class="src">TBRC 2026 · Future Market Insights</div></div>
     <div class="card stat"><h3>Evaluation data source</h3><div class="big">40 h</div><div>USAF/MIT dataset includes magnetometer, INS, and reference tracks. Data availability does not itself validate this method.</div><div class="src">Zenodo doi:10.5281/zenodo.4271803 · access terms apply</div></div>
   </div>
 </section>
@@ -104,31 +104,32 @@
   <h2>Battle timeline</h2>
   <div class="card">
     <div class="tl">
-      <div class="item done"><div class="dot"></div><div class="date">Mon 7 Dec 2026 — TODAY</div><div class="what"><b>War room live.</b> Strategy, plan, code scaffold, submission templates all in place.</div></div>
+      <div class="item done"><div class="dot"></div><div class="date">Tue 8 Dec 2026 — STATUS CHECK</div><div class="what"><b>Planning materials are in the repository.</b> This is not evidence that the competition work, registration, or submission is complete.</div></div>
       <div class="item hot"><div class="dot"></div><div class="date">This week (by Sun 13 Dec)</div><div class="what"><b>Register on Unstop · start the 4.5 GB downloads · set up the Python env · read 3 papers.</b></div></div>
       <div class="item"><div class="dot"></div><div class="date">Weeks 1–2 (14–27 Dec)</div><div class="what">First anomaly correlation on real data → full MagNav filter → honest baseline table (INS vs MagNav, % of distance). Freeze baselines.</div></div>
       <div class="item"><div class="dot"></div><div class="date">Week 3 (28 Dec–3 Jan)</div><div class="what">Spoofing attack suite + <b>PARAKH design spec</b> (the kickoff blueprint).</div></div>
       <div class="item"><div class="dot"></div><div class="date">Week 4 (4–10 Jan)</div><div class="what">🔴 <b>Register by Thu 7 Jan</b> · draft all submission artifacts · <b>dry-run weekend 9–10 Jan</b>.</div></div>
       <div class="item"><div class="dot"></div><div class="date">Week 5 (11–15 Jan)</div><div class="what">Track briefs (11 Jan) → adapt · tag <code>pre-kickoff</code> + declaration (15 Jan) · <b>sleep</b>.</div></div>
       <div class="item hot"><div class="dot"></div><div class="date">Sat 16 Jan, 10:00 IST</div><div class="what"><b>KICKOFF — 36-hour clock.</b> PARAKH build → attack campaign → demo → write-up → video.</div></div>
-      <div class="item hot"><div class="dot"></div><div class="date">Sun 17 Jan, 22:00 IST</div><div class="what"><b>SUBMIT</b> (internal deadline 21:00). Write-up ≤1000w · video ≤3 min · code · deck ≤10 slides.</div></div>
+      <div class="item hot"><div class="dot"></div><div class="date">Sun 17 Jan, 22:00 IST</div><div class="what"><b>Planned submission deadline</b> (verify official requirements). Draft deliverables listed in planning docs; no submission is implied.</div></div>
       <div class="item"><div class="dot"></div><div class="date">Sat 23 – Wed 27 Jan</div><div class="what">Track finals → Grand final → Results.</div></div>
     </div>
   </div>
 </section>
 
 <section>
-  <h2>Rubric map — designed answers</h2>
+  <h2>Draft rubric map — weights and organizer criteria unverified</h2>
   <div class="card" style="padding:0">
     <table>
       <tr><th style="width:26%">Judging line</th><th style="width:9%">Weight</th><th>Our answer</th></tr>
-      <tr><td>Unique value proposition</td><td class="w">25%</td><td>Not "mag-nav works" — <b>two-way integrity</b>: MagNav audits GNSS, detects spoof/jam, isolates faults, degrades honestly. Motivated by India's live spoofing crisis.</td></tr>
-      <tr><td>Technical depth &amp; rigor</td><td class="w">25%</td><td>Real flights (DAF-MIT), declared baselines, held-out evaluation, χ² + CUSUM + observability-gated isolation, coverage metrics. Cites &amp; extends AMISS (Nov 2026).</td></tr>
-      <tr><td>Commercial potential</td><td class="w">25%</td><td>$1.35B→$4.83B market, India 35.3% CAGR; UAV-OEM SDK + iDEX/ADITI entry; ₹5L = 90-day UAV field pilot + provisional patent.</td></tr>
-      <tr><td>Honesty of claims</td><td class="w">10%</td><td>Pre-kickoff declaration · AI disclosure · limitations slide · every number sourced. Overstatement is the enemy.</td></tr>
-      <tr><td>Built in 36 h / pilot proximity</td><td class="w">10%</td><td>Infrastructure frozen &amp; declared pre-kickoff; <b>PARAKH + evaluation + demo + submission built in-window</b>. Pilot has named hardware + partner type.</td></tr>
-      <tr><td>Clarity</td><td class="w">5%</td><td>One diagram · one demo · one metric convention (% of distance) · storyboarded 3-min video.</td></tr>
+      <tr><td>Unique value proposition</td><td class="w">25%*</td><td>Candidate question: can magnetic-map matching provide independent integrity evidence? Novelty and capability are unproven; do not claim detection/isolation performance without fresh evaluation.</td></tr>
+      <tr><td>Technical depth &amp; rigor</td><td class="w">25%*</td><td>Plan: compare against baselines on held-out flights and report convergence, error, coverage, and fault outcomes. Archived results do not validate the revised estimator.</td></tr>
+      <tr><td>Commercial potential</td><td class="w">25%*</td><td>Customer, market-size, funding, and pilot hypotheses only. Validate from primary sources and customer discovery; no partner or pilot commitment is established.</td></tr>
+      <tr><td>Honesty of claims</td><td class="w">10%*</td><td>Target practice: cite and date evidence, label synthetic versus measured results, and disclose limitations and pre-event work accurately.</td></tr>
+      <tr><td>Build window / pilot proximity</td><td class="w">10%*</td><td>Build-window history and pilot readiness are not established. Document exact completion dates and validate partner interest before making claims.</td></tr>
+      <tr><td>Clarity</td><td class="w">5%*</td><td>Design target: one architecture diagram, an explicitly synthetic demo, and metrics with their dataset and limitations.</td></tr>
     </table>
+    <p class="src">* Draft values copied from planning notes; confirm against the official rubric before relying on them.</p>
   </div>
 </section>
 
