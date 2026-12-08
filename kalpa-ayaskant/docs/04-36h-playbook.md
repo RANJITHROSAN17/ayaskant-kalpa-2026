@@ -1,3 +1,5 @@
+> **Status (8 Dec 2026):** This is a forward-looking runbook for a proposed event window, not evidence that the work has occurred or that the schedule/rules are official. Keep past-tense completion claims out until supported by dated records.
+
 # 04 · THE 36-HOUR PLAYBOOK — 16 Jan 10:00 IST → 17 Jan 22:00 IST
 
 **Submit 30 minutes early. No late submissions exist. Target internal deadline: Sun 17:00 IST, hard submit 21:00.**

@@ -91,21 +91,25 @@ node test-sim.js
 
 ```text
 .
-├── README.md                       project overview and safe starting point
+├── .github/                         CI plus issue/PR templates
+├── README.md                        overview, demos, evidence status, setup
+├── index.html / hub.html            Pages entry point and frontend directory
 ├── ayaskant-poc-demo/               synthetic interactive concept demo + tests
-├── ayaskant-flightdeck/             browser replay + generated benchmark tracks
-├── ayaskant-comparison.html         visual comparison page
+├── ayaskant-flightdeck/              archived benchmark replay visualization
+├── ayaskant-comparison.html          archived, unranked historical comparisons
+├── make_release.py                   safe convenience bundle builder
+├── CONTRIBUTING.md / SECURITY.md     contribution and responsible-use guidance
 └── kalpa-ayaskant/
-    ├── dashboard.html               project dashboard
+    ├── dashboard.html                planning dashboard (draft dates/rubric)
     ├── code/
-    │   ├── run_full_test_suite.py   experimental GPS-denied benchmark runner
+    │   ├── run_full_test_suite.py    experimental GPS-denied benchmark runner
     │   ├── GPS_DENIED_VALIDATION.md  evaluation protocol, assumptions, and status
-    │   ├── results/                 archived report/results pending rerun
+    │   ├── results/                  archived report/results pending rerun
     │   ├── src/                      navigation, metrics, and fault-injection code
-    │   └── specs/PARAKH_spec.md     integrity-system design
-    ├── docs/                        technical design, strategy, evidence, submissions
-    ├── LICENSE_COMPLIANCE.md        dataset rights and redistribution policy
-    └── PROVENANCE.md                artifact-to-code map and trust checklist
+    │   └── tests/                    GPS-denied estimator unit tests
+    ├── docs/                         technical design, strategy, evidence, submissions
+    ├── LICENSE_COMPLIANCE.md         dataset rights and redistribution policy
+    └── PROVENANCE.md                 artifact-to-code map and trust checklist
 ```
 
 ## Research boundaries & responsible interpretation
@@ -121,6 +125,8 @@ node test-sim.js
 This repository is public so judges and reviewers can inspect the work. **Public visibility does not grant permission to copy, rebrand, republish, or host a competing copy of the project.** Project-authored source, documentation, and page designs are reserved under [`LICENSE`](LICENSE); third-party datasets and dependencies are excluded and remain subject to their own terms.
 
 A repository license is a legal notice, **not technical copy protection**. Because the browser experiences are static files and the source is publicly readable, no README, watermark, or JavaScript check can make them impossible to copy or redeploy. Preventing practical copying requires keeping deployable source private (or serving it from infrastructure you control) and sharing only an authorized demo. Please preserve the Ayaskant/PARAKH identity and attribution when discussing this project.
+
+For review and collaboration, see [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`SECURITY.md`](SECURITY.md). To make a convenience ZIP of Git-tracked project files, run `python make_release.py`; it writes under the ignored `dist/` directory and excludes raw flight recordings. **Review third-party terms before redistributing any bundle**—packaging does not grant additional rights.
 
 ## Citation & provenance
 

@@ -1,3 +1,5 @@
+> **Template only (8 Dec 2026):** The narrated claims and visuals below are placeholders, not a description of a completed demo or validated result. The current browser PoC is synthetic; do not show it as real-flight evidence. Replace each claim with verified, correctly labeled evidence before recording.
+
 # 09 · DEMO VIDEO SCRIPT — 3:00 max (submission deliverable)
 
 *Format: 1920×1080, 30 fps, screen-recorded demo + voiceover + on-screen captions. Judges watch dozens — the first 15 seconds decide attention. Every number spoken must match the write-up.*

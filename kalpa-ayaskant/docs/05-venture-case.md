@@ -1,3 +1,5 @@
+> **Status (8 Dec 2026):** This is a hypothesis and pitch-planning document, not validated market research, customer discovery, a committed pilot, or product readiness. Market figures, customer counts, regulatory interpretation, funding paths, and performance statements require source verification and primary evidence before external use.
+
 # 05 · VENTURE CASE — Ayaskant Navigation
 
 *Commercial potential is 25% of the score and the gateway to the Kalpa Venture Lab (up to ₹5 lakh capital + investor/client network). This doc is slide 9 + the finals' second half.*
@@ -61,7 +63,7 @@
 | "Will MEMS sensors on a drone work?" | Untested — that's exactly what the pilot is for. We say hypothesis, not result. |
 | "Why not quantum sensors?" | They're the best magnetometers — and they still need the trust layer. We're sensor-agnostic. |
 | "What if the map is wrong/poor?" | PARAKH's observability layer detects low-information regions and degrades honestly; AMISS-style map-fault detection is incorporated. |
-| "What's the 36-hour vs pre-kickoff split?" | [Show declaration.] Prior art/data/infrastructure declared; PARAKH + evaluation + demo built in-window. |
+| "What's the 36-hour vs pre-kickoff split?" | Provide a dated, complete declaration after the event. Until then, the split and build-window completion are unknown; do not claim the algorithm, evaluation, demo, or submission was produced within a particular window. |
 | "Who pays?" | UAV OEM licenses, defense grants (iDEX/ADITI), later avionics integrators. Beachhead math in §3. |
 
 ## 8. THE ASK (closing slide of the finals pitch)

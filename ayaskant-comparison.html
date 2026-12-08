@@ -53,23 +53,23 @@
 <div class="wrap">
 
 <div class="status-alert"><strong>ARCHIVED COMPARISON — rankings are not currently verified.</strong>
-This page contains claims from an earlier GPS-referenced benchmark and prior-art scan. The estimator has since been changed to remove per-sample reference-position input from IGRF correction; the real-data rerun is pending. Do not treat “#1” or “#2” headlines below as validated current results. See <a href="kalpa-ayaskant/code/GPS_DENIED_VALIDATION.md">the evaluation status and protocol</a>.</div>
+This page contains claims from an earlier GPS-referenced benchmark and prior-art scan. The estimator has since been changed to remove per-sample reference-position input from IGRF correction; the real-data rerun is pending. The figures and comparisons below are historical claims from the archived report and have not been revalidated; no ranking is asserted here. See <a href="kalpa-ayaskant/code/GPS_DENIED_VALIDATION.md">the evaluation status and protocol</a>.</div>
 
 <header>
-  <div class="eyebrow">Benchmark comparison · real flight data · % of distance convention (lower = better)</div>
-  <h1>Is Ayaskant the best? <span class="sub">The honest scoreboard against every published system — where we rank #1, #2, and where an honest loss stands. All our numbers from the same USAF/MIT real-flight benchmark.</span></h1>
+  <div class="eyebrow">Historical benchmark context · archived real-flight report · not a current comparison</div>
+  <h1>Archived results in context <span class="sub">Selected historical metrics and prior-art notes. Protocols differ across studies, and the revised GPS-denied estimator has not yet been rerun on real flight data.</span></h1>
   <div class="verdict">
-    <div class="vcard"><div class="rank first">#1 in the world</div><h3>GPS-spoofing detection on real flight data</h3><p>No published system has demonstrated slow-takeover spoof detection on real flights. We do it on 4 segments: fastest or sole detector in 22/24 attack rows. RAIM can't detect spoofing at all; realistic closed-loop GNSS/INS monitoring missed in 8 rows.</p></div>
-    <div class="vcard"><div class="rank second">#2 in the world</div><h3>Navigation accuracy (S3 segment)</h3><p>0.018% of distance beats Q-CTRL's public-map tier (0.14%) and their outboard-quantum long-flight best (0.027%). Only their single best quantum-sensor run (0.006%) is better — with sensors you cannot buy.</p></div>
-    <div class="vcard"><div class="rank second">Top tier</div><h3>Advantage over INS (S2: 41.4×)</h3><p>Q-CTRL's published advantage range is 7–46×. Our S2 result (41.4×) sits near their best — with public maps and survey sensors, not a proprietary quantum stack.</p></div>
-    <div class="vcard"><div class="rank honest">Honest loss</div><h3>S3 vs its own INS (38 m vs 51 m)</h3><p>On one segment the survey INS had a once-in-a-campaign day (38 m drift over 280 km). We're 13 m behind at the map's information floor — and the system is designed to REPORT exactly that.</p></div>
+    <div class="vcard"><div class="rank first">Not ranked</div><h3>Archived software-injection experiment</h3><p>The older report records outcomes for its own selected scenarios. It does not establish a worldwide ranking, real RF-spoofing performance, or current GPS-denied performance. Re-run and independently compare before making claims.</p></div>
+    <div class="vcard"><div class="rank second">Not ranked</div><h3>Historical metric (S3)</h3><p>The archived 0.018% figure is not a current result and cross-study protocols, routes, sensors, and baselines are not directly comparable. No rank is claimed.</p></div>
+    <div class="vcard"><div class="rank second">Archived baseline ratio</div><h3>Historical S2 comparison</h3><p>The archived report gives 41.4× for one short development-influenced segment. This is not a verified revised-pipeline metric or a cross-study ranking.</p></div>
+    <div class="vcard"><div class="rank honest">Honest loss</div><h3>Archived S3 figures</h3><p>The legacy report lists 38 m and 51 m for this segment. These values have not been revalidated with the revised method; the old interpretation should not be taken as a current design guarantee.</p></div>
   </div>
 </header>
 
-<h2>Navigation accuracy vs published systems (% of distance — log scale)</h2>
+<h2>Archived navigation metrics alongside non-matched literature values (not a ranking)</h2>
 <div class="chart">
   <div class="legend">
-    <span><span class="dot" style="background:#f5a623"></span>Ayaskant (real data, public maps)</span>
+    <span><span class="dot" style="background:#f5a623"></span>Ayaskant archived report (legacy pipeline)</span>
     <span><span class="dot" style="background:#3b5bcc"></span>Q-CTRL quantum sensors (2025)</span>
     <span><span class="dot" style="background:#44506a"></span>Other published / baselines</span>
   </div>
@@ -83,47 +83,47 @@ This page contains claims from an earlier GPS-referenced benchmark and prior-art
   <div class="barrow"><div class="barlabel">Q-CTRL high-altitude tier · 15–19k ft</div><div class="bartrack"><div class="bar qc" style="width:74%"></div></div><div class="barval qc">0.34–0.67%</div></div>
   <div class="barrow"><div class="barlabel">Q-CTRL ground vehicle · 50× noise</div><div class="bartrack"><div class="bar qc" style="width:88%"></div></div><div class="barval qc">1.03%</div></div>
   <div class="barrow"><div class="barlabel">Real INS baselines on our flights</div><div class="bartrack"><div class="bar ins" style="width:100%"></div></div><div class="barval pub">0.014–3.54%</div></div>
-  <div class="note">Bar length = log scale. Same metric (% of distance travelled) everywhere. Q-CTRL numbers from arXiv:2504.08167 Table I; TERCOM from Electronics 2026 simulation; our numbers from results/TEST_REPORT.md (4 real segments, held-out evaluation).</div>
+  <div class="note">Bar length = log scale. Nominally similar metric (% of distance travelled); protocols and conditions differ, so this is not a head-to-head ranking. Q-CTRL numbers from arXiv:2504.08167 Table I; TERCOM from Electronics 2026 simulation; our numbers from results/TEST_REPORT.md (4 real segments, held-out evaluation).</div>
 </div>
 
-<h2>GPS-spoofing detection — the decisive benchmark</h2>
+<h2>Historical fault-injection results — not an RF benchmark</h2>
 <div class="chart" style="padding:0">
 <table>
-  <tr><th>Existing approach</th><th>Slow-takeover spoofing (the hard case)</th><th>Evidence basis</th><th>Verdict</th></tr>
-  <tr><td>RAIM (receiver-side)</td><td><b>Cannot detect at all</b> — by design</td><td>FAA interference guide, Dec 2025</td><td><span class="badge b-r">dead</span></td></tr>
-  <tr><td>Galileo OSNMA / SAS</td><td>Replay/meaconing survives; zero help under jamming</td><td>EUSPA 2025; practical attacks pass OSNMA</td><td><span class="badge b-b">complementary</span></td></tr>
-  <tr><td>INS-based monitoring (2021–26 literature)</td><td>Documented failure mode: spoof drift read as INS drift</td><td>67-paper review; phone-MEMS valid ~150 s</td><td><span class="badge b-r">beaten</span></td></tr>
-  <tr><td>Closed-loop GNSS/INS (realistic)</td><td><b>MISSED in 8 of 24 rows</b> on our real segments</td><td>our benchmark, equal FA budget</td><td><span class="badge b-r">beaten</span></td></tr>
+  <tr><th>Approach in legacy comparison</th><th>Slow-takeover spoofing (the hard case)</th><th>Evidence basis</th><th>Verdict</th></tr>
+  <tr><td>RAIM (receiver-side)</td><td><b>Cannot detect at all</b> — by design</td><td>FAA interference guide, Dec 2025</td><td><span class="badge b-y">Scope-limited</span></td></tr>
+  <tr><td>Galileo OSNMA / SAS</td><td>Replay/meaconing survives; zero help under jamming</td><td>EUSPA 2025; practical attacks pass OSNMA</td><td><span class="badge b-y">Claim needs source review</span></td></tr>
+  <tr><td>INS-based monitoring (2021–26 literature)</td><td>Documented failure mode: spoof drift read as INS drift</td><td>67-paper review; phone-MEMS valid ~150 s</td><td><span class="badge b-y">Not a head-to-head</span></td></tr>
+  <tr><td>Closed-loop GNSS/INS (realistic)</td><td><b>MISSED in 8 of 24 rows</b> on our real segments</td><td>our benchmark, equal FA budget</td><td><span class="badge b-y">Not a head-to-head</span></td></tr>
   <tr><td>AMISS (Stanford, Nov 2026)</td><td>Map faults only, synthetic data only</td><td>arXiv:2611.24893</td><td><span class="badge b-b">adjacent</span></td></tr>
-  <tr><td><b>AYASKANT (PARAKH)</b></td><td><b>Fastest or sole detector in 22/24 rows (0–664 s)</b>; output bounded while spoofed GPS drifted 0.7–4.5 km</td><td><b>real flight data × 4 segments × 6 attacks</b></td><td><span class="badge b-g">#1</span></td></tr>
+  <tr><td><b>AYASKANT (PARAKH)</b></td><td><b>Archived report: detector outcomes in selected software-injection scenarios; not revalidated</b>; output bounded while spoofed GPS drifted 0.7–4.5 km</td><td><b>Legacy report; revised evaluation pending</b></td><td><span class="badge b-y">Unranked</span></td></tr>
 </table>
 </div>
 
-<h2>Supporting benchmarks</h2>
+<h2>Other archived measurements (unranked)</h2>
 <div class="chart" style="padding:0">
 <table>
-  <tr><th>Benchmark</th><th>Existing best</th><th>Ours</th><th>Rank</th></tr>
-  <tr><td>Fingerprint evidence (sensor vs map, detail band)</td><td>— (papers rarely show controls)</td><td>r = +0.85…+0.998 with negative controls collapsing</td><td><span class="badge b-g">#1 rigor</span></td></tr>
-  <tr><td>Sensor tier (boom vs in-cabin)</td><td>qualitative guidance only</td><td>measured ×1.0–1.6 on calm segments + unique failure mode identified (interference mimics spatial shift)</td><td><span class="badge b-g">#1</span></td></tr>
-  <tr><td>Fault isolation (who is lying)</td><td>AMISS: map faults, synthetic</td><td>prototype 17/24 correct + 3 safe abstains on real data; production build = 36-h window</td><td><span class="badge b-y">leading</span></td></tr>
-  <tr><td>Aeromagnetic compensation</td><td>ML methods: ~12.3 nT (2026)</td><td>70–88 nT (robust TL + IRLS)</td><td><span class="badge b-r">2nd — adopt ML at kickoff</span></td></tr>
-  <tr><td>Honesty mechanics (declaration, controls, reproducible package)</td><td>varies</td><td>negative controls · equal-FA budgets · debug log · 54 MB verified package</td><td><span class="badge b-g">#1</span></td></tr>
+  <tr><th>Benchmark</th><th>Prior-art note</th><th>Legacy report value</th><th>Status</th></tr>
+  <tr><td>Fingerprint evidence (sensor vs map, detail band)</td><td>— (papers rarely show controls)</td><td>r = +0.85…+0.998 with negative controls collapsing</td><td><span class="badge b-y">Not comparable</span></td></tr>
+  <tr><td>Sensor tier (boom vs in-cabin)</td><td>qualitative guidance only</td><td>measured ×1.0–1.6 on calm segments + unique failure mode identified (interference mimics spatial shift)</td><td><span class="badge b-y">Unranked</span></td></tr>
+  <tr><td>Fault isolation (who is lying)</td><td>AMISS: map faults, synthetic</td><td>prototype 17/24 correct + 3 safe abstains on real data; the actual build-window history has not been independently established here</td><td><span class="badge b-y">Archived, unverified</span></td></tr>
+  <tr><td>Aeromagnetic compensation</td><td>ML methods: ~12.3 nT (2026)</td><td>70–88 nT (robust TL + IRLS)</td><td><span class="badge b-y">Requires recheck</span></td></tr>
+  <tr><td>Honesty mechanics (declaration, controls, reproducible package)</td><td>varies</td><td>negative controls · equal-FA budgets · debug log · 54 MB verified package</td><td><span class="badge b-y">Unranked</span></td></tr>
 </table>
 </div>
 
-<h2>Advantage over the INS baseline (Q-CTRL publishes 7–46× — same convention)</h2>
+<h2>Archived INS-relative ratios (not a cross-study comparison)</h2>
 <div class="chart">
   <div class="barrow"><div class="barlabel"><b>Ayaskant S2</b></div><div class="bartrack"><div class="bar ours" style="width:90%"></div></div><div class="barval ours">41.4×</div></div>
   <div class="barrow"><div class="barlabel">Q-CTRL best published advantage</div><div class="bartrack"><div class="bar qc" style="width:92%"></div></div><div class="barval qc">46×</div></div>
   <div class="barrow"><div class="barlabel"><b>Ayaskant S1</b></div><div class="bartrack"><div class="bar ours" style="width:30%"></div></div><div class="barval ours">13.9×</div></div>
   <div class="barrow"><div class="barlabel"><b>Ayaskant S4 (hard case)</b></div><div class="bartrack"><div class="bar ours" style="width:27%"></div></div><div class="barval ours">1.3×</div></div>
   <div class="barrow"><div class="barlabel">Q-CTRL lowest published advantage</div><div class="bartrack"><div class="bar qc" style="width:15%"></div></div><div class="barval qc">7×</div></div>
-  <div class="note">Our S2 (41.4×) sits near their best (46×) — and our INS baselines were stronger than theirs (survey-grade velocity-aided, 0.014–3.5% drift vs their airspeed-aided 5.3–13.3%).</div>
+  <div class="note">Values are reproduced from prior notes for historical context only. Differences in route length, sensors, baseline quality, and evaluation protocol prevent direct ranking.</div>
 </div>
 
 <div class="footer">
   Sources: Q-CTRL arXiv:2504.08167 (Table I) · AMISS arXiv:2611.24893 · MDPI Electronics 2026 multi-source-fusion review · FAA GPS &amp; GNSS Interference Resource Guide 2025 · EUSPA OSNMA · Electronics 2026 TERCOM simulation · our benchmark: results/TEST_REPORT.md (USAF/MIT open flight dataset doi:10.5281/zenodo.4271803, SGL/MagNav.jl Ottawa maps).
-  Honesty: quantum-sensor systems set the world accuracy ceiling (0.006%) and we do not claim it; our contribution is the integrity layer, evaluated first on real data — plus the honest losses, stated above.
+  These cross-study values are included only as historical context; they use different platforms, routes, sensors, and protocols. The older comparison does not establish a world accuracy ceiling, novelty, or superiority. The revised real-flight evaluation is pending.
 </div>
 
 </div>

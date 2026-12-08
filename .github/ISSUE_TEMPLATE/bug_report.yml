@@ -1,0 +1,34 @@
+name: Bug report
+description: Report a reproducible issue in the code or demonstration
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach credentials, personal information, or restricted flight data.
+        Synthetic demo results are not real-flight validation.
+  - type: input
+    id: area
+    attributes:
+      label: Affected area
+      placeholder: Static page, PoC demo, Python evaluation, documentation
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include exact commands and whether you used synthetic or real data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: OS, Python/Node version, browser

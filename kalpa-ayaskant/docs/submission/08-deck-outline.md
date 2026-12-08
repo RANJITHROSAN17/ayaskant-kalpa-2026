@@ -1,3 +1,5 @@
+> **Template only (8 Dec 2026):** Every slide idea and claim below is a draft prompt, not a finding or approved submission. Confirm organizer criteria; replace unverified comparative, novelty, build-window, and market claims with current evidence or omit them.
+
 # 08 · DECK OUTLINE — exactly 10 slides (submission deliverable)
 
 *Rule from organizers: up to 10 slides. Every slide = one idea. Design: dark navy/charcoal + one accent (amber), generous whitespace, 24pt+ body text, no clip art. Numbers in the same % convention everywhere.*
@@ -18,7 +20,7 @@
 **S3 — Why magnetic navigation (the physics, fast)**
 - Earth's crustal anomalies = a natural fingerprint (10–100 nT over km-scale)
 - Proven: Q-CTRL 22 m / 0.006% of distance on *public* maps (2025); AQNav met RNP-2 on 150+ flight hours
-- But: everyone uses mag-nav as a *replacement* for GPS. Nobody uses it to *audit* GPS.
+- Research question: could magnetic-map matching supply independent integrity evidence? Review current prior art before describing novelty; do not claim nobody does this.
 - *Visual: anomaly map + flight track.*
 
 **S4 — What we built (system diagram)**
@@ -28,9 +30,9 @@
 
 **S5 — How PARAKH works (3 steps)**
 - 1. Disagreement test (windowed NIS, χ²) + CUSUM for slow drift-spoofer ramps
-- 2. Fault isolation: who lies? (INS as referee + map-observability O(t) gating) ← *the novelty*
-- 3. Honest protection levels + graceful degradation (drop poisoned GNSS, hold on MagNav+INS)
-- *Footnote: "extends AMISS (Stanford, Nov 2026) from synthetic map faults to real-data GNSS-spoof detection."*
+- 2. Candidate fault-isolation design: INS as short-term reference + map-observability gating (implementation and performance require verification)
+- 3. Intended degraded/abstaining behavior; do not imply a validated protection level or navigation guarantee
+- *Footnote: compare with AMISS only after reviewing the paper and confirming the scope; no extension or novelty claim is established.*
 
 **S6 — Evidence: real flights (results table 1)**
 - Dataset callout: US Air Force / MIT open flight data — 40 h, Ottawa, real sensors (cite Zenodo)
@@ -49,14 +51,14 @@
 - *Speaker: play the clip if time allows (≤45 s).*
 
 **S9 — Venture: the trust layer for Indian navigation**
-- Market: $1.35B → $4.83B (2030); **India fastest at 35.3% CAGR** (NavIC era)
-- Pilot: ₹5L → COTS sensor kit + UAV OEM field trial in 90 days (named pilot metric)
-- IP: provisional on PARAKH; open benchmark, closed integrity engine; India data (GSI/NAGMP) + NavIC resilience
+- Present only verified customer-discovery evidence; if none, show the market hypothesis and its limits rather than a forecast as addressable demand
+- Pilot: label any proposed UAV evaluation as a plan; no partner, budget, or 90-day commitment is established
+- Do not imply patentability, ownership of third-party data, or an IP strategy without legal/source review
 - *Visual: one market bar + the 90-day plan strip.*
 
 **S10 — Honest close**
 - Limitations in plain words (3 lines): survey-grade sensors not UAV-MEMS yet · map resolution floor · PLs not certified RNP
-- Declaration line: "Pre-kickoff work declared in full; PARAKH + evaluation built in the 36-h window"
+- Build-window statement: provide only after completing a dated declaration and checking it against actual work and official rules; otherwise omit.
 - The ask: "Venture Lab: ₹5L, 90 days, a flying pilot + provisional + India's first open spoofing×magnetics dataset"
 - Contact + repo QR
 

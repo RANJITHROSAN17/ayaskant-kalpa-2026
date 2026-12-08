@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: kalpa-ayaskant/code/requirements.txt
+      - name: Install Python dependencies
+        run: python -m pip install -r kalpa-ayaskant/code/requirements.txt
+      - name: Run unit tests
+        working-directory: kalpa-ayaskant/code
+        run: python -m unittest discover -s tests -v
+      - name: Run synthetic PoC behavior tests
+        working-directory: ayaskant-poc-demo
+        run: node test-sim.js

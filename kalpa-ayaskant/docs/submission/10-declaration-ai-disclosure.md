@@ -1,3 +1,5 @@
+> **Template only (8 Dec 2026):** This draft inventory is not a completed or verified declaration. Update it from repository history and actual records; do not reuse the proposed timeline statement as a fact. Competition rules and deadlines must be confirmed from the organizer.
+
 # 10 · DECLARATION & AI-USE DISCLOSURE (submission deliverable — maintain from day one)
 
 *Rules require: "Anything made before kickoff must be declared" and "AI tools are allowed, describe how you used them." Honesty of claims = 10% of judging, and overstated claims count against us. This document is our shield — keep it current every week, finalize on 15 Jan, refresh during the 36 h.*

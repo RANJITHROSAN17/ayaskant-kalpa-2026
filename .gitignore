@@ -1,6 +1,33 @@
+# Python environments and generated files
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+htmlcov/
+
+# Front-end / build output
+node_modules/
+.next/
+.vite/
+dist/
+build/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Dataset: raw licensed flight recordings and HDF5 files
 kalpa-ayaskant/code/data/flights/*
 *.h5
+
+# OS/editor noise
 .DS_Store
+__MACOSX/
+._*
