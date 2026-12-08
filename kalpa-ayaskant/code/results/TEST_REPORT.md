@@ -1,4 +1,6 @@
-# COMPLETE REAL-DATA BENCHMARK REPORT — v2.1 (rigor pass)
+# ARCHIVED LEGACY BENCHMARK REPORT — v2.1 (GPS-referenced core correction)
+
+> **Not evidence of end-to-end GPS-denied navigation.** This report predates two fixes: its IGRF correction used the recorded reference latitude/longitude at each sample, and its `ppigrf` call used latitude/longitude in the wrong order. The runner now evaluates IGRF at INS/MagNav estimates using the documented (longitude, latitude, altitude, date) API order. These archived numbers and figures must not be presented as results of the revised method. Fresh data rerun and convergence audit required; see [`GPS_DENIED_VALIDATION.md`](../GPS_DENIED_VALIDATION.md).
 
 USAF/MIT AIA open flight dataset (Zenodo doi:10.5281/zenodo.4271803) +
 SGL/MagNav.jl Ottawa anomaly maps. Citation: [DataSet Name] provided by the

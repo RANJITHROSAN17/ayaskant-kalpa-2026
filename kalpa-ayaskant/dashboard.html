@@ -13,6 +13,8 @@
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.55}
   .wrap{max-width:1100px;margin:0 auto;padding:28px 22px 80px}
+  .validation-notice{margin:18px 0;padding:15px 18px;border:1px solid #8b5b32;border-left:4px solid var(--amber);border-radius:10px;background:#2a1d11;color:#f6dfbc;font-size:13px}
+  .validation-notice b{color:#ffd083}
   header{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:26px}
   .eyebrow{color:var(--amber);letter-spacing:.18em;font-size:12px;font-weight:700;text-transform:uppercase}
   h1{font-size:34px;margin:6px 0 2px;font-weight:800}
@@ -68,7 +70,7 @@
 
 <header>
   <div class="eyebrow">Kalpa 2026 · Deep Tech Hackathon · Track 1 — Navigation Without GPS</div>
-  <h1>AYASKANT <span class="sub">Detecting GPS spoofing with Earth's magnetic field — two-way integrity monitoring (PARAKH) · Solo mission · Target: Grand Prize</span></h1>
+  <h1>AYASKANT <span class="sub">Magnetic-aided navigation integrity research · PARAKH concept · Kalpa 2026 Track 1</span></h1>
   <div class="countdown">
     <div class="cd urgent"><div class="n" id="cd-reg">—</div><div class="l">days to registration close (7 Jan)</div></div>
     <div class="cd"><div class="n" id="cd-kick">—</div><div class="l">days to kickoff (16 Jan)</div></div>
@@ -77,22 +79,24 @@
   </div>
 </header>
 
+<div class="validation-notice"><b>Validation status (8 Dec 2026):</b> the interactive PoC is synthetic. The committed real-data report is an archived legacy run: it used the recorded reference position for IGRF correction and passed coordinates to ppigrf in the wrong order. A corrected estimator now iterates IGRF at INS/MagNav estimates after one declared initial fix, but fresh real-flight metrics are still pending. Do not quote the old scores as GPS-denied results. See <a href="code/GPS_DENIED_VALIDATION.md">the evaluation protocol</a>.</div>
+
 <section>
   <h2>The 60-second pitch</h2>
   <div class="pitch">
-    GPS spoofing is now a daily Indian aviation problem — <b>2,354 airline incidents</b> since Nov 2023, 623 over Delhi in two months — and receivers <b>cannot detect it</b> (FAA: "RAIM does not protect against spoofing"). <b>Ayaskant</b> runs a magnetic-anomaly navigator in parallel with GNSS/INS and cross-checks them both ways: <b>PARAKH</b> detects the spoof in seconds, isolates which channel lies, drops the poisoned GPS, and holds a bounded position on Earth's own magnetic field — with honest protection levels. Proven on 40 hours of real US Air Force/MIT open flight data. Built in 36 hours, powered by six weeks of declared preparation.
+    <b>Ayaskant</b> explores a magnetic-anomaly navigator as an independent reference alongside GNSS/INS. <b>PARAKH</b> is the integrity concept: monitor disagreement, assess map observability, and degrade rather than overstate confidence. The browser PoC illustrates this in a synthetic world. Real-flight validation is still in progress: the earlier report is archived because its IGRF correction used reference coordinates and the wrong ppigrf argument order. A new run must pass its GPS-denied convergence checks before we claim measured performance.
   </div>
 </section>
 
 <section>
-  <h2>Why this wins — by the numbers</h2>
+  <h2>Problem context and candidate differentiators</h2>
   <div class="grid g3">
     <div class="card stat"><h3>The threat is live</h3><div class="big">2,354</div><div>GPS-interference incidents in Indian airspace, Nov 2023–Dec 2025 (Parliament, Mar 2026)</div><div class="src">Lok Sabha reply · DGCA SoP 10 Nov 2025</div></div>
     <div class="card stat"><h3>The gap is documented</h3><div class="big">0</div><div>existing receivers that can self-detect spoofing — RAIM was never designed to</div><div class="src">FAA GPS &amp; GNSS Interference Resource Guide, Dec 2025</div></div>
-    <div class="card stat"><h3>The science is proven</h3><div class="big">0.006%</div><div>of distance — Q-CTRL's mag-nav accuracy on <i>public</i> maps (2025). We use the same metric convention</div><div class="src">arXiv:2504.08167 · SandboxAQ: RNP-2 on 150+ flight h</div></div>
-    <div class="card stat"><h3>The novelty is open</h3><div class="big">Nov '26</div><div>AMISS (Stanford) proved integrity for MagNav on synthetic data — spoofing detection on real data is untouched</div><div class="src">arXiv:2611.24893 — we cite &amp; extend it</div></div>
+    <div class="card stat"><h3>Published MagNav reference</h3><div class="big">0.006%</div><div>Q-CTRL's published best on its own flight setup. This is external context, not an Ayaskant result or direct head-to-head.</div><div class="src">arXiv:2504.08167 · compare protocols before ranking</div></div>
+    <div class="card stat"><h3>Research gap under review</h3><div class="big">Open question</div><div>Does map-matched magnetics improve GNSS/INS integrity on held-out real flights? Prior-art review suggests a niche, not a proven “first.”</div><div class="src">AMISS is adjacent work; run a wider literature review</div></div></div>
     <div class="card stat"><h3>The market is racing</h3><div class="big">$4.83B</div><div>assured-PNT market by 2030 — and India is the fastest-growing at 35.3% CAGR (NavIC era)</div><div class="src">TBRC 2026 · Future Market Insights</div></div>
-    <div class="card stat"><h3>The evidence is real</h3><div class="big">40 h</div><div>of open US Air Force/MIT flight data — clean + noisy magnetometers, INS, GPS truth</div><div class="src">Zenodo doi:10.5281/zenodo.4271803</div></div>
+    <div class="card stat"><h3>Evaluation data source</h3><div class="big">40 h</div><div>USAF/MIT dataset includes magnetometer, INS, and reference tracks. Data availability does not itself validate this method.</div><div class="src">Zenodo doi:10.5281/zenodo.4271803 · access terms apply</div></div>
   </div>
 </section>
 

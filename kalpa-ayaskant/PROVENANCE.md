@@ -4,17 +4,18 @@
 of the project" and warned that reviewers may not know which code produced which
 claims. This file is the answer.*
 
-## THE RESULT-PRODUCING CHAIN (trust this one)
+## THE RESULT-PRODUCING CHAIN (read the status column)
 
 | Artifact | Produced by | Status |
 |---|---|---|
-| `code/results/TEST_REPORT.md` | **`code/run_full_test_suite.py`** (single command) | ✅ the benchmark of record |
-| `code/results/RESULTS.json` | same run | ✅ machine-readable twin |
-| `code/results/figures/test_S*.png` | same run | ✅ evidence sheets |
-| `ayaskant-flightdeck/flight_data.js` | **`code/make_flightdeck.py`** (runs the same pipeline functions) | ✅ visualization of the benchmark |
+| `code/results/TEST_REPORT.md` | `code/run_full_test_suite.py` before the GPS-denied correction | ⚠️ **ARCHIVED LEGACY RUN** — IGRF used recorded reference positions and the old call passed `ppigrf` coordinates in the wrong order; not GPS-denied evidence |
+| `code/results/RESULTS.json` | same legacy run | ⚠️ machine-readable archived results; marked `gps_denied_evidence: false` |
+| Revised GPS-denied evaluation | current `code/run_full_test_suite.py` | 🧪 experimental iterative IGRF at INS/MagNav estimates; **rerun and convergence audit required before quoting results** (see `code/GPS_DENIED_VALIDATION.md`) |
+| `code/results/figures/test_S*.png` | same legacy run | ⚠️ archived figures; regenerate after the revised pipeline runs |
+| `ayaskant-flightdeck/flight_data.js` | `code/make_flightdeck.py` from the legacy result set | ⚠️ visualization of archived results; regenerate after the GPS-denied benchmark rerun |
 | `ayaskant-flightdeck/index.html` | hand-written viewer for the above | display only |
 | `ayaskant-poc-demo/` (sim.js etc.) | synthetic concept demo | ⚠️ **illustration only — no real data** (labeled in its UI) |
-| `ayaskant-comparison.html` | curated scoreboard from TEST_REPORT + published literature | display only |
+| `ayaskant-comparison.html` | historical scoreboard from the legacy report + selected literature | ⚠️ rankings explicitly marked unverified; revise after rerun |
 
 ## SUPPORTING / SUPERSEDED (kept for the debugging record)
 
@@ -28,12 +29,12 @@ claims. This file is the answer.*
 ## TRUST CHECKLIST (what a reviewer should verify)
 
 1. `cd kalpa-ayaskant/code && python get_data.py` → fetches flights from Zenodo directly.
-2. `python run_full_test_suite.py` → regenerates TEST_REPORT.md + RESULTS.json (~15 min).
-3. Diff the regenerated RESULTS.json against the shipped one — seeds are fixed (0/42),
-   the pipeline is deterministic; numbers must match.
-4. The estimator portfolio selects by a truth-free rule (match score − implausible-motion
-   penalty); both estimator families are reported per segment — see EVALUATION VALIDITY
-   in TEST_REPORT.md for the honest caveats (S1-S4 development-influenced; S5/S6 hold-outs).
+2. `python run_full_test_suite.py` → runs the revised estimated-position IGRF pipeline and writes the report + JSON.
+3. Do not expect the new JSON to match the archived baseline. Audit the initial-fix assumption,
+   each segment's IGRF convergence flag, held-out results, and repeatability before quoting it.
+4. The estimator selection rule is truth-free (match score − implausible-motion penalty),
+   but S1-S4 were development-influenced; S5/S6 are hold-outs. Read the generated validity
+   and GPS-denied protocol sections alongside every reported metric.
 
 ## Terminology (per the external audit — use these words)
 

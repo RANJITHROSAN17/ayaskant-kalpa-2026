@@ -1,5 +1,7 @@
 # Ayaskant — Code Infrastructure (PRE-KICKOFF, DECLARED)
 
+> **GPS-denied validation status:** the checked-in `results/` report is an archived legacy run whose IGRF correction used recorded reference positions and passed coordinates to `ppigrf` in the wrong order. `run_full_test_suite.py` now has an experimental reference-track-free estimator after a single initial fix, with iterative IGRF at INS/MagNav positions. The revised real-data results have **not yet been regenerated or verified**. Read [`GPS_DENIED_VALIDATION.md`](GPS_DENIED_VALIDATION.md) and do not present the archived metrics as end-to-end GPS-denied proof.
+
 This directory is the **pre-kickoff baseline infrastructure** declared under the rules:
 public data acquisition, established baselines (INS, Tolles-Lawson, EKF map-matching),
 the spoofing threat-model harness, and metrics. The **PARAKH integrity algorithm's final
@@ -31,6 +33,16 @@ python run_killtests.py --test c --flight Flt1002 --map data/maps/ottawa.csv
 Pass criteria live in `docs/00-worth-assessment.md`. Reports land in `results/killtests_report.md`.
 Map sources: the MagNav.jl Ottawa region map (if included with the challenge artifacts) or an
 EMAG2v3 crop saved as CSV with columns `lat,lon,value`.
+
+## GPS-denied estimator tests
+
+After installing the requirements, run the regression suite:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests check that the estimator API does not accept a reference trajectory, IGRF is recomputed at the estimated track, `ppigrf` is called in longitude/latitude order, and non-convergence is surfaced. They are unit tests—not a substitute for rerunning the real-flight data. See [`GPS_DENIED_VALIDATION.md`](GPS_DENIED_VALIDATION.md).
 
 ## Setup (Week 0)
 

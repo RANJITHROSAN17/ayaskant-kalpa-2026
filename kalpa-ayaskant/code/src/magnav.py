@@ -11,6 +11,7 @@ the first credible "% of distance" number before the EKF is tuned).
 from __future__ import annotations
 
 import numpy as np
+from datetime import datetime, timedelta
 
 from .config import EARTH_RADIUS_M
 
@@ -65,17 +66,28 @@ class AnomalyMap:
 
 
 # ------------------------------------------------------------ core field removal
-def core_field_total(lat, lon, alt_m, year_decimal: float) -> np.ndarray:
-    """Total-field core model (nT) at positions — via ppigrf (IGRF; note model choice
-    in the write-up; WMM2025 coefficients are interchangeable here)."""
+def core_field_total(lat, lon, alt_m, year_decimal: float | datetime) -> np.ndarray:
+    """Total-field core model (nT) at positions via ppigrf.
+
+    `ppigrf.igrf` expects a datetime (or date array), not a decimal year. A decimal
+    year is converted using the actual number of seconds in that calendar year.
+    """
     try:
         import ppigrf
     except ImportError as e:
         raise ImportError("pip install ppigrf — core-field removal is required") from e
+    date = year_decimal
+    if not isinstance(date, datetime):
+        y = float(year_decimal)
+        year = int(y)
+        start = datetime(year, 1, 1)
+        duration = (datetime(year + 1, 1, 1) - start).total_seconds()
+        date = start + timedelta(seconds=(y - year) * duration)
     alt_km = np.asarray(alt_m, float) / 1000.0
-    # ppigrf.igrf returns north/east/down components in nT
-    bn, be, bd = ppigrf.igrf(np.asarray(lat, float), np.asarray(lon, float), alt_km, year_decimal)
-    return np.sqrt(np.asarray(bn) ** 2 + np.asarray(be) ** 2 + np.asarray(bd) ** 2)
+    # ppigrf's public argument order is (longitude, latitude, height_km, date);
+    # its component order is east, north, up. Magnitude is orientation-independent.
+    be, bn, bu = ppigrf.igrf(np.asarray(lon, float), np.asarray(lat, float), alt_km, date)
+    return np.sqrt(np.asarray(bn) ** 2 + np.asarray(be) ** 2 + np.asarray(bu) ** 2)
 
 
 def extract_anomaly(flight, year_decimal: float = 2020.5) -> np.ndarray:
