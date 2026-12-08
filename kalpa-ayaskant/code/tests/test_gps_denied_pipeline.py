@@ -49,6 +49,32 @@ class GPSDeniedPipelineTests(unittest.TestCase):
         np.testing.assert_allclose(lat, self.ins_lat[self.hz])
         np.testing.assert_allclose(lon, self.ins_lon[self.hz])
 
+    def test_flat_map_fails_closed_instead_of_returning_arbitrary_fix(self):
+        lat_axis = np.linspace(44.9, 45.1, 31)
+        lon_axis = np.linspace(-75.1, -74.9, 31)
+        flat = suite.MapGrid(lat_axis, lon_axis, np.ones((31, 31)))
+        n = 180
+        lat = np.full(n, 45.0)
+        lon = np.full(n, -75.0)
+        signal = np.sin(np.arange(n) / 7.0)
+        with self.assertRaisesRegex(ValueError, "no valid in-map magnetic candidates"):
+            suite.nav_eval_portfolio(
+                signal, 45.0, -75.0, lat, lon, flat,
+                np.arange(n), 1.0,
+            )
+
+    def test_map_sampling_never_extrapolates_outside_coverage(self):
+        grid = suite.MapGrid(
+            np.array([0.0, 1.0]), np.array([0.0, 1.0]), np.ones((2, 2))
+        )
+        # Candidate 0 stays on-map; candidate 1 is far north of the map.
+        sampled = grid.rows(
+            np.array([0.0, 250_000.0]), np.array([0.0, 0.0]),
+            np.array([0.0, 0.0]), np.array([0.0, 0.0]), 0.0, 0.0,
+        )
+        self.assertTrue(np.isfinite(sampled[0]).all())
+        self.assertTrue(np.isnan(sampled[1]).all())
+
     def test_reference_track_is_not_an_estimator_argument(self):
         params = inspect.signature(suite.gps_denied_mag_nav).parameters
         self.assertFalse(any("truth" in name or "reference" in name for name in params))

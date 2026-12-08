@@ -5,9 +5,9 @@
 
 **A magnetic-aided navigation research prototype · Kalpa 2026 Deep Tech Hackathon · Track 1**
 
-[Launch the interactive PoC](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/) · [Browse all front ends](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/hub.html) · [Flight Deck](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-flightdeck/) · [Comparison](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-comparison.html) · [Dashboard](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/kalpa-ayaskant/dashboard.html)
+[Open the guided interactive PoC](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-poc-demo/) · [Browse all experiences](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/hub.html) · [Flight Deck](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-flightdeck/) · [Comparison](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-comparison.html) · [Dashboard](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/kalpa-ayaskant/dashboard.html)
 
-*The Pages root now opens the working PoC directly. GitHub repository links to `.html` files show source code; use the live links above to interact with the front ends.*
+*Start with the PoC’s guided walkthrough, then explore the synthetic navigation scenarios and charts. The Pages root redirects to this PoC; use the live links above for the hosted experiences (GitHub source links show code, not the interactive site).*
 
 *Ayaskant* (आयस्कान्त, “lodestone”) pairs magnetic-anomaly navigation with GNSS/INS.
 Its integrity layer, **PARAKH** (परख, “to examine”), asks not just “do these sensors disagree?” but “which source should we trust—and when should we abstain?”
@@ -60,7 +60,7 @@ These are **research benchmark results, not operational performance guarantees**
 
 | Experience | Live page | What it shows | Evidence status |
 |---|---|---|---|
-| Ayaskant concept demo | [Open demo](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-poc-demo/) | Interactive spoofing scenarios, sensor disagreement, detection statistics, and an UNKNOWN/abstain path | **Synthetic world**; explanation only, not benchmark evidence |
+| Ayaskant concept walkthrough | [Open guided PoC](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-poc-demo/) | Start with a guided explanation, then explore simulated GPS takeover, jamming, map faults, colored navigation tracks, PARAKH decisions, and charts | **Synthetic simulator**; explanation only, not benchmark evidence |
 | Flight Deck | [Open replay](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-flightdeck/) | Archived benchmark flight tracks and timelines, with a 2D/3D replay | Legacy visualization; not a rerun of the revised GPS-denied estimator |
 | Benchmark comparison | [Open comparison](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-comparison.html) | Historical project and published-result context | Archived claims; not current GPS-denied evidence |
 | War-room dashboard | [Open dashboard](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/kalpa-ayaskant/dashboard.html) | Project overview and hackathon planning materials | Planning/dashboard view |

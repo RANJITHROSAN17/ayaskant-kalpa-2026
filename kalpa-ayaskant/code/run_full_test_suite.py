@@ -116,8 +116,13 @@ class MapGrid:
         jt = (las - self.lat[jj]) / (self.lat[jj+1] - self.lat[jj])
         it = (los - self.lon[ii]) / (self.lon[ii+1] - self.lon[ii])
         v = self.val
-        return ((1-jt)*(1-it)*v[jj, ii] + jt*(1-it)*v[jj+1, ii] +
-                (1-jt)*it*v[jj, ii+1] + jt*it*v[jj+1, ii+1])
+        sampled = ((1-jt)*(1-it)*v[jj, ii] + jt*(1-it)*v[jj+1, ii] +
+                   (1-jt)*it*v[jj, ii+1] + jt*it*v[jj+1, ii+1])
+        inside = ((las >= self.lat[0]) & (las <= self.lat[-1]) &
+                  (los >= self.lon[0]) & (los <= self.lon[-1]))
+        # Never extrapolate the edge cells: an out-of-map route is unavailable,
+        # not a plausible extension of the anomaly surface.
+        return np.where(inside, sampled, np.nan)
 
     def point(self, la, lo):
         j = np.searchsorted(self.lat, la) - 1
@@ -134,6 +139,33 @@ class MapGrid:
         gn = (self.point(la + e, lo) - self.point(la - e, lo)) / 400.0
         ge = (self.point(la, lo + e) - self.point(la, lo - e)) / 400.0
         return np.hypot(gn, ge)
+
+
+def window_corr_scores(map_rows, signal):
+    """Detrended normalized correlation, ignoring any candidate leaving the map.
+
+    `map_rows` has shape candidates x samples. Invalid/out-of-map trajectories get
+    -inf, so edge extrapolation can never win a magnetic match.
+    """
+    rows = np.asarray(map_rows, dtype=float)
+    y = np.asarray(signal, dtype=float)
+    scores = np.full(rows.shape[0], -np.inf, dtype=float)
+    if rows.ndim != 2 or y.ndim != 1 or rows.shape[1] != len(y) or len(y) < 2:
+        return scores
+    valid = np.isfinite(rows).all(axis=1) & np.isfinite(y).all()
+    if not valid.any():
+        return scores
+    tw = np.linspace(-1, 1, len(y))
+    u0 = np.ones(len(y)) / np.sqrt(len(y))
+    u1 = tw / np.sqrt((tw ** 2).sum())
+    yr = y - (y @ u0) * u0 - (y @ u1) * u1
+    h = rows[valid]
+    hr = h - (h @ u0)[:, None] * u0 - (h @ u1)[:, None] * u1
+    denom = np.linalg.norm(hr, axis=1) * (np.linalg.norm(yr) + 1e-9)
+    usable = denom > 1e-9
+    valid_indices = np.flatnonzero(valid)
+    scores[valid_indices[usable]] = (hr[usable] @ yr) / denom[usable]
+    return scores
 
 
 # ============================================================ compensation v3 (robust learned)
@@ -232,14 +264,7 @@ def nav_eval(anom_1hz, lat0, lon0, ins_lat_al, ins_lon_al, amap, hz, dt1, W=120)
 
     def score_surface(win):
         hv = amap.rows(DN0, DE0, xn[win], ye[win], lat0, lon0)
-        tw = np.linspace(-1, 1, len(win))
-        u0 = np.ones(len(win)) / np.sqrt(len(win))
-        u1 = tw / np.sqrt((tw ** 2).sum())
-        y = anom_1hz[win]
-        y_r = y - (y @ u0) * u0 - (y @ u1) * u1
-        h_r = hv - (hv @ u0)[:, None] * u0 - (hv @ u1)[:, None] * u1
-        return (h_r @ y_r) / ((np.linalg.norm(y_r) + 1e-9) *
-                              (np.sqrt((h_r ** 2).sum(axis=1)) + 1e-9))
+        return window_corr_scores(hv, anom_1hz[win])
 
     starts = list(range(0, m - W + 1, STEP))
     peaks = []                       # per window: list of (score, dn, de)
@@ -250,14 +275,7 @@ def nav_eval(anom_1hz, lat0, lon0, ins_lat_al, ins_lon_al, amap, hz, dt1, W=120)
             # start uncertainty after alignment is ~300 m: keep the first window
             # honest instead of letting global aliases seed a wrong chain (S4 lesson)
             hv = amap.rows(DI_N, DI_E, xn[win], ye[win], lat0, lon0)
-            tw = np.linspace(-1, 1, len(win))
-            u0 = np.ones(len(win)) / np.sqrt(len(win))
-            u1 = tw / np.sqrt((tw ** 2).sum())
-            y = anom_1hz[win]
-            y_r = y - (y @ u0) * u0 - (y @ u1) * u1
-            h_r = hv - (hv @ u0)[:, None] * u0 - (hv @ u1)[:, None] * u1
-            sc = (h_r @ y_r) / ((np.linalg.norm(y_r) + 1e-9) *
-                                (np.sqrt((h_r ** 2).sum(axis=1)) + 1e-9))
+            sc = window_corr_scores(hv, anom_1hz[win])
             gN, gE = DI_N, DI_E
         else:
             sc = score_surface(win)
@@ -265,10 +283,12 @@ def nav_eval(anom_1hz, lat0, lon0, ins_lat_al, ins_lon_al, amap, hz, dt1, W=120)
         order = np.argsort(-sc)
         chosen = []
         for b in order:
-            if len(chosen) >= K:
+            if len(chosen) >= K or not np.isfinite(sc[b]):
                 break
             if all((gN[b] - c[1]) ** 2 + (gE[b] - c[2]) ** 2 > 200.0 ** 2 for c in chosen):
                 chosen.append((float(sc[b]), float(gN[b]), float(gE[b])))
+        if not chosen:
+            raise ValueError("no valid in-map magnetic candidates; check map coverage and initial fix")
         peaks.append(chosen)
         # alias margin: gap between best peak and the best peak ≥ 400 m away.
         # small margin = multimodal/flat surface -> trust the smoothness prior more
@@ -331,25 +351,32 @@ def nav_eval(anom_1hz, lat0, lon0, ins_lat_al, ins_lon_al, amap, hz, dt1, W=120)
         win = np.arange(max(e - W + 1, 0), e + 1)
         fn, fe = np.meshgrid(FINE + dn, FINE + de, indexing="ij")
         hv = amap.rows(fn.ravel(), fe.ravel(), xn[win], ye[win], lat0, lon0)
-        tw = np.linspace(-1, 1, len(win))
-        u0 = np.ones(len(win)) / np.sqrt(len(win))
-        u1 = tw / np.sqrt((tw ** 2).sum())
-        y = anom_1hz[win]
-        y_r = y - (y @ u0) * u0 - (y @ u1) * u1
-        h_r = hv - (hv @ u0)[:, None] * u0 - (hv @ u1)[:, None] * u1
-        sc = (h_r @ y_r) / ((np.linalg.norm(y_r) + 1e-9) *
-                            (np.sqrt((h_r ** 2).sum(axis=1)) + 1e-9))
-        near = sc > (sc.max() - 0.02)
-        wts = np.exp((sc[near] - sc.max()) / 0.005)
+        sc = window_corr_scores(hv, anom_1hz[win])
+        finite = np.isfinite(sc)
         ends.append(e)
+        if not finite.any():
+            dns.append(dn)
+            des.append(de)
+            continue
+        best_sc = np.max(sc[finite])
+        near = finite & (sc > (best_sc - 0.02))
+        wts = np.exp((sc[near] - best_sc) / 0.005)
         dns.append(float((fn.ravel()[near] * wts).sum() / wts.sum()))
         des.append(float((fe.ravel()[near] * wts).sum() / wts.sum()))
 
     ends = np.array(ends, dtype=float)
-    dn_t = np.interp(np.arange(m), ends, np.array(dns))
-    de_t = np.interp(np.arange(m), ends, np.array(des))
+    # The initial position is an explicit fix, not a free map-matching state.
+    # The first window may estimate a nonzero mean INS correction, but applying
+    # it back to t=0 would silently discard the supplied fix. Ramp corrections
+    # from zero at initialization to the first window estimate instead.
+    interp_times = np.concatenate(([0.0], ends))
+    dn_t = np.interp(np.arange(m), interp_times, np.concatenate(([0.0], np.array(dns))))
+    de_t = np.interp(np.arange(m), interp_times, np.concatenate(([0.0], np.array(des))))
     from scipy.ndimage import uniform_filter1d as uf
     dn_t, de_t = uf(dn_t, 3, mode="nearest"), uf(de_t, 3, mode="nearest")
+    # Smoothing must not move the fixed initial sample away from its declared fix.
+    dn_t[0] = 0.0
+    de_t[0] = 0.0
 
     mag_lat = ins_lat_al[hz] + np.degrees(dn_t / R_E)
     mag_lon = ins_lon_al[hz] + np.degrees(de_t / (R_E * np.cos(np.radians(lat0))))
@@ -366,21 +393,22 @@ def nav_eval(anom_1hz, lat0, lon0, ins_lat_al, ins_lon_al, amap, hz, dt1, W=120)
         loc = np.arange(-300, 301, 25.0)
         fn, fe = np.meshgrid(loc + ldn[-1], loc + lde[-1], indexing="ij")
         hv = amap.rows(fn.ravel(), fe.ravel(), xn[win], ye[win], lat0, lon0)
-        tw = np.linspace(-1, 1, len(win))
-        u0 = np.ones(len(win)) / np.sqrt(len(win))
-        u1 = tw / np.sqrt((tw ** 2).sum())
-        y = anom_1hz[win]
-        y_r = y - (y @ u0) * u0 - (y @ u1) * u1
-        h_r = hv - (hv @ u0)[:, None] * u0 - (hv @ u1)[:, None] * u1
-        s = (h_r @ y_r) / ((np.linalg.norm(y_r) + 1e-9) *
-                           (np.sqrt((h_r ** 2).sum(axis=1)) + 1e-9))
-        near = s > (s.max() - 0.02)
-        wts = np.exp((s[near] - s.max()) / 0.005)
+        s = window_corr_scores(hv, anom_1hz[win])
+        finite = np.isfinite(s)
+        if not finite.any():
+            ldn.append(ldn[-1])
+            lde.append(lde[-1])
+            continue
+        best_s = np.max(s[finite])
+        near = finite & (s > (best_s - 0.02))
+        wts = np.exp((s[near] - best_s) / 0.005)
         ldn.append(float((fn.ravel()[near] * wts).sum() / wts.sum()))
         lde.append(float((fe.ravel()[near] * wts).sum() / wts.sum()))
     l_ends = np.arange(len(ldn)) * STEP
     ldn_i = uf(np.interp(np.arange(m), l_ends, np.array(ldn)), 3, mode="nearest")
     lde_i = uf(np.interp(np.arange(m), l_ends, np.array(lde)), 3, mode="nearest")
+    ldn_i[0] = 0.0
+    lde_i[0] = 0.0
     loc_lat = ins_lat_al[hz] + np.degrees(ldn_i / R_E)
     loc_lon = ins_lon_al[hz] + np.degrees(lde_i / (R_E * np.cos(np.radians(lat0))))
 
@@ -393,15 +421,11 @@ def nav_eval(anom_1hz, lat0, lon0, ins_lat_al, ins_lon_al, amap, hz, dt1, W=120)
             if len(win) < 10:
                 continue
             hv = amap.rows(np.array([dn_s[w]]), np.array([de_s[w]]), xn[win], ye[win], lat0, lon0)[0]
-            tw = np.linspace(-1, 1, len(win))
-            u0 = np.ones(len(win)) / np.sqrt(len(win))
-            u1 = tw / np.sqrt((tw ** 2).sum())
-            y = anom_1hz[win]
-            y_r = y - (y @ u0) * u0 - (y @ u1) * u1
-            h_r = hv - (hv @ u0) * u0 - (hv @ u1) * u1
-            vals.append((h_r @ y_r) / ((np.linalg.norm(h_r) + 1e-9) *
-                                       (np.linalg.norm(y_r) + 1e-9)))
-        return float(np.mean(vals)) - viol / 250.0
+            score = window_corr_scores(hv[None, :], anom_1hz[win])[0]
+            if not np.isfinite(score):
+                return -np.inf
+            vals.append(score)
+        return (float(np.mean(vals)) - viol / 250.0) if vals else -np.inf
 
     j_vit = track_score(dn_t, de_t)
     j_loc = track_score(ldn_i, lde_i)
@@ -410,18 +434,56 @@ def nav_eval(anom_1hz, lat0, lon0, ins_lat_al, ins_lon_al, amap, hz, dt1, W=120)
 
 
 def nav_eval_portfolio(anom_1hz, lat0, lon0, ins_lat_al, ins_lon_al, amap, hz, dt1):
-    """Multi-scale dual-estimator portfolio: {viterbi, local} x {W=60, W=120}.
-    Fine-feature maps (Perth: 1.5-5 km) need short windows; broad-feature maps
-    (Renfrew at altitude) need long ones. Selection across all four candidates by
-    the declared truth-free rule (match score minus implausible correction motion)."""
+    """Choose among Viterbi/local, 60/120-s tracks with an ambiguity fallback.
+
+    The 1.5 km disagreement gate is a provisional engineering guard, not a
+    statistically calibrated protection level. If candidate estimators disagree
+    more than this, return the INS-only path rather than a fragile magnetic fix.
+    """
     best = None
+    candidates = []
     for W in (60, 120):
         vit, loc, p, jv, jl = nav_eval(anom_1hz, lat0, lon0, ins_lat_al,
                                        ins_lon_al, amap, hz, dt1, W=W)
         for track, j, name in ((vit, jv, f"viterbi/W{W}"), (loc, jl, f"local/W{W}")):
+            if not np.isfinite(j):
+                continue
+            # Hold corrections until the corresponding window is available, then
+            # fade them in to avoid early, poorly constrained jumps.
+            warmup = min(W, len(hz))
+            gain = np.clip((np.arange(len(hz), dtype=float) - warmup) / 30.0, 0.0, 1.0)
+            corr_n = np.radians(track[0] - ins_lat_al[hz]) * R_E
+            corr_e = np.radians(track[1] - ins_lon_al[hz]) * R_E * np.cos(np.radians(lat0))
+            out_lat = ins_lat_al[hz] + np.degrees(gain * corr_n / R_E)
+            out_lon = ins_lon_al[hz] + np.degrees(gain * corr_e /
+                                                   (R_E * np.cos(np.radians(lat0))))
+            candidate = (out_lat, out_lon, name, j, W)
+            candidates.append(candidate)
             if best is None or j > best[3]:
-                best = (track[0], track[1], name, j)
-    return best[0], best[1], best[2]
+                best = candidate
+    if best is None:
+        raise ValueError("all candidate tracks leave the magnetic map; no valid map match")
+
+    # Compare only near-top-scoring hypotheses. Weak, low-scoring candidates can
+    # wander without making the selected high-scoring solution ambiguous.
+    consensus_band = 0.05
+    consensus = [c for c in candidates if c[3] >= best[3] - consensus_band]
+    north = np.array([np.radians(c[0] - ins_lat_al[hz]) * R_E for c in consensus])
+    east = np.array([np.radians(c[1] - ins_lon_al[hz]) * R_E * np.cos(np.radians(lat0))
+                     for c in consensus])
+    max_spread = 0.0
+    for i in range(len(consensus)):
+        for j in range(i + 1, len(consensus)):
+            spread = np.hypot(north[i] - north[j], east[i] - east[j])
+            if len(spread):
+                max_spread = max(max_spread, float(np.max(spread)))
+
+    # Provisional engineering guard: if near-tied candidates disagree by >200 m,
+    # keep the INS track. This is not a calibrated aviation protection level.
+    if max_spread > 200.0:
+        return (ins_lat_al[hz].copy(), ins_lon_al[hz].copy(),
+                f"INS_FALLBACK/W0/spread={max_spread:.1f}m/consensus={len(consensus)}")
+    return best[0], best[1], f"{best[2]}/spread={max_spread:.1f}m/consensus={len(consensus)}"
 
 
 def gps_denied_mag_nav(raw_total, diurnal, alt_m, ins_lat, ins_lon,
@@ -483,10 +545,29 @@ def gps_denied_mag_nav(raw_total, diurnal, alt_m, ins_lat, ins_lon,
             converged = True
             break
 
+    try:
+        warmup_samples = int(primary.split("/W", 1)[1].split("/", 1)[0])
+    except (ValueError, IndexError):
+        warmup_samples = 0
+    try:
+        candidate_spread_m = float(
+            primary.split("spread=", 1)[1].split("/", 1)[0].removesuffix("m")
+        )
+    except (ValueError, IndexError):
+        candidate_spread_m = None
+    try:
+        consensus_count = int(primary.split("consensus=", 1)[1].split("/", 1)[0])
+    except (ValueError, IndexError):
+        consensus_count = None
     diagnostics = {
         "core_iterations": iteration,
         "core_position_update_max_m": last_update_m,
         "core_iteration_converged": converged,
+        "magnetic_aiding_warmup_samples": warmup_samples,
+        "magnetic_aiding_transition_samples": 30 if warmup_samples else 0,
+        "candidate_track_max_disagreement_m": candidate_spread_m,
+        "near_best_candidate_count": consensus_count,
+        "magnetic_aiding_fallback_to_ins": primary.startswith("INS_FALLBACK"),
     }
     return estimate_lat, estimate_lon, primary, anomaly_full, diagnostics
 
