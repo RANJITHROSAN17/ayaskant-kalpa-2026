@@ -74,8 +74,7 @@ Open `http://localhost:8000`. See the [pilot console guide](pilot-console/README
 
 | Experience | Live page | What it shows | Evidence status |
 |---|---|---|---|
-| Ayaskant concept walkthrough | [Open guided PoC](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-poc-demo/) | Start with a guided explanation, then explore simulated GPS takeover, jamming, map faults, colored navigation tracks, PARAKH decisions, and charts | **Synthetic simulator**; explanation only, not benchmark evidence |
-| Pilot Navigation Lab | [Open hosted lab](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/pilot-console/) | Animated anomaly map, system flow, integrity states, tracks and charts across four scenarios | **Hosted replay of Python navigator outputs**; synthetic, not live telemetry or flight evidence |
+| Ayaskant concept walkthrough | [Open guided PoC](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-poc-demo/) | Start with a guided explanation, explore simulated GPS takeover/jamming/map faults, then inspect the Python estimator replay over a checked-in magnetic map | Browser scenarios and replay track are **synthetic**; the map raster is real project data, not real-flight evidence |
 | Flight Deck | [Open replay](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-flightdeck/) | Archived benchmark flight tracks and timelines, with a 2D/3D replay | Legacy visualization; not a rerun of the revised GPS-denied estimator |
 | Benchmark comparison | [Open comparison](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-comparison.html) | Historical project and published-result context | Archived claims; not current GPS-denied evidence |
 | War-room dashboard | [Open dashboard](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/kalpa-ayaskant/dashboard.html) | Project overview and hackathon planning materials | Planning/dashboard view |
