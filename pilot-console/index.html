@@ -7,6 +7,7 @@
   <meta name="description" content="Experimental replay of Ayaskant's causal magnetic-aided navigator, with integrity decisions and explicitly synthetic observations.">
   <title>Ayaskant · Pilot Navigation Lab</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../assets/results-strip.css">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="geographic-map.css">
 <script defer src="vendor/leaflet/leaflet.js"></script>
@@ -45,6 +46,7 @@
   </section>
 
   <main id="main" class="layout">
+    <div style="grid-column:1 / -1"><div class="ay-results" role="note" aria-label="Current test results"><div class="ay-results-copy"><span class="ay-results-label">Current test data · exploratory</span><p>Flight 1007: navigator <strong>79.0 m median / 165.6 m p95</strong> vs recorded INS <strong>104.5 m / 163.5 m</strong>. INS and reference may depend on GNSS; this is not GPS-denied validation.</p></div><a href="../ayaskant-comparison.html">See all test results ↗</a></div></div>
     <section class="card solution-card" aria-labelledby="solution-heading">
       <div class="card-heading">
         <div><p class="eyebrow">Navigation solution</p><h1 id="solution-heading">Awaiting telemetry</h1></div>

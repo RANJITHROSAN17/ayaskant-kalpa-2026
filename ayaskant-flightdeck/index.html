@@ -14,7 +14,7 @@
   .skip-link{position:absolute;left:-10000px;top:auto;z-index:10;padding:10px;background:var(--text);color:var(--bg)}
   .skip-link:focus{left:10px;top:10px}
   body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;overflow-y:auto;min-height:100vh;display:flex;flex-direction:column}
-  header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);flex:0 0 auto}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);flex:0 0 auto}
   .hub-link{color:var(--cyan);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
   .hub-link:hover{text-decoration:underline;text-underline-offset:3px}
   .brand{font-size:17px;font-weight:800;letter-spacing:.06em;white-space:nowrap}
@@ -108,6 +108,7 @@
 <header>
   <h1 class="brand">AYASKANT<span>FLIGHT DECK · ARCHIVED TRACKS</span></h1>
   <a class="hub-link" href="../hub.html">All experiences</a>
+  <a class="hub-link" href="../ayaskant-comparison.html">Current test results ↗</a>
   <div class="seg-tabs" id="segTabs" role="group" aria-label="Select benchmark segment"></div>
   <div class="pill">Archived legacy replay · <b>not evidence for the revised GPS-denied estimator</b></div>
   <div class="top-actions">
@@ -131,6 +132,8 @@
 
   <aside>
     <div class="card">
+      <h2 class="card-title">Current recorded-flight check · Flight 1007</h2>
+      <div style="font-size:11px;color:#cbd8cf;line-height:1.5;margin-bottom:10px">Navigator <b>79.0 m median / 165.6 m p95</b>; recorded INS 104.5 / 163.5 m. INS and reference may use GNSS. <a href="../ayaskant-comparison.html" style="color:#a9e5c8">All results ↗</a></div>
       <h2 class="card-title">Legacy integrity output</h2>
       <div id="statePill" class="state-pill s-nom" role="status" aria-live="polite" aria-atomic="true">NOMINAL</div>
       <div id="stateLine" role="status" aria-live="polite" aria-atomic="true" style="font-size:11.5px;color:var(--muted)">all channels consistent</div>

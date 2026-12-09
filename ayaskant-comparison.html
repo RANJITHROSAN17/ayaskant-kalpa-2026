@@ -1,165 +1,19 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Historical Ayaskant benchmark context. Archived comparisons are not current GPS-denied results or rankings.">
-<meta name="theme-color" content="#0e1116">
-<title>Ayaskant — Archived benchmark context</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b141b"><meta name="description" content="Actual recorded-flight integration checks and synthetic benchmarks for the Ayaskant research navigator.">
+<title>Test results — Ayaskant</title>
 <style>
-  :root{--bg:#0e1116;--panel:#161b22;--panel2:#1c2430;--line:#2a3441;--text:#e6edf3;
-        --muted:#93a1b1;--amber:#f5a623;--green:#3fb950;--red:#f85149;--blue:#58a6ff;--violet:#bc8cff}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;line-height:1.55}
-  .wrap{max-width:1150px;margin:0 auto;padding:30px 22px 70px}
-  .eyebrow{color:var(--amber);letter-spacing:.18em;font-size:12px;font-weight:700;text-transform:uppercase}
-  h1{font-size:30px;margin:6px 0 4px}
-  h1 .sub{display:block;font-size:15px;font-weight:500;color:var(--muted);margin-top:6px}
-  h2{font-size:19px;margin:38px 0 14px;border-left:4px solid var(--amber);padding-left:12px}
-  .verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:22px}
-  .vcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
-  .vcard .rank{font-size:26px;font-weight:800}
-  .vcard .rank.first{color:var(--green)} .vcard .rank.second{color:var(--amber)}
-  .vcard .rank.honest{color:var(--blue)}
-  .vcard h3{font-size:14px;margin:6px 0 6px}
-  .vcard p{font-size:12.5px;color:var(--muted)}
-  /* bar chart */
-  .chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
-  .barrow{display:grid;grid-template-columns:290px 1fr 110px;align-items:center;gap:12px;margin:7px 0}
-  .barlabel{font-size:12.5px;text-align:right;color:var(--muted)}
-  .barlabel b{color:var(--text)}
-  .bartrack{height:22px;background:var(--panel2);border-radius:6px;position:relative}
-  .bar{height:100%;border-radius:6px;min-width:3px}
-  .bar.ours{background:linear-gradient(90deg,#f5a623,#ff7a1a)}
-  .bar.qc{background:#3b5bcc} .bar.pub{background:#44506a} .bar.ins{background:#3a4250}
-  .barval{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
-  .barval.ours{color:var(--amber)} .barval.qc{color:var(--blue)} .barval.pub{color:var(--muted)}
-  .note{font-size:11.5px;color:var(--muted);margin-top:12px}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th{background:var(--panel2);text-align:left;padding:10px 12px;border:1px solid var(--line);
-     color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
-  td{padding:10px 12px;border:1px solid var(--line);vertical-align:top}
-  .badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
-  .b-g{background:rgba(63,185,80,.15);color:var(--green)}
-  .b-r{background:rgba(248,81,73,.15);color:var(--red)}
-  .b-b{background:rgba(88,166,255,.15);color:var(--blue)}
-  .b-y{background:rgba(245,166,35,.15);color:var(--amber)}
-  .status-alert{margin:0 0 22px;padding:15px 17px;border:1px solid #8b5b32;border-left:4px solid var(--amber);border-radius:10px;background:#2a1d11;color:#ffe3b4;font-size:13px}
-  .status-alert strong{display:block;margin-bottom:3px;color:#ffd083}
-  .status-alert a,.footer a{color:#8fc3ff;text-decoration:underline;text-underline-offset:3px}
-  .footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px}
-  .legend{display:flex;flex-wrap:wrap;gap:12px 18px;font-size:11.5px;color:var(--muted);margin:10px 2px 16px}
-  .site-nav{margin:0 0 12px;font-size:13px}
-  .site-nav a{color:var(--blue);text-underline-offset:3px}
-  .skip-link{position:absolute;left:-10000px;top:auto;padding:10px;background:var(--text);color:var(--bg);z-index:5}
-  .skip-link:focus{left:12px;top:12px}
-  a:focus-visible,button:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
-  .table-scroll{max-width:100%;overflow-x:auto}
-  .table-scroll table{min-width:720px}
-  @media(max-width:760px){
-    .wrap{padding:18px 14px 40px}
-    h1{font-size:26px}
-    .barrow{grid-template-columns:minmax(0,1fr) 72px;gap:7px}
-    .barlabel{grid-column:1/-1;text-align:left;font-size:12px}
-    .bartrack{grid-column:1}
-    .barval{grid-column:2;grid-row:2}
-    .chart{padding:14px}
-    h2{margin-top:28px}
-  }
-  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+:root{color-scheme:dark;--bg:#0b141b;--panel:#111f25;--line:#30433e;--muted:#a6b9b1;--mint:#a9e5c8;--gold:#f5c476;--text:#edf5ef}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,#1e3931 0,transparent 32rem),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}a{color:var(--mint);text-underline-offset:3px}a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}.wrap{max-width:1120px;margin:auto;padding:0 24px}.top{padding:25px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.brand{font-weight:800;letter-spacing:.12em;color:var(--text);text-decoration:none}.top nav{display:flex;gap:20px;font-size:13px;flex-wrap:wrap}.hero{padding:76px 0 45px}.eyebrow{font-size:11px;color:var(--mint);font-weight:700;letter-spacing:.16em;text-transform:uppercase}h1{font-size:clamp(43px,7vw,76px);letter-spacing:-.06em;line-height:1;margin:14px 0 20px}h1 em{font-style:normal;color:var(--gold)}.hero p{color:#c4d3cb;max-width:700px;font-size:18px}.alert{padding:19px 22px;border:1px solid #856b3c;border-left:4px solid var(--gold);border-radius:8px;background:#2b2619;color:#ead8b4}.alert strong{color:#ffe2a8}.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.jump a{border:1px solid #456255;border-radius:30px;padding:8px 14px;text-decoration:none;font-size:12px}.section{padding:55px 0;border-bottom:1px solid var(--line)}.heading{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:24px}.heading h2{font-size:clamp(28px,4vw,43px);letter-spacing:-.045em;line-height:1.08;margin:8px 0 0}.heading p{max-width:400px;margin:0;color:var(--muted);font-size:13px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0}.card h3{margin:8px 0;font-size:15px}.card p{font-size:13px;color:var(--muted);margin:9px 0}.metric{font-size:36px;font-weight:800;letter-spacing:-.04em;color:var(--gold);line-height:1.1;margin:15px 0 8px}.metric small{font-size:15px;font-weight:500}.card-tag{font-size:10px;letter-spacing:.1em;color:var(--mint);font-weight:700}.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}table{width:100%;border-collapse:collapse;min-width:720px;font-size:13px}th,td{text-align:left;padding:15px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}tbody tr:last-child td{border:0}td strong{color:var(--gold)}.caption{color:var(--muted);font-size:12px;max-width:880px;margin:14px 0}.split{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}.bars{padding:25px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.bars h3{margin:0 0 5px}.bar-group{margin:22px 0}.bar-label{display:flex;justify-content:space-between;font-size:13px;gap:10px}.track{height:9px;border-radius:6px;background:#253932;overflow:hidden;margin:7px 0 10px}.fill{height:100%;background:var(--gold);border-radius:6px}.fill.ins{background:#78bca3}.notes{display:grid;gap:12px}.notes .card{padding:20px}.footer{padding:35px 0 50px;color:var(--muted);font-size:12px}.skip{position:absolute;left:-10000px}.skip:focus{left:15px;top:15px;background:#fff;color:#000;padding:10px}@media(max-width:700px){.wrap{padding:0 17px}.hero{padding:48px 0 30px}.heading{display:block}.heading p{margin-top:12px}.cards,.split{grid-template-columns:1fr}.top nav{gap:10px}.section{padding:38px 0}.metric{font-size:32px}}
 </style>
-<link rel="stylesheet" href="pilot-console/vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="pilot-console/geographic-map.css">
-<script defer src="pilot-console/vendor/leaflet/leaflet.js"></script>
-<script defer src="pilot-console/geographic-map.js"></script>
 </head>
-<body>
-<a class="skip-link" href="#main-content">Skip to comparison content</a>
-<main class="wrap" id="main-content">
-<nav class="site-nav" aria-label="Project navigation"><a href="hub.html">All experiences</a></nav>
-
-<div class="status-alert"><strong>ARCHIVED COMPARISON — rankings are not currently verified.</strong>
-This page contains claims from an earlier GPS-referenced benchmark and prior-art scan. The estimator has since been changed to remove per-sample reference-position input from IGRF correction; the real-data rerun is pending. The figures and comparisons below are historical claims from the archived report and have not been revalidated; no ranking is asserted here. See <a href="kalpa-ayaskant/code/GPS_DENIED_VALIDATION.md">the evaluation status and protocol</a>.</div>
-
-<header>
-  <div class="eyebrow">Historical benchmark context · archived real-flight report · not a current comparison</div>
-  <h1>Archived results in context <span class="sub">Selected historical metrics and prior-art notes. Protocols differ across studies, and the revised GPS-denied estimator has not yet been rerun on real flight data.</span></h1>
-  <div class="verdict">
-    <div class="vcard"><div class="rank first">Not ranked</div><h3>Archived software-injection experiment</h3><p>The older report records outcomes for its own selected scenarios. It does not establish a worldwide ranking, real RF-spoofing performance, or current GPS-denied performance. Re-run and independently compare before making claims.</p></div>
-    <div class="vcard"><div class="rank second">Not ranked</div><h3>Historical metric (S3)</h3><p>The archived 0.018% figure is not a current result and cross-study protocols, routes, sensors, and baselines are not directly comparable. No rank is claimed.</p></div>
-    <div class="vcard"><div class="rank second">Archived baseline ratio</div><h3>Historical S2 comparison</h3><p>The archived report gives 41.4× for one short development-influenced segment. This is not a verified revised-pipeline metric or a cross-study ranking.</p></div>
-    <div class="vcard"><div class="rank honest">Honest loss</div><h3>Archived S3 figures</h3><p>The legacy report lists 38 m and 51 m for this segment. These values have not been revalidated with the revised method; the old interpretation should not be taken as a current design guarantee.</p></div>
-  </div>
-</header>
-
-<h2>Archived navigation metrics alongside non-matched literature values (not a ranking)</h2>
-<div class="chart">
-  <div class="legend">
-    <span><span class="dot" style="background:#f5a623"></span>Ayaskant archived report (legacy pipeline)</span>
-    <span><span class="dot" style="background:#3b5bcc"></span>Q-CTRL quantum sensors (2025)</span>
-    <span><span class="dot" style="background:#44506a"></span>Other published / baselines</span>
-  </div>
-  <div class="barrow"><div class="barlabel"><b>Ayaskant S3</b> · Perth 799 m</div><div class="bartrack"><div class="bar ours" style="width:22%"></div></div><div class="barval ours">0.018%</div></div>
-  <div class="barrow"><div class="barlabel">Q-CTRL best run · quantum + 3D velocity</div><div class="bartrack"><div class="bar qc" style="width:8%"></div></div><div class="barval qc">0.006%</div></div>
-  <div class="barrow"><div class="barlabel">Q-CTRL outboard quantum · 420 km</div><div class="bartrack"><div class="bar qc" style="width:31%"></div></div><div class="barval qc">0.027%</div></div>
-  <div class="barrow"><div class="barlabel"><b>Ayaskant S1 / S2</b> · 557 m / 300 m</div><div class="bartrack"><div class="bar ours" style="width:47%"></div></div><div class="barval ours">0.086%</div></div>
-  <div class="barrow"><div class="barlabel">Q-CTRL public-map tier · onboard, 365 km</div><div class="bartrack"><div class="bar qc" style="width:60%"></div></div><div class="barval qc">0.14–0.16%</div></div>
-  <div class="barrow"><div class="barlabel">Academic TERCOM (simulation, Tibet)</div><div class="bartrack"><div class="bar pub" style="width:68%"></div></div><div class="barval pub">~0.25%</div></div>
-  <div class="barrow"><div class="barlabel"><b>Ayaskant S4</b> · 3100 m hard case</div><div class="bartrack"><div class="bar ours" style="width:74%"></div></div><div class="barval ours">0.342%</div></div>
-  <div class="barrow"><div class="barlabel">Q-CTRL high-altitude tier · 15–19k ft</div><div class="bartrack"><div class="bar qc" style="width:74%"></div></div><div class="barval qc">0.34–0.67%</div></div>
-  <div class="barrow"><div class="barlabel">Q-CTRL ground vehicle · 50× noise</div><div class="bartrack"><div class="bar qc" style="width:88%"></div></div><div class="barval qc">1.03%</div></div>
-  <div class="barrow"><div class="barlabel">Real INS baselines on our flights</div><div class="bartrack"><div class="bar ins" style="width:100%"></div></div><div class="barval pub">0.014–3.54%</div></div>
-  <div class="note">Bar length = log scale. Nominally similar metric (% of distance travelled); protocols and conditions differ, so this is not a head-to-head ranking. Q-CTRL numbers from arXiv:2504.08167 Table I; TERCOM from Electronics 2026 simulation; our numbers from results/TEST_REPORT.md (4 real segments, held-out evaluation).</div>
-</div>
-
-<h2>Historical fault-injection results — not an RF benchmark</h2>
-<div class="chart table-scroll" role="region" tabindex="0" aria-label="Archived fault-injection comparison table" style="padding:0">
-<table>
-  <tr><th scope="col">Approach in legacy comparison</th><th scope="col">Slow-takeover spoofing (the hard case)</th><th scope="col">Evidence basis</th><th scope="col">Verdict</th></tr>
-  <tr><td>RAIM (receiver-side)</td><td><b>Cannot detect at all</b> — by design</td><td>FAA interference guide, Dec 2025</td><td><span class="badge b-y">Scope-limited</span></td></tr>
-  <tr><td>Galileo OSNMA / SAS</td><td>Replay/meaconing survives; zero help under jamming</td><td>EUSPA 2025; practical attacks pass OSNMA</td><td><span class="badge b-y">Claim needs source review</span></td></tr>
-  <tr><td>INS-based monitoring (2021–26 literature)</td><td>Documented failure mode: spoof drift read as INS drift</td><td>67-paper review; phone-MEMS valid ~150 s</td><td><span class="badge b-y">Not a head-to-head</span></td></tr>
-  <tr><td>Closed-loop GNSS/INS (realistic)</td><td><b>MISSED in 8 of 24 rows</b> on our real segments</td><td>our benchmark, equal FA budget</td><td><span class="badge b-y">Not a head-to-head</span></td></tr>
-  <tr><td>AMISS (Stanford, Nov 2026)</td><td>Map faults only, synthetic data only</td><td>arXiv:2611.24893</td><td><span class="badge b-b">adjacent</span></td></tr>
-  <tr><td><b>AYASKANT (PARAKH)</b></td><td><b>Archived report: detector outcomes in selected software-injection scenarios; not revalidated</b>; output bounded while spoofed GPS drifted 0.7–4.5 km</td><td><b>Legacy report; revised evaluation pending</b></td><td><span class="badge b-y">Unranked</span></td></tr>
-</table>
-</div>
-
-<h2>Other archived measurements (unranked)</h2>
-<div class="chart table-scroll" role="region" tabindex="0" aria-label="Other archived benchmark measurements table" style="padding:0">
-<table>
-  <tr><th scope="col">Benchmark</th><th scope="col">Prior-art note</th><th scope="col">Legacy report value</th><th scope="col">Status</th></tr>
-  <tr><td>Fingerprint evidence (sensor vs map, detail band)</td><td>— (papers rarely show controls)</td><td>r = +0.85…+0.998 with negative controls collapsing</td><td><span class="badge b-y">Not comparable</span></td></tr>
-  <tr><td>Sensor tier (boom vs in-cabin)</td><td>qualitative guidance only</td><td>measured ×1.0–1.6 on calm segments + unique failure mode identified (interference mimics spatial shift)</td><td><span class="badge b-y">Unranked</span></td></tr>
-  <tr><td>Fault isolation (who is lying)</td><td>AMISS: map faults, synthetic</td><td>prototype 17/24 correct + 3 safe abstains on real data; the actual build-window history has not been independently established here</td><td><span class="badge b-y">Archived, unverified</span></td></tr>
-  <tr><td>Aeromagnetic compensation</td><td>ML methods: ~12.3 nT (2026)</td><td>70–88 nT (robust TL + IRLS)</td><td><span class="badge b-y">Requires recheck</span></td></tr>
-  <tr><td>Honesty mechanics (declaration, controls, reproducible package)</td><td>varies</td><td>negative controls · equal-FA budgets · debug log · 54 MB verified package</td><td><span class="badge b-y">Unranked</span></td></tr>
-</table>
-</div>
-
-<h2>Archived INS-relative ratios (not a cross-study comparison)</h2>
-<div class="chart">
-  <div class="barrow"><div class="barlabel"><b>Ayaskant S2</b></div><div class="bartrack"><div class="bar ours" style="width:90%"></div></div><div class="barval ours">41.4×</div></div>
-  <div class="barrow"><div class="barlabel">Q-CTRL best published advantage</div><div class="bartrack"><div class="bar qc" style="width:92%"></div></div><div class="barval qc">46×</div></div>
-  <div class="barrow"><div class="barlabel"><b>Ayaskant S1</b></div><div class="bartrack"><div class="bar ours" style="width:30%"></div></div><div class="barval ours">13.9×</div></div>
-  <div class="barrow"><div class="barlabel"><b>Ayaskant S4 (hard case)</b></div><div class="bartrack"><div class="bar ours" style="width:27%"></div></div><div class="barval ours">1.3×</div></div>
-  <div class="barrow"><div class="barlabel">Q-CTRL lowest published advantage</div><div class="bartrack"><div class="bar qc" style="width:15%"></div></div><div class="barval qc">7×</div></div>
-  <div class="note">Values are reproduced from prior notes for historical context only. Differences in route length, sensors, baseline quality, and evaluation protocol prevent direct ranking.</div>
-</div>
-
-<div class="footer">
-  Sources: Q-CTRL arXiv:2504.08167 (Table I) · AMISS arXiv:2611.24893 · MDPI Electronics 2026 multi-source-fusion review · FAA GPS &amp; GNSS Interference Resource Guide 2025 · EUSPA OSNMA · Electronics 2026 TERCOM simulation · our benchmark: <a href="kalpa-ayaskant/code/results/TEST_REPORT.md">archived TEST_REPORT.md</a> (USAF/MIT open flight dataset doi:10.5281/zenodo.4271803, SGL/MagNav.jl Ottawa maps).
-  These cross-study values are included only as historical context; they use different platforms, routes, sensors, and protocols. The older comparison does not establish a world accuracy ceiling, novelty, or superiority. The revised real-flight evaluation is pending.
-</div>
-
-<section class="geo-card" data-geographic-map="context" aria-label="Geographic reference map">
-  <h2>Interactive geographic map</h2>
-  <p>Reference map area only; archived comparison metrics do not provide a live aircraft position.</p>
-  <p>Drag to pan; use + and − to zoom. Online map tiles disclose the viewed area and your IP address to OpenStreetMap. Map data is not an aeronautical chart; not for operational flight.</p>
-
-  <div class="geo-map" role="region" aria-label="Interactive OpenStreetMap geographic view" tabindex="0"></div>
-  <p class="geo-status" role="status"></p>
-</section>
-</main>
-</body>
-</html>
+<body><a class="skip" href="#results">Skip to results</a>
+<div class="wrap"><header class="top"><a class="brand" href="hub.html">⌁ &nbsp; AYASKANT</a><nav aria-label="Project navigation"><a href="hub.html">Overview</a><a href="ayaskant-poc-demo/">Guided demo</a><a href="pilot-console/">Navigation lab</a></nav></header>
+<main id="results"><section class="hero"><div class="eyebrow">Evidence / measured &amp; simulated</div><h1>What the tests<br><em>actually show.</em></h1><p>Explore the results from the current research navigator: recorded aircraft integration checks, controlled simulations, and the cases where performance fell short.</p><div class="alert"><strong>Research results, not flight-ready navigation.</strong> The recorded INS may use GNSS and the scoring reference may not be independent. Simulated faults are not real attacks. No GPS-denied flight accuracy, calibrated safety or certification is established.</div><nav class="jump" aria-label="Results sections"><a href="#recorded">01 / Recorded flights ↓</a><a href="#synthetic">02 / Simulated tests ↓</a><a href="#guard">03 / ESS experiment ↓</a><a href="#methods">Methods &amp; sources ↓</a></nav></section>
+<section class="section" id="recorded"><div class="heading"><div><div class="eyebrow">01 / Aircraft data · exploratory</div><h2>Three recorded-flight checks</h2></div><p>Selected training-flight segments, scored against recorded positions. Smaller discrepancies are better; the reference and INS may share GNSS information.</p></div>
+<div class="cards"><article class="card"><div class="card-tag">FLIGHT 1007 · 3,857 SAMPLES</div><div class="metric">79.0 <small>m</small></div><h3>Navigator median discrepancy</h3><p>Compared with 104.5 m for recorded INS. The navigator's p95 and maximum were worse than INS.</p></article><article class="card"><div class="card-tag">FLIGHT 2007 · 712 SAMPLES</div><div class="metric">1 <small>/ 712</small></div><h3>Samples output as magnetic</h3><p>The guard latched at 45 seconds; most outputs fell back to INS. Disagreement does not identify which source is wrong.</p></article><article class="card"><div class="card-tag">FLIGHT 2005 · 637 SAMPLES</div><div class="metric">82.7 <small>m</small></div><h3>Navigator p95 discrepancy</h3><p>Compared with 81.6 m for recorded INS. Map altitude differs from parts of the flight.</p></article></div>
+<h3>Complete comparison · horizontal discrepancy in metres</h3><div class="tablebox" role="region" tabindex="0" aria-label="Recorded flight results table"><table><thead><tr><th scope="col">Flight / line</th><th scope="col">Navigator<br>median / p95</th><th scope="col">Recorded INS<br>median / p95</th><th scope="col">Navigator<br>final / max</th><th scope="col">Recorded INS<br>final / max</th><th scope="col">Magnetic / INS<br>outputs</th></tr></thead><tbody><tr><th scope="row">1007 / 1007.02</th><td><strong>79.0 / 165.6</strong></td><td>104.5 / 163.5</td><td>67.0 / 289.9</td><td>38.3 / 166.2</td><td>1,670 / 2,187</td></tr><tr><th scope="row">2007 / 2005.01</th><td><strong>53.6 / 123.4</strong></td><td>53.5 / 123.2</td><td>131.6 / 272.6</td><td>131.6 / 131.6</td><td>1 / 711</td></tr><tr><th scope="row">2005 / 2004</th><td><strong>35.3 / 82.7</strong></td><td>32.8 / 81.6</td><td>85.9 / 139.7</td><td>85.9 / 85.9</td><td>71 / 566</td></tr></tbody></table></div><p class="caption">p95 means 95% of sample discrepancies are at or below that value for the selected segment. All three p95 values and maxima are worse than recorded INS. One seed per segment; different flights are not controlled head-to-head tests. <a href="kalpa-ayaskant/code/results/flight-integration/MULTI_FLIGHT_EXPLORATORY.md">Full protocol, diagnostics &amp; source attribution ↗</a></p></section>
+<section class="section" id="synthetic"><div class="heading"><div><div class="eyebrow">02 / Constructed scenarios</div><h2>Simulated GNSS loss</h2></div><p>A 240-second synthetic route on the Perth_800 magnetic map. GNSS is available for the first 30 seconds; the rest is a simulated loss.</p></div><div class="split"><div class="bars"><h3>Endpoint error · 5 nT noise</h3><p class="caption">The same scenario and INS baseline; bar length is proportional to error.</p><div class="bar-group"><div class="bar-label"><span>Navigator output</span><strong>153.2 m</strong></div><div class="track"><div class="fill" style="width:67.3%"></div></div><div class="bar-label"><span>INS only</span><strong>227.7 m</strong></div><div class="track"><div class="fill ins" style="width:100%"></div></div></div><p class="caption">32.7% lower endpoint error in this one constructed case. This is not measured aircraft performance.</p></div><div class="notes"><article class="card"><div class="card-tag">20 nT · MORE NOISE</div><h3>Improvement did not hold</h3><p>Both navigator output and INS ended at <strong>227.7 m</strong>. The output switched between magnetic and INS sources.</p></article><article class="card"><div class="card-tag">SIMULATED STATIC OFFSET</div><h3>Detection can be delayed</h3><p>In a separate 120-second rotated-route test, a 500 m offset remained in the output for up to 9 seconds before rejection in some seeds.</p></article></div></div><p class="caption">Different tests use different routes and settings. The browser concept simulator is separate from the Python navigator. <a href="kalpa-ayaskant/code/results/realtime/REALTIME_BENCHMARK.md">Synthetic benchmark ↗</a> · <a href="pilot-console/#research-heading">Explore stress tests ↗</a></p></section>
+<section class="section" id="guard"><div class="heading"><div><div class="eyebrow">03 / Filter diagnostics · synthetic</div><h2>When a stricter gate backfires</h2></div><p>Experimental variants compare effective sample size (ESS) before resampling. The production gate has not been changed.</p></div><div class="tablebox" role="region" tabindex="0" aria-label="ESS gating comparison"><table><thead><tr><th scope="col">High-noise case · seed 102</th><th scope="col">Post-60 s p95</th><th scope="col">Maximum</th><th scope="col">Magnetic / INS outputs</th><th scope="col">Interpretation</th></tr></thead><tbody><tr><th scope="row">Current gate</th><td>111.7 m</td><td>114.5 m</td><td>0 / 60</td><td>Disagreement guard latched</td></tr><tr><th scope="row">Experimental pre-ESS gate</th><td><strong>230.8 m</strong></td><td>327.8 m</td><td>26 / 34</td><td>Guard did not latch</td></tr><tr><th scope="row">Pre-ESS + experimental guard</th><td>111.7 m</td><td>114.5 m</td><td>0 / 60</td><td>Guard latched in this case</td></tr></tbody></table></div><p class="caption">One synthetic development case, selected because it revealed an interaction. Additional held-out random seeds use the same route family, map and simulator, not independent flights. The experimental guard is not validated for deployment. <a href="kalpa-ayaskant/code/results/ess-gate-evaluation/README.md">See all paired cases and reproduction steps ↗</a></p></section>
+<section class="section" id="methods"><div class="heading"><div><div class="eyebrow">04 / Understand the evidence</div><h2>Read the method, not just the number.</h2></div></div><div class="cards"><article class="card"><div class="card-tag">RECORDED FLIGHTS</div><h3>What went in</h3><p>DAF–MIT AIA Open Flight Data v3: compensated tail-stinger magnetic field and recorded INS sampled at 1 Hz, initialized from the first recorded reference point. No explicit GNSS afterward.</p><a href="https://doi.org/10.5281/zenodo.12723700">Dataset source ↗</a></article><article class="card"><div class="card-tag">SYNTHETIC TESTS</div><h3>What was constructed</h3><p>Motion, magnetic observations, INS drift and fault injection are simulated; known simulated truth is used for scoring, not supplied to the navigator.</p><a href="kalpa-ayaskant/code/results/realtime/ROBUSTNESS_SYNTHETIC.md">Robustness tests ↗</a></article><article class="card"><div class="card-tag">REPRODUCIBILITY</div><h3>See the limitations</h3><p>Data access and use terms require review. Raw recordings are not redistributed here. Independent reference, calibration and real GPS-denied testing remain necessary.</p><a href="docs/RESEARCH_AND_EVIDENCE.md">Research &amp; evidence ↗</a></article></div></section></main><footer class="footer">AYASKANT / PARAKH · Experimental research, not for operational flight. <a href="hub.html">All experiences ↗</a></footer></div></body></html>

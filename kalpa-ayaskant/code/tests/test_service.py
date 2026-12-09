@@ -67,6 +67,16 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertIn("missing required fields", json.loads(body)["error"])
 
+    def test_public_results_navigation_and_no_repository_exposure(self):
+        for path in ("/ayaskant-comparison.html", "/assets/results-strip.css",
+                     "/pilot-console/", "/hub.html", "/ayaskant-poc-demo/",
+                     "/kalpa-ayaskant/code/results/flight-integration/MULTI_FLIGHT_EXPLORATORY.md"):
+            status, _, _ = self.request(path)
+            self.assertEqual(status, 200, path)
+        for path in ("/kalpa-ayaskant/code/service.py", "/.git/config", "/google_drive/Flt2005_train.h5", "/../README.md"):
+            status, _, _ = self.request(path)
+            self.assertEqual(status, 404, path)
+
     def test_valid_telemetry_produces_experimental_estimate(self):
         payload = {
             "timestamp_s": 0.0,

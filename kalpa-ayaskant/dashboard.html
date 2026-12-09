@@ -77,6 +77,7 @@
 <link rel="stylesheet" href="../pilot-console/geographic-map.css">
 <script defer src="../pilot-console/vendor/leaflet/leaflet.js"></script>
 <script defer src="../pilot-console/geographic-map.js"></script>
+<link rel="stylesheet" href="../assets/results-strip.css">
 </head>
 <body>
 <a class="skip-link" href="#dashboard-content">Skip to dashboard content</a>
@@ -94,12 +95,13 @@
   </div>
 </header>
 
-<div class="validation-notice"><b>Planning/status note (8 Dec 2026):</b> Timeline and judging-rubric sections below are draft planning assumptions; confirm all dates, eligibility, weights, market figures, and organizer requirements against current official sources. No participation, registration, award, or submission outcome is asserted here. <b>Evaluation status:</b> the interactive PoC is synthetic. The committed real-data report is an archived legacy run: it used the recorded reference position for IGRF correction and passed coordinates to ppigrf in the wrong order. A corrected estimator now iterates IGRF at INS/MagNav estimates after one declared initial fix, but fresh real-flight metrics are still pending. Do not quote the old scores as GPS-denied results. See <a href="code/GPS_DENIED_VALIDATION.md">the evaluation protocol</a>.</div>
+<div class="ay-results" role="note" aria-label="Current test results"><div class="ay-results-copy"><span class="ay-results-label">Current test data · exploratory</span><p>Flight 1007: navigator <strong>79.0 m median / 165.6 m p95</strong> vs recorded INS <strong>104.5 m / 163.5 m</strong>. INS and reference may depend on GNSS; this is not GPS-denied validation.</p></div><a href="../ayaskant-comparison.html">See all test results ↗</a></div>
+<div class="validation-notice"><b>Planning/status note (8 Dec 2026):</b> Timeline and judging-rubric sections below are draft planning assumptions; confirm all dates, eligibility, weights, market figures, and organizer requirements against current official sources. No participation, registration, award, or submission outcome is asserted here. <b>Evaluation status:</b> the interactive PoC is synthetic. The committed real-data report is an archived legacy run: it used the recorded reference position for IGRF correction and passed coordinates to ppigrf in the wrong order. A corrected estimator now iterates IGRF at INS/MagNav estimates after one declared initial fix, and three selected training-flight segments have now been replayed as exploratory integration checks, with unverified INS and reference independence. Do not quote the old scores as GPS-denied results. See <a href="code/GPS_DENIED_VALIDATION.md">the evaluation protocol</a>.</div>
 
 <section>
   <h2>The 60-second pitch</h2>
   <div class="pitch">
-    <b>Ayaskant</b> explores a magnetic-anomaly navigator as an independent reference alongside GNSS/INS. <b>PARAKH</b> is the integrity concept: monitor disagreement, assess map observability, and degrade rather than overstate confidence. The browser PoC illustrates this in a synthetic world. Real-flight validation is still in progress: the earlier report is archived because its IGRF correction used reference coordinates and the wrong ppigrf argument order. A new run must pass its GPS-denied convergence checks before we claim measured performance.
+    <b>Ayaskant</b> explores a magnetic-anomaly navigator as an independent reference alongside GNSS/INS. <b>PARAKH</b> is the integrity concept: monitor disagreement, assess map observability, and degrade rather than overstate confidence. The browser PoC illustrates this in a synthetic world. Real-flight validation is still in progress: the earlier report is archived because its IGRF correction used reference coordinates and the wrong ppigrf argument order. Three recorded-flight checks are available, but do not establish GPS-denied performance because reference and INS independence are unverified.
   </div>
 </section>
 
@@ -116,7 +118,8 @@
 </section>
 
 <section>
-  <h2>Battle timeline</h2>
+  <h2>Archived planning timeline</h2>
+  <p>Historical planning assumptions, not a description of current build status; dates and requirements remain unverified.</p>
   <div class="card">
     <div class="tl">
       <div class="item done"><div class="dot"></div><div class="date">Tue 8 Dec 2026 — STATUS CHECK</div><div class="what"><b>Planning materials are in the repository.</b> This is not evidence that the competition work, registration, or submission is complete.</div></div>

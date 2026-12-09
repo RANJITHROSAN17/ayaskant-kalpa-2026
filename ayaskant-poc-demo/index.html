@@ -30,6 +30,7 @@
 <link rel="stylesheet" href="../pilot-console/geographic-map.css">
 <script defer src="../pilot-console/vendor/leaflet/leaflet.js"></script>
 <script defer src="../pilot-console/geographic-map.js"></script>
+<link rel="stylesheet" href="../assets/results-strip.css">
 </head>
 <body>
 <a class="skip-link" href="#demo">Skip to interactive demo</a>
@@ -115,7 +116,7 @@
     <article class="use-step"><span>03 · AFTER THE TEST</span><h3>Score against an independent reference</h3><p>Keep reference position out of the estimator after initialization. Compare the recorded output and status with a separate reference afterward, including outages, errors and false alarms—not just the best run.</p></article>
   </div>
   <div class="warning-panel"><strong>What exists vs. what is needed:</strong> The Python navigator and synthetic tests exist. Aircraft integration, calibrated sensors, independent real-flight validation, reliable uncertainty bounds and operational approval do not. The interactive sandbox above is a separate explanatory simulation, not a cockpit system or the Python estimator. For actual GNSS interference, follow approved aircraft procedures and ATC guidance—not this demo.</div>
-  <p class="usage-intro">The public DAF–MIT AIA MagNav flight dataset is a potential next validation source, subject to its access and use terms. Raw recordings are not in this checkout; the current results do not establish performance on that dataset.</p>
+  <p class="usage-intro">Three selected DAF–MIT AIA training-flight segments have been replayed as exploratory integration checks, subject to data-use terms. Raw recordings are not in this checkout. The reference and recorded INS may share GNSS information, so these checks do not establish GPS-denied performance.</p>
   <div class="evidence-links"><a href="https://github.com/MIT-AI-Accelerator/MagNav.jl">Public flight-data project ↗</a><a href="../kalpa-ayaskant/code/REALTIME.md">Explore the navigator ↗</a><a href="../kalpa-ayaskant/code/GPS_DENIED_VALIDATION.md">Real-flight validation protocol ↗</a><a href="../kalpa-ayaskant/code/results/realtime/ROBUSTNESS_SYNTHETIC.md">Synthetic robustness results ↗</a></div>
 </section>
 <section class="section" aria-labelledby="alternatives-title">
@@ -131,6 +132,7 @@
 
 <section id="recorded-flight" class="section" aria-labelledby="recorded-title">
   <div class="section-head"><div><div class="kicker">Real measurements · exploratory integration check</div><h2 id="recorded-title">A flight replay, with important limits</h2></div><p>Three recorded aircraft segments check that the causal Python navigator can process real magnetic and INS measurements. It does <strong>not</strong> validate GPS-denied performance.</p></div>
+  <div class="ay-results" role="note" aria-label="Current test results"><div class="ay-results-copy"><span class="ay-results-label">Current test data · exploratory</span><p>Flight 1007: navigator <strong>79.0 m median / 165.6 m p95</strong> vs recorded INS <strong>104.5 m / 163.5 m</strong>. INS and reference may depend on GNSS; this is not GPS-denied validation.</p></div><a href="../ayaskant-comparison.html">See all test results ↗</a></div>
   <div class="warning-panel"><strong>Why not GPS-denied?</strong> No explicit GNSS observation was provided after the initial fix, but the recorded INS may already use GNSS. The recorded position used for scoring may not be independent. This is not an operational flight display or a spoofing test.</div>
   <div class="usage-grid">
     <article class="use-step"><span>FLIGHT 1007 · PERTH · 3,857 SAMPLES</span><h3>165.6 m vs 163.5 m</h3><p>Navigator vs recorded INS p95 discrepancy. Magnetic output: 1,670 / 3,857 samples. Navigator median: 79.0 m vs INS 104.5 m; maximum: 289.9 m vs 166.2 m.</p></article>
@@ -138,7 +140,7 @@
     <article class="use-step"><span>FLIGHT 2005 · EASTERN · 637 SAMPLES</span><h3>82.7 m vs 81.6 m</h3><p>Navigator vs recorded INS p95 discrepancy. Magnetic output: 71 / 637 samples; the remainder used INS. Navigator maximum: 139.7 m vs INS 85.9 m.</p></article>
   </div>
   <p class="usage-intro">Each comparison uses a selected segment from a training file, a compensated tail-stinger sensor, one seed and a fixed-altitude map. Lower p95 is better, but none of the three improved on the recorded-INS baseline at p95; sensor and reference dependencies remain unverified. No jamming or spoofing was injected.</p>
-  <details class="warning-panel" style="margin-top:16px"><summary><strong>Why did the system fall back to INS?</strong></summary><p>In the selected Flight 2007 segment, the experimental magnetic/INS disagreement guard latched at 45 seconds and stayed latched for 667 of 712 samples. In Flight 1007, magnetic uncertainty exceeded its advisory limit for 2,175 of 3,857 samples. These are software diagnostics, not proof of which sensor was wrong. Recorded INS and the scoring reference may depend on GPS.</p><p>A separate code audit found that the particle-filter sample-size diagnostic is calculated after resampling; its effect on the flight results is not yet known. No thresholds were changed to improve these figures.</p></details>
+  <details class="warning-panel" style="margin-top:16px"><summary><strong>Why did the system fall back to INS?</strong></summary><p>In the selected Flight 2007 segment, the experimental magnetic/INS disagreement guard latched at 45 seconds and stayed latched for 667 of 712 samples. In Flight 1007, magnetic uncertainty exceeded its advisory limit for 2,175 of 3,857 samples. These are software diagnostics, not proof of which sensor was wrong. Recorded INS and the scoring reference may depend on GPS.</p><p>A separate code audit found that the availability gate uses effective sample size after resampling, potentially masking concentrated weights. Pre-resampling values are now exposed as diagnostics; experimental alternatives remain unvalidated and have not changed the production gate.</p></details>
   <p class="usage-intro">Dataset: DAF–MIT AIA Open Flight Data for Magnetic Navigation Research, v3, provided by the United States Air Force pursuant to Cooperative Agreement FA8750-19-2-1000; used 9 December 2026. Gnadt et al. <a href="https://doi.org/10.5281/zenodo.12723700">Dataset ↗</a> · <a href="https://doi.org/10.48550/arXiv.2007.12158">Accompanying paper ↗</a></p>
   <div class="evidence-links"><a href="../kalpa-ayaskant/code/results/flight-integration/MULTI_FLIGHT_EXPLORATORY.md">Read methods, results and limitations ↗</a></div>
 </section>
