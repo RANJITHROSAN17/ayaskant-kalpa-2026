@@ -138,6 +138,12 @@ function connectStream() {
   setConnection('connecting', 'Connecting');
   fetch('/api/stream', { headers: { 'X-Ayaskant-Token': state.token }, signal: abort.signal })
     .then(async (response) => {
+      if (response.status === 401) {
+        state.token = '';
+        sessionStorage.removeItem('ayaskant-token');
+        await bootstrap();
+        throw new Error('Session renewed; reconnecting');
+      }
       if (!response.ok) throw new Error(`Stream rejected (${response.status})`);
       setConnection('online', 'Live telemetry');
       const reader = response.body.getReader();
@@ -158,7 +164,7 @@ function connectStream() {
       throw new Error('Stream closed');
     })
     .catch((error) => {
-      if (error.name === 'AbortError') return;
+      if (error.name === 'AbortError' || abort.signal.aborted || state.abort !== abort) return;
       setConnection('offline', 'Reconnecting');
       setTimeout(connectStream, 1500);
     });
@@ -213,6 +219,8 @@ function updateSolution(estimate) {
     $('quality').className = 'badge neutral';
     for (const id of ['latitude', 'longitude', 'altitude', 'uncertainty', 'sample-age']) $(id).textContent = '—';
     $('system-note').textContent = 'Start the synthetic demo or connect a telemetry source.';
+    $('mag-ins-disagreement').textContent = '—';
+    $('mag-guard').textContent = '—';
     return;
   }
   $('solution-heading').textContent = sourceLabels[estimate.source] || 'Navigation estimate';
@@ -227,6 +235,8 @@ function updateSolution(estimate) {
 
   $('gnss-state').textContent = estimate.integrity.status;
   $('mag-available').textContent = estimate.magnetic_available ? 'Available' : 'Unavailable';
+  $('mag-ins-disagreement').textContent = Number.isFinite(estimate.magnetic_ins_disagreement_m) ? `${estimate.magnetic_ins_disagreement_m.toFixed(0)} m` : '—';
+  $('mag-guard').textContent = typeof estimate.magnetic_disagreement_alarm !== 'boolean' ? 'Unavailable' : estimate.magnetic_disagreement_alarm ? 'LATCHED · reset required' : estimate.magnetic_disagreement_pending ? 'DISAGREEMENT · checking' : !estimate.magnetic_available ? 'Not evaluated' : 'No sustained disagreement';
   $('mag-confidence').textContent = `${estimate.magnetic_confidence.toFixed(0)}%`;
   $('confidence-value').textContent = `${estimate.magnetic_confidence.toFixed(0)}%`;
   $('confidence-bar').style.width = `${estimate.magnetic_confidence}%`;
@@ -293,6 +303,9 @@ function maybeLogTransition(estimate) {
   const previous = state.history.length > 1 ? state.history[state.history.length - 2].estimate : null;
   if (!previous || previous.source !== estimate.source) {
     addEvent(`Solution source → ${estimate.source}`, estimate.source === 'INS' ? 'alarm' : 'recovery');
+  }
+  if (estimate.magnetic_disagreement_alarm && (!previous || !previous.magnetic_disagreement_alarm)) {
+    addEvent('Magnetic / INS disagreement latched; fault source unknown', 'alarm');
   }
   if (previous && previous.integrity.status !== estimate.integrity.status) {
     addEvent(`GNSS monitor → ${estimate.integrity.status}`, estimate.integrity.status === 'REJECTED_SUSPECT' ? 'alarm' : 'info');

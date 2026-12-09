@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import inspect
+from dataclasses import replace
 from pathlib import Path
 import time
 import unittest
@@ -140,6 +141,48 @@ class RealtimeNavigatorTests(unittest.TestCase):
         self.assertFalse(estimate.magnetic_available)
         self.assertIn("INS", estimate.source)
         self.assertTrue(any("lacks position information" in r for r in estimate.reasons))
+
+    def test_partial_map_coverage_uses_fraction_of_particles(self):
+        # The fix lies on the western edge; the initial cloud straddles it.
+        lat = np.linspace(self.initial_lat - .05, self.initial_lat + .05, 21)
+        lon = np.linspace(self.initial_lon, self.initial_lon + .05, 21)
+        grid = np.tile(np.linspace(0, 100, 21), (21, 1))
+        amap = AnomalyMap(lat, lon, grid)
+        navigator = RealtimeNavigator(amap, self.initial_lat, self.initial_lon,
+                                      config=RealtimeConfig(warmup_samples=1))
+        sample = NavigationInput(0, self.initial_lat, self.initial_lon, self.altitude,
+                                 0, 0, 50000, gnss=None)
+        estimate = navigator.update(sample)
+        self.assertGreater(estimate.map_coverage, 0.25)
+        self.assertLess(estimate.map_coverage, 0.65)
+        self.assertFalse(estimate.magnetic_available)
+        self.assertIn("Insufficient magnetic map coverage", estimate.reasons)
+
+    def test_magnetic_disagreement_withholds_then_latches_until_reset(self):
+        scenario = self.scenario(attack="jamming", attack_start_s=0, duration_s=90)
+        navigator = self.navigator()
+        pending_seen = latched_seen = False
+        for index in range(scenario.count):
+            sample, _ = scenario.sample(index)
+            if index >= 40:
+                sample = replace(sample, raw_total_nt=sample.raw_total_nt + 100)
+            estimate = navigator.update(sample)
+            if estimate.magnetic_disagreement_pending:
+                pending_seen = True
+                self.assertFalse(estimate.magnetic_available)
+                self.assertEqual(estimate.status, "DEGRADED")
+                self.assertEqual(estimate.source, "INS")
+            if estimate.magnetic_disagreement_alarm:
+                latched_seen = True
+                self.assertFalse(estimate.magnetic_available)
+                self.assertIn("source of error unknown", " ".join(estimate.reasons))
+            if latched_seen:
+                self.assertTrue(estimate.magnetic_disagreement_alarm)
+        self.assertTrue(pending_seen)
+        self.assertTrue(latched_seen)
+        navigator.reset()
+        first, _ = self.scenario(attack="jamming", attack_start_s=0, duration_s=1).sample(0)
+        self.assertFalse(navigator.update(first).magnetic_disagreement_alarm)
 
     def test_invalid_and_out_of_order_telemetry_is_rejected(self):
         scenario = self.scenario(duration_s=2.0)

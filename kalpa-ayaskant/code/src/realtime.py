@@ -106,6 +106,9 @@ class RealtimeConfig:
     # a broad MagNav covariance alone must not reinstate a rejected channel.
     recovery_max_disagreement_m: float = 150.0
     recovery_samples: int = 10
+    # Provisional disagreement guard, not a calibrated integrity threshold.
+    magnetic_ins_limit_m: float = 300.0
+    magnetic_disagreement_samples: int = 3
 
     def __post_init__(self) -> None:
         if self.particle_count < 32:
@@ -119,14 +122,14 @@ class RealtimeConfig:
             raise ValueError("rejuvenation_fraction must be between 0 and 0.25")
         if not 0 < self.min_ess_fraction <= 1 or not 0 < self.min_map_coverage <= 1:
             raise ValueError("ESS and coverage fractions must be in (0, 1]")
-        if self.warmup_samples < 1 or self.recovery_samples < 1:
+        if self.warmup_samples < 1 or self.recovery_samples < 1 or self.magnetic_disagreement_samples < 1:
             raise ValueError("warmup_samples and recovery_samples must be positive")
         if not 1900 <= self.reference_year_decimal <= 2035:
             raise ValueError("reference_year_decimal must be between 1900 and 2035")
         for name in ("min_gradient_nt_per_m", "max_magnetic_uncertainty_m",
                      "ins_drift_rate_mps", "max_ins_uncertainty_m", "gnss_sigma_m",
                      "gnss_max_age_s", "nis_threshold", "cusum_threshold",
-                     "recovery_max_disagreement_m"):
+                     "recovery_max_disagreement_m", "magnetic_ins_limit_m"):
             if getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be positive")
 
@@ -232,6 +235,9 @@ class NavigationEstimate:
     observability_nt_per_m: float
     effective_sample_size: float
     innovation_rms_nt: float
+    magnetic_ins_disagreement_m: float | None = None
+    magnetic_disagreement_alarm: bool = False
+    magnetic_disagreement_pending: bool = False
     core_iteration: str = "current-sample estimated position"
     gps_denied_after_initial_fix: bool = True
     cold_start_supported: bool = False
@@ -283,6 +289,8 @@ class RealtimeNavigator:
         self._last_estimate: NavigationEstimate | None = None
         self._last_magnetic_position: tuple[float, float] | None = None
         self._last_magnetic_covariance: np.ndarray | None = None
+        self._magnetic_disagreement_streak = 0
+        self._magnetic_disagreement_alarm = False
 
     def reset(self) -> None:
         self.rng = np.random.default_rng(self.config.seed)
@@ -294,6 +302,8 @@ class RealtimeNavigator:
         self._last_estimate = None
         self._last_magnetic_position = None
         self._last_magnetic_covariance = None
+        self._magnetic_disagreement_streak = 0
+        self._magnetic_disagreement_alarm = False
 
     def _to_geodetic(self, north_m: float, east_m: float) -> tuple[float, float]:
         lat = self.initial_lat + math.degrees(north_m / EARTH_RADIUS_M)
@@ -407,7 +417,9 @@ class RealtimeNavigator:
             log_weights -= np.max(log_weights)
             weights = np.exp(log_weights)
             weights /= weights.sum()
-            coverage = float(weights[valid_map].sum())
+            # Normalized in-map weights sum to one even when most particles
+            # lie outside coverage; count particles before resampling.
+            coverage = float(np.mean(valid_map))
             finite_residual = residual[valid_map & np.isfinite(residual)]
             innovation_rms = (float(np.sqrt(np.sum(
                 weights[valid_map] * np.square(finite_residual))))
@@ -457,6 +469,27 @@ class RealtimeNavigator:
         if dt > cfg.max_gap_s:
             magnetic_available = False
             reasons.append("Telemetry gap exceeded magnetic update limit")
+
+        # A separate INS comparison can identify some large inconsistencies,
+        # but cannot say which source is wrong. Only count usable magnetic
+        # solutions, latch after sustained disagreement, and require reset.
+        disagreement = (math.hypot(float(weighted[0]) - ins_n, float(weighted[1]) - ins_e)
+                        if np.isfinite(weighted).all() and np.any(valid_map) else None)
+        disagreement_pending = (magnetic_available and disagreement is not None
+                                and disagreement > cfg.magnetic_ins_limit_m)
+        if disagreement_pending:
+            self._magnetic_disagreement_streak += 1
+            # Do not expose an inconsistent magnetic estimate while awaiting
+            # the latch. This does not imply that INS is the correct source.
+            magnetic_available = False
+            reasons.append("Magnetic/INS disagreement; source of error unknown")
+            if self._magnetic_disagreement_streak >= cfg.magnetic_disagreement_samples:
+                self._magnetic_disagreement_alarm = True
+        else:
+            self._magnetic_disagreement_streak = 0
+        if self._magnetic_disagreement_alarm:
+            magnetic_available = False
+            reasons.append("Magnetic/INS disagreement latched; source of error unknown; reset required")
         if not magnetic_available:
             confidence = 0.0
 
@@ -504,7 +537,8 @@ class RealtimeNavigator:
             quality = "CAUTION"
             reasons.append("INS-only dead reckoning; magnetic aiding unavailable")
 
-        if source == "INS" and (not gnss_accepted or not magnetic_available):
+        if (self._magnetic_disagreement_alarm or disagreement_pending or
+                (source == "INS" and (not gnss_accepted or not magnetic_available))):
             status = "DEGRADED"
         else:
             status = "EXPERIMENTAL_ADVISORY"
@@ -516,6 +550,9 @@ class RealtimeNavigator:
             horizontal_uncertainty_m=round(float(uncertainty), 2),
             uncertainty_basis=uncertainty_basis, reasons=list(dict.fromkeys(reasons)),
             magnetic_available=magnetic_available,
+            magnetic_ins_disagreement_m=(round(disagreement, 2) if disagreement is not None else None),
+            magnetic_disagreement_alarm=self._magnetic_disagreement_alarm,
+            magnetic_disagreement_pending=disagreement_pending,
             magnetic_confidence=round(float(confidence), 1), map_coverage=round(coverage, 4),
             observability_nt_per_m=round(gradient, 7), effective_sample_size=round(ess, 1),
             innovation_rms_nt=(round(innovation_rms, 3) if math.isfinite(innovation_rms) else None),
