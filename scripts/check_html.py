@@ -14,6 +14,7 @@ PAGES = (
     "ayaskant-poc-demo/index.html",
     "ayaskant-flightdeck/index.html",
     "kalpa-ayaskant/dashboard.html",
+    "pilot-console/index.html",
 )
 
 

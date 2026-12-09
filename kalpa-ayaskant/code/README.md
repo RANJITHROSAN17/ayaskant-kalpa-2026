@@ -7,6 +7,25 @@ public data acquisition, established baselines (INS, Tolles-Lawson, EKF map-matc
 the spoofing threat-model harness, and metrics. The **PARAKH integrity algorithm's final
 implementation is built at kickoff** (see `specs/PARAKH_spec.md` — that spec is the blueprint).
 
+## Live experimental advisory service
+
+A causal real-time navigator and pilot console are now available:
+
+```bash
+python -m pip install -r requirements.txt
+python service.py --host 0.0.0.0 --port 8000 --map Perth_800
+```
+
+Open `http://localhost:8000`. The service includes authenticated telemetry/SSE endpoints, a synthetic live replay, magnetic-route analysis, and explicit GNSS/MAGNETIC/INS degradation states. Read [`REALTIME.md`](REALTIME.md) and [`../../pilot-console/README.md`](../../pilot-console/README.md) before use. This is **not operational or certified aircraft navigation**.
+
+Run the complete regression suite and optional synthetic real-time benchmark:
+
+```bash
+python -m unittest discover -s tests -v
+python run_realtime_benchmark.py
+python run_route_analysis.py route.csv --map Perth_800 --output results/route.json
+```
+
 ## ⚡ KILL-TESTS — run these FIRST (they gate the go/no-go decision)
 
 Per `docs/00-worth-assessment.md`: Tests A/B/C decide whether the project is real
@@ -80,6 +99,9 @@ code/
 │   ├── spoofing.py            measurement-level attack suite (NO RF, ever)
 │   ├── metrics.py             % of distance, CEP, detection, coverage
 │   └── integrity.py           PARAKH reference sketch (kickoff build replaces this)
+├── service.py                 live experimental JSON/SSE service + pilot console
+├── run_realtime_benchmark.py  causal synthetic real-time benchmark
+├── run_route_analysis.py      pre-flight magnetic availability report
 ├── run_baselines.py           dev/eval benchmark runner
 └── run_experiments.py         attack-campaign runner
 ```

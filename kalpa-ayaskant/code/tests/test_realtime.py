@@ -1,0 +1,181 @@
+"""Causal navigator behavior tests using synthetic observations from a real map."""
+from __future__ import annotations
+
+import inspect
+from pathlib import Path
+import time
+import unittest
+
+import numpy as np
+
+from src.datalib import load_map
+from src.magnav import AnomalyMap
+from src.realtime import GnssFix, NavigationInput, RealtimeConfig, RealtimeNavigator
+from src.scenario import ScenarioConfig, SyntheticScenario, horizontal_error_m
+
+
+class RealtimeNavigatorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        data_dir = Path(__file__).resolve().parents[1] / "data"
+        grid, lat, lon, altitude = load_map(data_dir, "Perth_800")
+        cls.amap = AnomalyMap(lat, lon, grid)
+        cls.initial_lat = float((lat[0] + lat[-1]) / 2)
+        cls.initial_lon = float((lon[0] + lon[-1]) / 2)
+        cls.altitude = altitude
+
+    def navigator(self, **overrides):
+        values = {
+            "rejuvenation_fraction": 0.01,
+            "rejuvenation_sigma_m": 300.0,
+            "measurement_sigma_nt": 5.0,
+        }
+        values.update(overrides)
+        return RealtimeNavigator(
+            self.amap, self.initial_lat, self.initial_lon, "Perth_800",
+            RealtimeConfig(**values),
+        )
+
+    def scenario(self, **overrides):
+        values = {"noise_sigma_nt": 5.0, "duration_s": 100.0}
+        values.update(overrides)
+        return SyntheticScenario(
+            self.amap, self.initial_lat, self.initial_lon, self.altitude,
+            ScenarioConfig(**values),
+        )
+
+    def test_navigator_boundary_does_not_accept_truth(self):
+        parameters = inspect.signature(RealtimeNavigator.update).parameters
+        self.assertEqual(list(parameters), ["self", "sample"])
+        self.assertNotIn("truth", inspect.signature(RealtimeNavigator).parameters)
+
+    def test_jamming_switches_to_magnetic_without_future_samples(self):
+        scenario = self.scenario(attack="jamming", attack_start_s=20.0)
+        navigator = self.navigator()
+        outputs = []
+        started = time.perf_counter()
+        for index in range(scenario.count):
+            sample, truth = scenario.sample(index)
+            estimate = navigator.update(sample)
+            # Every call is scored immediately: no complete-track information is
+            # available to the estimator and no future observation is preloaded.
+            outputs.append((estimate, sample, truth))
+        elapsed = time.perf_counter() - started
+        post_jam = [row for row in outputs if row[0].timestamp_s >= 20]
+        self.assertTrue(any(row[0].source == "MAGNETIC" for row in post_jam))
+        self.assertTrue(all(row[0].source != "GNSS" for row in post_jam))
+        estimate, sample, truth = outputs[-1]
+        estimate_error = horizontal_error_m(
+            estimate.latitude_deg, estimate.longitude_deg,
+            truth["latitude_deg"], truth["longitude_deg"],
+        )
+        ins_error = horizontal_error_m(
+            sample.ins_lat_deg, sample.ins_lon_deg,
+            truth["latitude_deg"], truth["longitude_deg"],
+        )
+        self.assertLess(estimate_error, ins_error)
+        self.assertTrue(estimate.real_time)
+        self.assertFalse(estimate.operational_use)
+        self.assertLess(elapsed / scenario.count, 0.10, "target <100 ms per 1 Hz sample")
+
+    def test_static_spoof_is_rejected_without_claiming_proven_spoof(self):
+        scenario = self.scenario(attack="static", attack_start_s=20.0, duration_s=240.0)
+        navigator = self.navigator()
+        rejected_at = None
+        for index in range(scenario.count):
+            sample, _ = scenario.sample(index)
+            estimate = navigator.update(sample)
+            if rejected_at is None and estimate.integrity["status"] == "REJECTED_SUSPECT":
+                rejected_at = estimate.timestamp_s
+            if rejected_at is not None:
+                self.assertNotEqual(estimate.source, "GNSS")
+        self.assertIsNotNone(rejected_at)
+        self.assertLessEqual(rejected_at, 25.0)
+        self.assertEqual(estimate.integrity["status"], "REJECTED_SUSPECT")
+        self.assertEqual(estimate.source, "MAGNETIC")
+        self.assertIn("not proven faulty", estimate.integrity["reason"])
+
+    def test_honest_gnss_is_not_rejected_in_nominal_case(self):
+        scenario = self.scenario(attack="none")
+        navigator = self.navigator()
+        for index in range(scenario.count):
+            sample, _ = scenario.sample(index)
+            estimate = navigator.update(sample)
+            self.assertNotEqual(estimate.integrity["status"], "REJECTED_SUSPECT")
+
+    def test_stale_gnss_is_never_used_as_the_output_source(self):
+        scenario = self.scenario(attack="none", duration_s=20.0)
+        navigator = self.navigator()
+        for index in range(scenario.count):
+            sample, _ = scenario.sample(index)
+            if index == 12:
+                sample = NavigationInput(
+                    timestamp_s=sample.timestamp_s,
+                    ins_lat_deg=sample.ins_lat_deg, ins_lon_deg=sample.ins_lon_deg,
+                    altitude_m=sample.altitude_m,
+                    velocity_north_mps=sample.velocity_north_mps,
+                    velocity_east_mps=sample.velocity_east_mps,
+                    raw_total_nt=sample.raw_total_nt, diurnal_nt=sample.diurnal_nt,
+                    gnss=GnssFix(sample.ins_lat_deg, sample.ins_lon_deg, age_s=10.0),
+                )
+            estimate = navigator.update(sample)
+            if index == 12:
+                self.assertNotEqual(estimate.source, "GNSS")
+                self.assertEqual(estimate.integrity["status"], "UNAVAILABLE")
+
+    def test_flat_map_falls_back_instead_of_fabricating_a_fix(self):
+        flat = AnomalyMap(
+            np.linspace(self.initial_lat - 0.1, self.initial_lat + 0.1, 21),
+            np.linspace(self.initial_lon - 0.1, self.initial_lon + 0.1, 21),
+            np.ones((21, 21)),
+        )
+        scenario = SyntheticScenario(
+            flat, self.initial_lat, self.initial_lon, self.altitude,
+            ScenarioConfig(duration_s=20.0, attack="jamming", attack_start_s=0.0),
+        )
+        navigator = RealtimeNavigator(flat, self.initial_lat, self.initial_lon, "flat")
+        for index in range(scenario.count):
+            sample, _ = scenario.sample(index)
+            estimate = navigator.update(sample)
+        self.assertFalse(estimate.magnetic_available)
+        self.assertIn("INS", estimate.source)
+        self.assertTrue(any("lacks position information" in r for r in estimate.reasons))
+
+    def test_invalid_and_out_of_order_telemetry_is_rejected(self):
+        scenario = self.scenario(duration_s=2.0)
+        navigator = self.navigator()
+        sample, _ = scenario.sample(0)
+        navigator.update(sample)
+        with self.assertRaisesRegex(ValueError, "finite"):
+            NavigationInput(
+                timestamp_s=sample.timestamp_s, ins_lat_deg=sample.ins_lat_deg,
+                ins_lon_deg=sample.ins_lon_deg, altitude_m=sample.altitude_m,
+                velocity_north_mps=0.0, velocity_east_mps=0.0,
+                raw_total_nt=float("nan"),
+            )
+        future = NavigationInput(
+            timestamp_s=sample.timestamp_s + 20.0, ins_lat_deg=sample.ins_lat_deg,
+            ins_lon_deg=sample.ins_lon_deg, altitude_m=sample.altitude_m,
+            velocity_north_mps=0.0, velocity_east_mps=0.0, raw_total_nt=50_000.0,
+        )
+        with self.assertRaisesRegex(ValueError, "gap"):
+            navigator.update(future)
+
+    def test_reset_restores_deterministic_behavior(self):
+        scenario = self.scenario(duration_s=12.0)
+        navigator = self.navigator()
+        first = []
+        for index in range(scenario.count):
+            sample, _ = scenario.sample(index)
+            first.append(navigator.update(sample).to_dict())
+        navigator.reset()
+        scenario = self.scenario(duration_s=12.0)
+        second = []
+        for index in range(scenario.count):
+            sample, _ = scenario.sample(index)
+            second.append(navigator.update(sample).to_dict())
+        self.assertEqual(first, second)
+
+
+if __name__ == "__main__":
+    unittest.main()

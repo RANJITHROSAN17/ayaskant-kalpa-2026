@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Ayaskant · Pilot Navigation Lab</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to navigation display</a>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">A</div>
+      <div><strong>AYASKANT</strong><span>Pilot Navigation Lab</span></div>
+    </div>
+    <div class="topbar-meta">
+      <span class="badge warning">Experimental advisory</span>
+      <span id="connection" class="connection"><i aria-hidden="true"></i> Connecting</span>
+    </div>
+  </header>
+
+  <div class="safety-banner" role="note">
+    <strong>Not for operational flight.</strong> Research interface. Position, confidence and uncertainty are experimental and uncalibrated.
+  </div>
+
+  <main id="main" class="layout">
+    <section class="card solution-card" aria-labelledby="solution-heading">
+      <div class="card-heading">
+        <div><p class="eyebrow">Navigation solution</p><h1 id="solution-heading">Awaiting telemetry</h1></div>
+        <span id="quality" class="badge neutral">NO DATA</span>
+      </div>
+      <div class="solution-grid">
+        <div class="coordinate-block">
+          <span class="label">Latitude</span>
+          <output id="latitude">—</output>
+          <span class="label">Longitude</span>
+          <output id="longitude">—</output>
+        </div>
+        <div class="metric"><span class="label">Altitude</span><output id="altitude">—</output><small>metres</small></div>
+        <div class="metric"><span class="label">Uncertainty</span><output id="uncertainty">—</output><small>heuristic metres</small></div>
+        <div class="metric"><span class="label">Sample age</span><output id="sample-age">—</output><small>seconds</small></div>
+      </div>
+      <div class="reason-line"><span class="label">System note</span><p id="system-note">Start the synthetic demo or connect a telemetry source.</p></div>
+    </section>
+
+    <section class="card map-card" aria-labelledby="map-heading">
+      <div class="card-heading compact">
+        <div><p class="eyebrow">Spatial awareness</p><h2 id="map-heading">Magnetic anomaly map</h2></div>
+        <span id="map-name" class="badge neutral">Loading map</span>
+      </div>
+      <div class="map-wrap">
+        <canvas id="map-canvas" role="img" aria-label="Magnetic anomaly map with estimated, INS and GNSS tracks"></canvas>
+        <div id="map-empty" class="map-empty">Map preview unavailable</div>
+        <div class="map-scale">Map coordinates · WGS-84 degrees</div>
+      </div>
+      <div class="legend" aria-label="Map legend">
+        <span><i class="line solution"></i> Solution</span>
+        <span><i class="line ins"></i> INS</span>
+        <span><i class="line gnss"></i> GNSS</span>
+        <span><i class="line truth"></i> Simulated truth</span>
+      </div>
+    </section>
+
+    <aside class="card integrity-card" aria-labelledby="integrity-heading">
+      <div class="card-heading compact"><div><p class="eyebrow">PARAKH monitor</p><h2 id="integrity-heading">Integrity</h2></div></div>
+      <div class="integrity-status"><span class="label">GNSS state</span><strong id="gnss-state">UNAVAILABLE</strong></div>
+      <dl class="diagnostics">
+        <div><dt>Magnetic aiding</dt><dd id="mag-available">—</dd></div>
+        <div><dt>Magnetic confidence</dt><dd id="mag-confidence">—</dd></div>
+        <div><dt>Map coverage</dt><dd id="map-coverage">—</dd></div>
+        <div><dt>Observability</dt><dd id="observability">—</dd></div>
+        <div><dt>Effective particles</dt><dd id="ess">—</dd></div>
+        <div><dt>NIS statistic</dt><dd id="nis">—</dd></div>
+      </dl>
+      <div class="meter-block"><div class="meter-label"><span>Magnetic confidence</span><span id="confidence-value">0%</span></div><div class="meter"><i id="confidence-bar"></i></div></div>
+      <p class="fine-print">Confidence is a heuristic from map coverage, particle agreement and terrain gradient. It is not a probability of safety.</p>
+    </aside>
+
+    <section class="card controls-card" aria-labelledby="controls-heading">
+      <div class="card-heading compact"><div><p class="eyebrow">Synthetic replay</p><h2 id="controls-heading">Scenario controls</h2></div></div>
+      <form id="demo-form" class="controls-form">
+        <label>Scenario
+          <select id="scenario"><option value="jamming">GNSS jamming</option><option value="drift">Slow GNSS takeover</option><option value="static">Static GNSS offset</option><option value="none">Nominal flight</option></select>
+        </label>
+        <label>Replay speed
+          <select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="5">5×</option><option value="10">10×</option></select>
+        </label>
+        <button type="submit" class="primary" id="start-demo">Start replay</button>
+        <button type="button" id="reset">Reset</button>
+      </form>
+      <p class="fine-print">Replay observations are generated from the loaded magnetic map and processed by the live Python navigator. The truth track is shown only because this is a simulation.</p>
+    </section>
+
+    <section class="card events-card" aria-labelledby="events-heading">
+      <div class="card-heading compact"><div><p class="eyebrow">Decision timeline</p><h2 id="events-heading">Events</h2></div><button type="button" class="text-button" id="clear-events">Clear</button></div>
+      <ol id="events" class="event-list" aria-live="polite"><li class="event-empty">No transitions yet.</li></ol>
+    </section>
+
+    <section class="card chart-card" aria-labelledby="chart-heading">
+      <div class="card-heading compact"><div><p class="eyebrow">Recent history</p><h2 id="chart-heading">Uncertainty &amp; confidence</h2></div></div>
+      <canvas id="chart-canvas" role="img" aria-label="Recent horizontal uncertainty and magnetic confidence chart"></canvas>
+    </section>
+  </main>
+
+  <footer><span>Ayaskant / PARAKH · Research build 1.0</span><span id="footer-status">Initializing service</span></footer>
+  <script src="app.js" defer></script>
+</body>
+</html>

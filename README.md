@@ -52,7 +52,21 @@ The archived report evaluates six USAF/MIT AIA flight segments against INS. S1�
 
 These are **research benchmark results, not operational performance guarantees**. The report’s attack matrix uses software fault-injection scenarios, not live RF spoofing. Across 36 attack cases, it records 23 correct classifications, 8 safe abstentions, 3 wrong confident classifications, and 2 not evaluated. In particular, fault isolation remains a known weakness; a fast alarm is not the same as a correct diagnosis. Read the complete [benchmark report](kalpa-ayaskant/code/results/TEST_REPORT.md) and [provenance map](kalpa-ayaskant/PROVENANCE.md) before quoting results.
 
+A separate [causal real-time synthetic benchmark](kalpa-ayaskant/code/results/realtime/REALTIME_BENCHMARK.md) now exercises the live navigator without future samples or post-initial GPS input to the magnetic estimator. It includes jamming, higher noise, and persistent static-spoof rejection. These are constructed software tests—not measured aircraft performance—and its uncertainty values are uncalibrated heuristics.
+
 ## Try it
+
+### Live pilot navigation lab
+
+A causal Python navigator, authenticated JSON/SSE service, synthetic live replay, and pilot-facing console are now included. This is the path intended for future telemetry adapters; it is separate from the browser concept simulator.
+
+```bash
+cd kalpa-ayaskant/code
+python -m pip install -r requirements.txt
+python service.py --host 0.0.0.0 --port 8000 --map Perth_800
+```
+
+Open `http://localhost:8000`. See the [pilot console guide](pilot-console/README.md) and [real-time implementation/API notes](kalpa-ayaskant/code/REALTIME.md). It remains **experimental advisory software, not operational or certified navigation**.
 
 ### Browser experiences
 
@@ -99,6 +113,7 @@ python scripts/check_html.py
 ├── index.html / hub.html            Pages entry point and frontend directory
 ├── ayaskant-poc-demo/               synthetic interactive concept demo + tests
 ├── ayaskant-flightdeck/              archived benchmark replay visualization
+├── pilot-console/                   live experimental advisory UI (served by Python)
 ├── ayaskant-comparison.html          archived, unranked historical comparisons
 ├── make_release.py                   safe convenience bundle builder
 ├── scripts/check_html.py             HTML/local-link/accessibility smoke checks
@@ -107,10 +122,14 @@ python scripts/check_html.py
     ├── dashboard.html                planning dashboard (draft dates/rubric)
     ├── code/
     │   ├── run_full_test_suite.py    experimental GPS-denied benchmark runner
+    │   ├── service.py                authenticated live telemetry API + SSE + demo
+    │   ├── run_realtime_benchmark.py causal synthetic real-time benchmark
+    │   ├── run_route_analysis.py     pre-flight magnetic availability analysis
+    │   ├── REALTIME.md               real-time architecture, API, and limits
     │   ├── GPS_DENIED_VALIDATION.md  evaluation protocol, assumptions, and status
-    │   ├── results/                  archived report/results pending rerun
-    │   ├── src/                      navigation, metrics, and fault-injection code
-    │   └── tests/                    GPS-denied estimator unit tests
+    │   ├── results/                  archived and synthetic reports, clearly separated
+    │   ├── src/                      offline + real-time navigation and integrity code
+    │   └── tests/                    offline, real-time, route, and service tests
     ├── docs/                         technical design, strategy, evidence, submissions
     ├── LICENSE_COMPLIANCE.md         dataset rights and redistribution policy
     └── PROVENANCE.md                 artifact-to-code map and trust checklist
@@ -118,7 +137,7 @@ python scripts/check_html.py
 
 ## Research boundaries & responsible interpretation
 
-- **Not certified and not for operational navigation.** This is a hackathon research prototype, not an avionics system, safety case, or flight-ready GPS replacement.
+- **Not certified and not for operational navigation.** This is a hackathon research prototype, not an avionics system, safety case, or flight-ready GPS replacement. The new live service is an experimental advisory path, not an exception to this boundary.
 - **Fault injection is not RF testing.** Attack experiments alter data in software; they do not transmit or validate real-world GNSS interference.
 - **A demo is not evidence.** The concept demo is synthetic. The checked-in benchmark report is an archived run with reference-position IGRF preprocessing; do not cite it as GPS-denied end-to-end evidence. The revised estimator assumes one known initial fix, then uses INS/MagNav estimates; fresh held-out results and convergence checks are pending.
 - **Data rights are separate from code rights.** Raw DAF-MIT flight data is not redistributed. Users fetch it from the source and are responsible for its access terms; maps and other third-party materials retain their own licenses.

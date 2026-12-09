@@ -1,0 +1,101 @@
+{
+  "title": "Ayaskant causal real-time synthetic benchmark",
+  "status": "synthetic_only_not_flight_validation",
+  "map": "Perth_800",
+  "initialization": "one exact initial fix; no subsequent GPS passed to magnetic navigator",
+  "duration_s": 240.0,
+  "sample_rate_hz": 1.0,
+  "cases": [
+    {
+      "name": "nominal_5nt",
+      "attack": "none",
+      "noise_sigma_nt": 5.0,
+      "samples": 240,
+      "ins_terminal_error_m": 227.678,
+      "output_terminal_error_m": 0.0,
+      "terminal_error_reduction_percent": 100.0,
+      "output_cep50_m": 0.0,
+      "output_cep95_m": 0.0,
+      "ins_cep95_m": 217.815,
+      "mean_update_ms": 12.527,
+      "p95_update_ms": 15.084,
+      "source_sample_counts": {
+        "GNSS": 240
+      },
+      "heuristic_uncertainty_coverage_fraction": 1.0,
+      "first_gnss_rejection_s": null,
+      "static_spoof_detection_latency_s": null
+    },
+    {
+      "name": "jamming_5nt",
+      "attack": "jamming",
+      "noise_sigma_nt": 5.0,
+      "samples": 240,
+      "ins_terminal_error_m": 227.678,
+      "output_terminal_error_m": 153.227,
+      "terminal_error_reduction_percent": 32.7,
+      "output_cep50_m": 47.953,
+      "output_cep95_m": 203.66,
+      "ins_cep95_m": 217.815,
+      "mean_update_ms": 12.327,
+      "p95_update_ms": 16.934,
+      "source_sample_counts": {
+        "GNSS": 30,
+        "MAGNETIC": 174,
+        "INS": 36
+      },
+      "heuristic_uncertainty_coverage_fraction": 0.8286,
+      "first_gnss_rejection_s": null,
+      "static_spoof_detection_latency_s": null
+    },
+    {
+      "name": "jamming_20nt",
+      "attack": "jamming",
+      "noise_sigma_nt": 20.0,
+      "samples": 240,
+      "ins_terminal_error_m": 227.678,
+      "output_terminal_error_m": 227.678,
+      "terminal_error_reduction_percent": 0.0,
+      "output_cep50_m": 124.365,
+      "output_cep95_m": 217.815,
+      "ins_cep95_m": 217.815,
+      "mean_update_ms": 12.552,
+      "p95_update_ms": 14.946,
+      "source_sample_counts": {
+        "GNSS": 30,
+        "MAGNETIC": 103,
+        "INS": 107
+      },
+      "heuristic_uncertainty_coverage_fraction": 0.4952,
+      "first_gnss_rejection_s": null,
+      "static_spoof_detection_latency_s": null
+    },
+    {
+      "name": "static_spoof_5nt",
+      "attack": "static",
+      "noise_sigma_nt": 5.0,
+      "samples": 240,
+      "ins_terminal_error_m": 227.678,
+      "output_terminal_error_m": 153.227,
+      "terminal_error_reduction_percent": 32.7,
+      "output_cep50_m": 47.953,
+      "output_cep95_m": 203.66,
+      "ins_cep95_m": 217.815,
+      "mean_update_ms": 12.488,
+      "p95_update_ms": 14.817,
+      "source_sample_counts": {
+        "GNSS": 30,
+        "MAGNETIC": 174,
+        "INS": 36
+      },
+      "heuristic_uncertainty_coverage_fraction": 0.8286,
+      "first_gnss_rejection_s": 30.0,
+      "static_spoof_detection_latency_s": 0.0
+    }
+  ],
+  "limitations": [
+    "Synthetic route, INS drift and sensor noise; not measured aircraft data.",
+    "Heuristic uncertainty coverage is not calibrated integrity coverage.",
+    "The current implementation is experimental advisory software, not certified navigation."
+  ]
+}
