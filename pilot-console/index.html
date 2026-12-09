@@ -24,6 +24,21 @@
     <strong>Not for operational flight.</strong> Research interface. Position, confidence and uncertainty are experimental and uncalibrated.
   </div>
 
+  <section class="pipeline-card" aria-labelledby="pipeline-heading">
+    <div class="pipeline-intro"><p class="eyebrow">Live system flow</p><h2 id="pipeline-heading">How the estimate is formed</h2><p id="pipeline-stage">Starting synthetic replay…</p></div>
+    <div class="pipeline" role="img" aria-label="GNSS, INS and magnetic map evidence feed the PARAKH integrity monitor and navigation output">
+      <div class="pipeline-node" id="pipe-gnss"><span>01</span><strong>GNSS</strong><small id="pipe-gnss-state">Waiting</small></div>
+      <b aria-hidden="true">+</b>
+      <div class="pipeline-node active" id="pipe-ins"><span>02</span><strong>INS</strong><small>Motion reference</small></div>
+      <b aria-hidden="true">+</b>
+      <div class="pipeline-node" id="pipe-mag"><span>03</span><strong>Magnetic map</strong><small id="pipe-mag-state">Waiting</small></div>
+      <b aria-hidden="true">→</b>
+      <div class="pipeline-node monitor" id="pipe-parakh"><span>04</span><strong>PARAKH</strong><small id="pipe-parakh-state">Integrity check</small></div>
+      <b aria-hidden="true">→</b>
+      <div class="pipeline-node output" id="pipe-output"><span>05</span><strong>Output</strong><small id="pipe-output-state">Awaiting fix</small></div>
+    </div>
+  </section>
+
   <main id="main" class="layout">
     <section class="card solution-card" aria-labelledby="solution-heading">
       <div class="card-heading">

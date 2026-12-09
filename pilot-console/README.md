@@ -13,7 +13,7 @@ python -m pip install -r requirements.txt
 python service.py --host 0.0.0.0 --port 8000 --map Perth_800
 ```
 
-Open `http://localhost:8000`. The console is served by the same Python process as the navigator; it is not a static GitHub Pages experience.
+Open `http://localhost:8000`. The console automatically starts a visualized jamming replay, so the map, tracks, system-flow panel, integrity states and charts begin updating immediately. Use the scenario controls to replay nominal flight, slow takeover, static offset or jamming. The console is served by the same Python process as the navigator; it is not a static GitHub Pages experience.
 
 For a real aircraft adapter, supply the actual initial fix:
 
