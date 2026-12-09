@@ -89,16 +89,22 @@ async function bootstrapHosted() {
 }
 
 async function loadHostedMapImage() {
-  try {
-    const response = await fetch(`assets/${state.hostedManifest.map_image}`);
-    if (!response.ok) throw new Error('Hosted map image is unavailable');
-    state.mapImage = await blobToImage(await response.blob());
-    $('map-empty').style.display = 'none';
-    drawMap();
-  } catch (error) {
-    $('map-empty').style.display = 'grid';
-    $('map-empty').textContent = 'Map image unavailable; navigation replay continues on the coordinate grid.';
-  }
+  await new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => {
+      state.mapImage = image;
+      $('map-empty').style.display = 'none';
+      drawMap();
+      resolve();
+    };
+    image.onerror = () => {
+      $('map-empty').style.display = 'grid';
+      $('map-empty').textContent = 'Map image unavailable; navigation replay continues on the coordinate grid.';
+      resolve();
+    };
+    // Direct same-origin URL avoids blob decoding differences in static hosts.
+    image.src = `assets/${state.hostedManifest.map_image}`;
+  });
 }
 
 async function loadMapImage() {
