@@ -13,7 +13,7 @@
   button:focus-visible,input:focus-visible,a:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
   .skip-link{position:absolute;left:-10000px;top:auto;z-index:10;padding:10px;background:var(--text);color:var(--bg)}
   .skip-link:focus{left:10px;top:10px}
-  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;overflow-y:auto;min-height:100vh;display:flex;flex-direction:column}
   header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);flex:0 0 auto}
   .hub-link{color:var(--cyan);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
   .hub-link:hover{text-decoration:underline;text-underline-offset:3px}
@@ -28,7 +28,7 @@
   button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:12px;cursor:pointer}
   button:hover{border-color:var(--amber);color:var(--amber)}
   button.primary{background:var(--amber);color:#141414;font-weight:700;border-color:var(--amber)}
-  main{flex:1 1 auto;display:grid;grid-template-columns:1fr 300px;gap:10px;padding:10px 16px 0;min-height:0}
+  main{flex:1 1 auto;min-height:480px;display:grid;grid-template-columns:1fr 300px;gap:10px;padding:10px 16px 0}
   .stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
   #view{width:100%;height:100%;display:block;cursor:grab}
   #view.drag-enabled{touch-action:none;cursor:grabbing}
@@ -97,6 +97,10 @@
   }
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
+<link rel="stylesheet" href="../pilot-console/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="../pilot-console/geographic-map.css">
+<script defer src="../pilot-console/vendor/leaflet/leaflet.js"></script>
+<script defer src="../pilot-console/geographic-map.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#flight-content">Skip to replay controls</a>
@@ -186,6 +190,14 @@
     <span class="pill" style="margin-left:auto">Archived legacy playback; software-injected attack scenarios and detection values come from that legacy run, not the revised GPS-denied evaluation</span>
   </div>
 </footer>
+<section class="geo-card" data-geographic-map="flight" aria-label="Geographic reference map">
+  <h2>Interactive geographic map</h2>
+  <p>Orange marker and track show the archived reference trajectory at the current replay time—not a live aircraft or validation of the revised estimator.</p>
+  <p>Drag to pan; use + and − to zoom. Online map tiles disclose the viewed area and your IP address to OpenStreetMap. Map data is not an aeronautical chart; not for operational flight.</p>
+  <button type="button" class="geo-follow">Follow aircraft</button>
+  <div class="geo-map" role="region" aria-label="Interactive OpenStreetMap geographic view" tabindex="0"></div>
+  <p class="geo-status" role="status"></p>
+</section>
 
 <script src="flight_data.js"></script>
 <script>
@@ -443,6 +455,11 @@ function frame(ts){
   }
   if(view3d) draw3D(); else draw2D();
   drawChart(); drawHUD();
+  if (!window.lastGeoUpdate || ts - window.lastGeoUpdate > 250) {
+    const geo = S.truth[Math.min(Math.floor(t), S.truth.length - 1)];
+    if (geo) window.dispatchEvent(new CustomEvent('ayaskant-flight', {detail:{lat:geo[0],lon:geo[1],segment:segIdx,time:t}}));
+    window.lastGeoUpdate = ts;
+  }
   requestAnimationFrame(frame);
 }
 function stateDone(){ return t>=S.duration_s-0.02; }

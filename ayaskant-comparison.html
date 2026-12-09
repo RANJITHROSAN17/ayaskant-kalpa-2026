@@ -68,6 +68,10 @@
   }
   .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
 </style>
+<link rel="stylesheet" href="pilot-console/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="pilot-console/geographic-map.css">
+<script defer src="pilot-console/vendor/leaflet/leaflet.js"></script>
+<script defer src="pilot-console/geographic-map.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to comparison content</a>
@@ -148,6 +152,14 @@ This page contains claims from an earlier GPS-referenced benchmark and prior-art
   These cross-study values are included only as historical context; they use different platforms, routes, sensors, and protocols. The older comparison does not establish a world accuracy ceiling, novelty, or superiority. The revised real-flight evaluation is pending.
 </div>
 
+<section class="geo-card" data-geographic-map="context" aria-label="Geographic reference map">
+  <h2>Interactive geographic map</h2>
+  <p>Reference map area only; archived comparison metrics do not provide a live aircraft position.</p>
+  <p>Drag to pan; use + and − to zoom. Online map tiles disclose the viewed area and your IP address to OpenStreetMap. Map data is not an aeronautical chart; not for operational flight.</p>
+
+  <div class="geo-map" role="region" aria-label="Interactive OpenStreetMap geographic view" tabindex="0"></div>
+  <p class="geo-status" role="status"></p>
+</section>
 </main>
 </body>
 </html>

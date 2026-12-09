@@ -23,6 +23,10 @@
 @media(max-width:620px){.replay-details{padding:14px}.wrap{width:calc(100% - 26px)}.top{height:auto;min-height:66px;flex-wrap:wrap;padding:12px 0;gap:8px}.top-nav{gap:12px}.top-nav a{font-size:10px}.status-tag{font-size:9px}.hero{padding:48px 0 35px}.hero h1{font-size:clamp(39px,11vw,58px)}.hero-note{flex-basis:100%}.pipeline{grid-template-columns:1fr;gap:7px}.pipe{min-height:0;padding:10px 12px;display:grid;grid-template-columns:25px 1fr;align-items:center}.pipe .n{grid-row:span 2;margin:0}.pipe b,.pipe small{grid-column:2}.pipe:not(:last-child):after{content:"↓";right:14px;top:auto;bottom:-13px;font-size:13px}.section{padding:15px 0 40px}.section-head{display:block}.section-head p{margin-top:7px}.sim-head{padding:13px;align-items:flex-start}.sim-title{font-size:12px}.sim-title small{max-width:200px}.sim-actions{gap:5px}.sim-actions .button{padding:7px 8px;font-size:10px}.scenario-bar{padding:12px}.scenario-options{gap:6px}.chip{padding:7px 9px;font-size:10px}.live-grid{padding:9px;gap:9px}.map-wrap{height:clamp(330px,95vw,450px)}.legend{right:7px;top:7px;padding:6px 8px;font-size:9px}.map-label{top:7px;left:7px;font-size:9px}.map-toggles{left:7px;bottom:7px;font-size:8px;padding:6px 7px}.map-tools{right:7px;bottom:7px;gap:3px;padding:4px}.map-tools button{min-width:25px;height:26px;padding:0 6px}.map-tools output{min-width:31px}.caption{left:7px;right:7px;bottom:44px;padding:9px;font-size:10px}.side{grid-template-columns:1fr}.log-card{grid-column:auto}.charts{grid-template-columns:1fr;padding:0 9px 9px;gap:8px}.chart-wrap,.chart-wrap:last-child{height:175px;grid-column:auto}.controls{padding:10px}.advanced-inner{gap:12px}.grp{width:100%;flex-wrap:wrap}.grp input[type=range]{width:min(45vw,170px)}.explain{grid-template-columns:1fr}.explain-card{padding:14px}.truth-box{grid-template-columns:1fr}.truth-box a{white-space:normal}.footer{padding:18px 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
+<link rel="stylesheet" href="../pilot-console/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="../pilot-console/geographic-map.css">
+<script defer src="../pilot-console/vendor/leaflet/leaflet.js"></script>
+<script defer src="../pilot-console/geographic-map.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#demo">Skip to interactive demo</a>
@@ -107,6 +111,14 @@
   </div>
 </section>
 
+<section class="geo-card" data-geographic-map="context" aria-label="Geographic reference map">
+  <h2>Interactive geographic map</h2>
+  <p>The browser concept uses abstract simulated coordinates, so this is the Perth, Ontario magnetic-map reference area only—not the simulated aircraft or your location.</p>
+  <p>Drag to pan; use + and − to zoom. Online map tiles disclose the viewed area and your IP address to OpenStreetMap. Map data is not an aeronautical chart; not for operational flight.</p>
+
+  <div class="geo-map" role="region" aria-label="Interactive OpenStreetMap geographic view" tabindex="0"></div>
+  <p class="geo-status" role="status"></p>
+</section>
 <section id="how-it-works" class="section" aria-labelledby="how-title">
   <div class="section-head"><div><div class="kicker">The idea, in plain language</div><h2 id="how-title">Four steps from signals to a cautious answer</h2></div><p>Magnetic matching can be useful as an independent reference, but it is not magic: it depends on map quality, distinctive terrain, sensor quality, and initialization.</p></div>
   <div class="explain">

@@ -167,6 +167,7 @@ function connectStream() {
 function handleEvent(event) {
   if (event.type === 'navigation') {
     state.latest = event.data;
+    if (!state.suppressEvents) window.dispatchEvent(new CustomEvent('ayaskant-navigation', {detail:event.data}));
     state.lastEventAt = performance.now();
     state.history.push({ estimate: event.data, truth: event.demo_truth || null });
     if (state.history.length > 600) state.history.shift();
@@ -178,6 +179,7 @@ function handleEvent(event) {
   } else if (event.type === 'reset') {
     state.history = [];
     state.latest = null;
+    window.dispatchEvent(new CustomEvent('ayaskant-navigation', {detail:null}));
     state.events = [];
     renderEvents();
     updateSolution(null);
@@ -583,6 +585,7 @@ function seekHosted(index) {
     handleEvent({ type: 'navigation', data: samples[i].estimate, demo_truth: samples[i].truth });
   }
   state.suppressEvents = false;
+  window.dispatchEvent(new CustomEvent('ayaskant-navigation-history', {detail:state.history.map(h => h.estimate)}));
   renderEvents();
   if (!state.playbackIndex) {
     updateSolution(null);
