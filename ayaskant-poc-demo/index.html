@@ -28,7 +28,7 @@
 <a class="skip-link" href="#demo">Skip to interactive demo</a>
 <div class="wrap">
 <header class="top">
-  <a class="brand" href="../hub.html" aria-label="Ayaskant experiences hub"><span class="sigil" aria-hidden="true">⌁</span><span>AYASKANT<small>PARAKH · NAVIGATION INTEGRITY</small></span></a>
+  <a class="brand" href="../hub.html"><span class="sigil" aria-hidden="true">⌁</span><span>AYASKANT<small>PARAKH · NAVIGATION INTEGRITY</small></span></a>
   <nav class="top-nav" aria-label="Page navigation"><a href="#how-it-works">How it works</a><a href="#demo">Try the demo</a><a href="#map-replay">Test replay</a><a href="../hub.html">All experiences ↗</a></nav>
   <span class="status-tag">SIMULATION · NOT FLIGHT DATA</span>
 </header>
@@ -68,7 +68,7 @@
       <section class="map-wrap" aria-label="Simulated flight map">
         <canvas id="map" role="img" aria-label="Synthetic magnetic map with simulated aircraft path, GPS, magnetic navigation, inertial navigation, and PARAKH output"></canvas>
         <div class="map-label">SIMULATED MAGNETIC MAP · zoom to inspect, then drag to pan</div>
-        <div class="map-tools" role="group" aria-label="Map view controls"><button id="mapZoomOut" type="button" aria-label="Zoom out" title="Zoom out">−</button><output id="mapZoomReadout" aria-live="polite">1.0×</output><button id="mapZoomIn" type="button" aria-label="Zoom in" title="Zoom in">+</button><button id="mapFit" type="button" aria-label="Reset map view" title="Reset view">Fit</button></div>
+        <div class="map-tools" role="group" aria-label="Map view controls"><button id="mapZoomOut" type="button" aria-label="Zoom out" title="Zoom out">−</button><output id="mapZoomReadout" aria-live="polite">1.0×</output><button id="mapZoomIn" type="button" aria-label="Zoom in" title="Zoom in">+</button><button id="mapFit" type="button" aria-label="Fit map — reset view" title="Reset view">Fit</button></div>
         <div class="map-toggles"><label><input type="checkbox" id="obsToggle" aria-label="Show simulated magnetic observability overlay"> Show map observability</label></div>
         <div class="legend"><div><span class="dot" style="background:#fff"></span>Reference path</div><div><span class="dot" style="background:var(--blue)"></span>GPS / GNSS</div><div><span class="dot" style="background:var(--amber)"></span>Magnetic estimate</div><div><span class="dot" style="background:var(--green)"></span>PARAKH output</div><div><span class="dot" style="background:#93a1b1"></span>INS dead reckoning</div></div>
         <div id="caption" class="caption" aria-live="polite" aria-atomic="true"></div>

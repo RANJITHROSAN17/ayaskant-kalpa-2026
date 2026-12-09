@@ -4,16 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
+  <meta name="description" content="Experimental replay of Ayaskant's causal magnetic-aided navigator, with integrity decisions and explicitly synthetic observations.">
   <title>Ayaskant · Pilot Navigation Lab</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to navigation display</a>
   <header class="topbar">
-    <div class="brand">
+    <a class="brand" href="../hub.html">
       <div class="brand-mark" aria-hidden="true">A</div>
       <div><strong>AYASKANT</strong><span>Pilot Navigation Lab</span></div>
-    </div>
+    </a>
     <div class="topbar-meta">
       <span id="mode-badge" class="badge warning">Experimental advisory</span>
       <span id="connection" class="connection"><i aria-hidden="true"></i> Connecting</span>
@@ -25,7 +26,7 @@
   </div>
 
   <section class="pipeline-card" aria-labelledby="pipeline-heading">
-    <div class="pipeline-intro"><p class="eyebrow">Live system flow</p><h2 id="pipeline-heading">How the estimate is formed</h2><p id="pipeline-stage">Starting synthetic replay…</p></div>
+    <div class="pipeline-intro"><p class="eyebrow" id="pipeline-eyebrow">Live system flow</p><h2 id="pipeline-heading">How the estimate is formed</h2><p id="pipeline-stage">Starting synthetic replay…</p></div>
     <div class="pipeline" role="img" aria-label="GNSS, INS and magnetic map evidence feed the PARAKH integrity monitor and navigation output">
       <div class="pipeline-node" id="pipe-gnss"><span>01</span><strong>GNSS</strong><small id="pipe-gnss-state">Waiting</small></div>
       <b aria-hidden="true">+</b>
@@ -61,16 +62,20 @@
 
     <section class="card map-card" aria-labelledby="map-heading">
       <div class="card-heading compact">
-        <div><p class="eyebrow">Spatial awareness</p><h2 id="map-heading">Magnetic anomaly map</h2></div>
+        <div><p class="eyebrow">Spatial awareness</p><h2 id="map-heading">Aircraft moving map</h2></div>
         <span id="map-name" class="badge neutral">Loading map</span>
       </div>
+      <div class="map-options"><label for="map-layer">Map layer</label><select id="map-layer"><option value="magnetic">Offline magnetic map</option><option value="street">Online geographic map (OpenStreetMap)</option></select></div>
+      <p class="map-disclosure">Online tiles reveal the viewed area and your IP address to OpenStreetMap and require internet. Street data is not an aeronautical chart. <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>.</p>
+      <p id="map-tile-status" class="map-disclosure" role="status"></p>
       <div class="map-wrap">
-        <canvas id="map-canvas" role="img" aria-label="Magnetic anomaly map with estimated, INS and GNSS tracks"></canvas>
+        <canvas id="map-canvas" role="img" aria-label="Experimental aircraft estimate, INS and GNSS tracks; map is not an aeronautical chart"></canvas>
         <div id="map-empty" class="map-empty">Map preview unavailable</div>
-        <div class="map-scale">Map coordinates · WGS-84 degrees</div>
+        <div class="map-scale">Experimental · WGS-84 · not for flight</div>
       </div>
       <div class="legend" aria-label="Map legend">
         <span><i class="line solution"></i> Solution</span>
+        <span><i class="line uncertainty"></i> Heuristic uncertainty (not a protection limit)</span>
         <span><i class="line ins"></i> INS</span>
         <span><i class="line gnss"></i> GNSS</span>
         <span><i class="line truth"></i> Simulated truth</span>
@@ -101,10 +106,17 @@
         <label>Replay speed
           <select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="5">5×</option><option value="10">10×</option></select>
         </label>
-        <button type="submit" class="primary" id="start-demo">Start replay</button>
+        <div class="replay-buttons">
+          <button type="submit" class="primary" id="start-demo">Start replay</button>
+          <button type="button" id="pause-replay" hidden>Pause</button>
+        </div>
         <button type="button" id="reset">Reset</button>
       </form>
-      <p class="fine-print">Replay observations are generated from the loaded magnetic map and processed by the live Python navigator. The truth track is shown only because this is a simulation.</p>
+      <div id="hosted-playback" class="hosted-playback" hidden>
+        <label for="replay-seek">Replay timeline <output id="replay-time" for="replay-seek">0:00 / 4:00</output></label>
+        <input type="range" id="replay-seek" min="0" max="240" step="1" value="0" aria-label="Seek through hosted navigation replay">
+      </div>
+      <p class="fine-print">Replay observations are synthetic and processed by the Python navigator; hosted replays are precomputed. Simulated truth is shown only for replay, not as an aircraft position source.</p>
     </section>
 
     <section class="card events-card" aria-labelledby="events-heading">
@@ -114,7 +126,8 @@
 
     <section class="card chart-card" aria-labelledby="chart-heading">
       <div class="card-heading compact"><div><p class="eyebrow">Recent history</p><h2 id="chart-heading">Uncertainty &amp; confidence</h2></div></div>
-      <canvas id="chart-canvas" role="img" aria-label="Recent horizontal uncertainty and magnetic confidence chart"></canvas>
+      <div class="chart-legend" aria-label="Chart legend"><span><i class="swatch uncertainty"></i>Uncertainty (left axis)</span><span><i class="swatch confidence"></i>Confidence (right axis)</span></div>
+      <canvas id="chart-canvas" role="img" aria-label="Recent horizontal uncertainty in metres on the left axis and magnetic confidence from zero to one hundred percent on the right axis"></canvas>
     </section>
   </main>
 

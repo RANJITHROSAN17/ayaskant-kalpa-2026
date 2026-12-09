@@ -31,7 +31,7 @@
   .grid{display:grid;gap:14px}
   .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
   .g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .card{min-width:0;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
   .card h3{font-size:15px;margin-bottom:8px}
   .stat .big{font-size:30px;font-weight:800;color:var(--amber)}
   .stat .src{font-size:11px;color:var(--muted);margin-top:6px}
@@ -60,7 +60,7 @@
   code,pre{background:var(--panel2);border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
   code{padding:2px 6px}
   pre{padding:14px;overflow-x:auto;border:1px solid var(--line);margin:8px 0}
-  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   @media(max-width:800px){.cols2{grid-template-columns:1fr}}
   .table-wrap{max-width:100%;overflow-x:auto}
   .table-wrap table{min-width:680px}
@@ -70,7 +70,7 @@
   .skip-link:focus{left:12px;top:12px}
   a:focus-visible,button:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
   .footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
-  a{color:var(--blue);text-decoration:none}
+  a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
   .tag{font-size:11px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--muted);margin-right:6px;display:inline-block;margin-bottom:4px}
 </style>
 </head>
@@ -159,7 +159,7 @@
     </div>
     <div class="card">
       <h3>Key commands</h3>
-<pre># baseline benchmark (after data download)
+<pre tabindex="0" aria-label="Scrollable commands"># baseline benchmark (after data download)
 python run_baselines.py --flight Flt1002
 
 # attack campaign
