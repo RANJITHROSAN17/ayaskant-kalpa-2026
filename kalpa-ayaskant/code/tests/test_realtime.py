@@ -45,6 +45,29 @@ class RealtimeNavigatorTests(unittest.TestCase):
             ScenarioConfig(**values),
         )
 
+    def test_reports_weight_concentration_before_resampling(self):
+        scenario = self.scenario(attack="jamming", attack_start_s=0, duration_s=3)
+        navigator = self.navigator(min_ess_fraction=.95, measurement_sigma_nt=1)
+        sample, _ = scenario.sample(0)
+        estimate = navigator.update(sample)
+        self.assertTrue(estimate.particles_resampled)
+        self.assertIsNotNone(estimate.pre_resampling_effective_sample_size)
+        self.assertLess(estimate.pre_resampling_effective_sample_size, .95 * navigator.config.particle_count)
+        self.assertEqual(estimate.effective_sample_size, navigator.config.particle_count)
+        self.assertEqual(estimate.to_dict()['particles_resampled'], True)
+
+    def test_missing_map_coverage_has_no_pre_resampling_ess(self):
+        lat = np.linspace(self.initial_lat + .1, self.initial_lat + .2, 5)
+        lon = np.linspace(self.initial_lon + .1, self.initial_lon + .2, 5)
+        amap = AnomalyMap(lat, lon, np.zeros((5, 5)))
+        navigator = RealtimeNavigator(amap, self.initial_lat, self.initial_lon)
+        sample, _ = self.scenario(attack="jamming", attack_start_s=0, duration_s=3).sample(0)
+        estimate = navigator.update(sample)
+        self.assertIsNone(estimate.pre_resampling_effective_sample_size)
+        self.assertFalse(estimate.particles_resampled)
+        self.assertFalse(estimate.magnetic_available)
+        self.assertEqual(estimate.map_coverage, 0)
+
     def test_navigator_boundary_does_not_accept_truth(self):
         parameters = inspect.signature(RealtimeNavigator.update).parameters
         self.assertEqual(list(parameters), ["self", "sample"])

@@ -242,7 +242,10 @@ function updateSolution(estimate) {
   $('confidence-bar').style.width = `${estimate.magnetic_confidence}%`;
   $('map-coverage').textContent = `${(estimate.map_coverage * 100).toFixed(0)}%`;
   $('observability').textContent = estimate.observability_nt_per_m.toFixed(4);
-  $('ess').textContent = estimate.effective_sample_size.toFixed(0);
+  const preEss = estimate.pre_resampling_effective_sample_size;
+  $('ess').textContent = Number.isFinite(preEss)
+    ? `${preEss.toFixed(0)} pre-resampling${estimate.particles_resampled ? ' · resampled' : ''}`
+    : Number.isFinite(estimate.effective_sample_size) ? `${estimate.effective_sample_size.toFixed(0)} post-resampling (legacy)` : 'Unavailable';
   $('nis').textContent = estimate.integrity.nis.toFixed(2);
 }
 

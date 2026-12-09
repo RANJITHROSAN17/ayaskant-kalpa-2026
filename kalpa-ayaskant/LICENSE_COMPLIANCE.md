@@ -1,60 +1,15 @@
-# LICENSE & COMPLIANCE — dataset rights (read before redistributing anything)
+# Dataset access and compliance: clarification pending
 
-*Status after the external audit's challenge (2026-12-08). Verdict: USE IS SOUND;
-RAW-FILE REDISTRIBUTION REMOVED; written clarification recommended before
-commercial/prize-sensitive use.*
+The DAF–MIT AIA flight data release contains both a [public-domain notice](https://zenodo.org/records/12723700/files/LICENSE.md?download=1) and a [data-sharing agreement](https://zenodo.org/records/12723700/files/DATA_SHARING_AGREEMENT.md?download=1). The latter describes approval, limited non-profit research/education or U.S. Government purposes, restrictions on transferring raw data and conditions for publishing derived results. We cannot determine from these documents alone which terms govern a prize-bearing event, cloud processing or later commercial use. **Do not treat download availability or a citation as proof of authorisation.**
 
-## The two documents (both real — the audit was right)
+The user has stated that the dataset can be used for this project; provider approval and the applicable terms have not been independently verified. Seek written clarification from the dataset administrators at `aia.contact@mit.edu` before asserting permission or undertaking commercial use. If the agreement applies, provide the Air Force a copy or link when publishing derived results. Do not redistribute raw files without a lawful basis; raw `.h5` recordings are ignored by Git. Maps and other third-party materials have separate terms and provenance.
 
-1. **LICENSE.md** (Zenodo record): "created by the Department of the Air Force under
-   17 U.S.C. 105 ... may be reproduced, copied, modified, and used to create derivative
-   works, without restriction and is in the public domain." (US Government work.)
-2. **DATA_SHARING_AGREEMENT.md** (access agreement): a limited, personal,
-   **non-transferable** license to use the data for non-profit research, non-profit
-   education, or government purposes, with conditions on publishing derived results.
+## Attribution
 
-These answer different questions: (1) copyright status; (2) contractual access terms.
-Section 105 does not settle (2). The conservative reading: **we may use and publish
-derived results (with citation) for research/education; we may NOT transfer the raw
-files to third parties.**
+DAF–MIT AIA Open Flight Data for Magnetic Navigation Research, v3, provided by the United States Air Force pursuant to Cooperative Agreement Number FA8750-19-2-1000, used 9 December 2026. Gnadt et al. (2023), https://doi.org/10.5281/zenodo.12723700 and *Signal Enhancement for Magnetic Navigation Challenge Problem*, https://doi.org/10.48550/arXiv.2007.12158. Confirm any additional requirements with the provider.
 
-## What we therefore do (policy of this project)
+## Proposed clarification request
 
-| Activity | Status | Why |
-|---|---|---|
-| Use the data for research/evaluation | ✅ permitted | DSA: non-profit research/education |
-| Publish derived results, figures, numbers | ✅ permitted | DSA: derived-results conditions met — citation included everywhere |
-| Publish flight tracks in the flight-deck visualizer | ✅ derived data | equivalent to figures; citation included |
-| **Redistribute raw/trimmed flight files in the ZIP** | ❌ **REMOVED** | "non-transferable" license; users now fetch directly from Zenodo |
-| Prize-bearing hackathon submission | ⚠️ likely fine (research/education, non-profit intent) | **written clarification requested — see draft below** |
-| Future commercial use (venture) | ⚠️ requires fresh license/clarification | do before any paid product ships |
+> We are researching magnetic-aided navigation for a hackathon that may award prizes and assess commercial potential. The Zenodo v3 release contains both a public-domain notice and a data-sharing agreement. Which terms apply to use of its flight recordings for this event? May we process them in a cloud workspace and publish aggregate results with attribution, and what permissions would later commercial use require?
 
-The release package therefore ships **`get_data.py`** — one command downloads the
-flights directly from Zenodo (each user accepts the agreement at the source) and
-converts them to the pipeline's working format. Maps are separate (MIT license via
-MagNav.jl — redistribution fine).
-
-## Draft email to the dataset administrators (send before the finals)
-
-> Subject: Clarification request — use of DAF-MIT AIA Open Flight Data in a
-> non-profit research hackathon and its derived results
->
-> Dear DAF-MIT AIA dataset administrators,
-> We are researchers using the DAF-MIT AIA Open Flight Data (Zenodo
-> doi:10.5281/zenodo.4271803) strictly for non-profit magnetic-navigation research.
-> We publish derived results and figures with the required citation, and we do not
-> redistribute the raw data files. We are submitting this research to a non-profit
-> educational hackathon (Kalpa 2026) which may confer prizes, and we may later seek
-> non-profit research funding based on the results. Could you confirm whether this
-> usage falls within the Data Sharing Agreement's non-profit research/education
-> purposes, and whether publishing derived benchmark results is permitted as we do?
-> Thank you.
-
-**Update this file when a reply lands.** Until then, the language used publicly is:
-"US Government work (public domain per LICENSE.md), used under its Data Sharing
-Agreement for non-profit research; raw files are not redistributed."
-
-## Required citation (present in every artifact)
-
-`[DataSet Name] provided by the United States Air Force pursuant to Cooperative
-Agreement Number FA8750-19-2-1000 - Flt1002/1003/1007/2001_train (2020-2021)`
+Do not claim that this request has been sent or approved until the team actually receives confirmation. See [compliance disclosure](../docs/COMPLIANCE_DISCLOSURE.md).

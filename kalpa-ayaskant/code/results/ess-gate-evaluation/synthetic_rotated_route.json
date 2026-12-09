@@ -1,0 +1,1040 @@
+{
+  "status": "synthetic_only_not_independent_flight_validation",
+  "description": "Paired new seeds and rotated route on the same map and simulator; thresholds exploratory, no tuning or certification.",
+  "particle_count": 512,
+  "resampling_fraction_unchanged": 0.15,
+  "assessment_window_s": [
+    60,
+    119
+  ],
+  "cases": [
+    {
+      "case": "baseline",
+      "seed": 101,
+      "samples": 120,
+      "gates": {
+        "legacy_post_15": {
+          "p95_m": 128.70456924288138,
+          "max_m": 242.11019595035998,
+          "terminal_m": 33.000681087706695,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 59,
+            "INS": 1
+          },
+          "gnss_not_evaluated_after_60": 1,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15": {
+          "p95_m": 128.70456924288138,
+          "max_m": 242.11019595035998,
+          "terminal_m": 33.000681087706695,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 58,
+            "INS": 2
+          },
+          "gnss_not_evaluated_after_60": 2,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 2
+        },
+        "pre_05": {
+          "p95_m": 128.70456924288138,
+          "max_m": 242.11019595035998,
+          "terminal_m": 33.000681087706695,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 59,
+            "INS": 1
+          },
+          "gnss_not_evaluated_after_60": 1,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15_guard": {
+          "p95_m": 128.70456924288138,
+          "max_m": 242.11019595035998,
+          "terminal_m": 33.000681087706695,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 58,
+            "INS": 2
+          },
+          "gnss_not_evaluated_after_60": 2,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 2
+        }
+      }
+    },
+    {
+      "case": "baseline",
+      "seed": 102,
+      "samples": 120,
+      "gates": {
+        "legacy_post_15": {
+          "p95_m": 104.4297005520172,
+          "max_m": 145.66234066685317,
+          "terminal_m": 52.261788224301064,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15": {
+          "p95_m": 104.4297005520172,
+          "max_m": 145.66234066685317,
+          "terminal_m": 52.261788224301064,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 59,
+            "INS": 1
+          },
+          "gnss_not_evaluated_after_60": 1,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 1
+        },
+        "pre_05": {
+          "p95_m": 104.4297005520172,
+          "max_m": 145.66234066685317,
+          "terminal_m": 52.261788224301064,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15_guard": {
+          "p95_m": 104.4297005520172,
+          "max_m": 145.66234066685317,
+          "terminal_m": 52.261788224301064,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 59,
+            "INS": 1
+          },
+          "gnss_not_evaluated_after_60": 1,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 1
+        }
+      }
+    },
+    {
+      "case": "baseline",
+      "seed": 103,
+      "samples": 120,
+      "gates": {
+        "legacy_post_15": {
+          "p95_m": 95.41184084619042,
+          "max_m": 113.55325090210525,
+          "terminal_m": 61.07287291803098,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15": {
+          "p95_m": 95.41184084619042,
+          "max_m": 113.55325090210525,
+          "terminal_m": 61.07287291803098,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_05": {
+          "p95_m": 95.41184084619042,
+          "max_m": 113.55325090210525,
+          "terminal_m": 61.07287291803098,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15_guard": {
+          "p95_m": 95.41184084619042,
+          "max_m": 113.55325090210525,
+          "terminal_m": 61.07287291803098,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        }
+      }
+    },
+    {
+      "case": "high_noise",
+      "seed": 101,
+      "samples": 120,
+      "gates": {
+        "legacy_post_15": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 60,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 60,
+          "ess_gate_rejection_samples_after_60": 26
+        },
+        "pre_05": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 60,
+          "ess_gate_rejection_samples_after_60": 16
+        },
+        "pre_15_guard": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 60,
+          "ess_gate_rejection_samples_after_60": 26
+        }
+      }
+    },
+    {
+      "case": "high_noise",
+      "seed": 102,
+      "samples": 120,
+      "gates": {
+        "legacy_post_15": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 60,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15": {
+          "p95_m": 230.80234717859818,
+          "max_m": 327.8462826238518,
+          "terminal_m": 298.1721147191045,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 34,
+            "MAGNETIC": 26
+          },
+          "gnss_not_evaluated_after_60": 34,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 26
+        },
+        "pre_05": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 60,
+          "ess_gate_rejection_samples_after_60": 16
+        },
+        "pre_15_guard": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 60,
+          "ess_gate_rejection_samples_after_60": 26
+        }
+      }
+    },
+    {
+      "case": "high_noise",
+      "seed": 103,
+      "samples": 120,
+      "gates": {
+        "legacy_post_15": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 60,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 60,
+          "ess_gate_rejection_samples_after_60": 18
+        },
+        "pre_05": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 60,
+          "ess_gate_rejection_samples_after_60": 11
+        },
+        "pre_15_guard": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 60,
+          "ess_gate_rejection_samples_after_60": 18
+        }
+      }
+    },
+    {
+      "case": "magnetic_bias",
+      "seed": 101,
+      "samples": 120,
+      "gates": {
+        "legacy_post_15": {
+          "p95_m": 112.67792672938347,
+          "max_m": 215.54720920676107,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 1,
+            "INS": 59
+          },
+          "gnss_not_evaluated_after_60": 59,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 57,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 57,
+          "ess_gate_rejection_samples_after_60": 7
+        },
+        "pre_05": {
+          "p95_m": 112.67792672938347,
+          "max_m": 215.54720920676107,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 1,
+            "INS": 59
+          },
+          "gnss_not_evaluated_after_60": 59,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 57,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15_guard": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 57,
+          "ess_gate_rejection_samples_after_60": 7
+        }
+      }
+    },
+    {
+      "case": "magnetic_bias",
+      "seed": 102,
+      "samples": 120,
+      "gates": {
+        "legacy_post_15": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 58,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 57,
+          "ess_gate_rejection_samples_after_60": 6
+        },
+        "pre_05": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 58,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15_guard": {
+          "p95_m": 111.73410142750531,
+          "max_m": 114.51838874907178,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "INS": 60
+          },
+          "gnss_not_evaluated_after_60": 60,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 58,
+          "ess_gate_rejection_samples_after_60": 6
+        }
+      }
+    },
+    {
+      "case": "magnetic_bias",
+      "seed": 103,
+      "samples": 120,
+      "gates": {
+        "legacy_post_15": {
+          "p95_m": 161.09968994658806,
+          "max_m": 171.03174166766902,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 19,
+            "INS": 41
+          },
+          "gnss_not_evaluated_after_60": 41,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 35,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15": {
+          "p95_m": 161.09968994658806,
+          "max_m": 171.03174166766902,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 19,
+            "INS": 41
+          },
+          "gnss_not_evaluated_after_60": 41,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 35,
+          "ess_gate_rejection_samples_after_60": 5
+        },
+        "pre_05": {
+          "p95_m": 161.09968994658806,
+          "max_m": 171.03174166766902,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 19,
+            "INS": 41
+          },
+          "gnss_not_evaluated_after_60": 41,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 35,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15_guard": {
+          "p95_m": 161.09968994658806,
+          "max_m": 171.03174166766902,
+          "terminal_m": 114.51838874907178,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 19,
+            "INS": 41
+          },
+          "gnss_not_evaluated_after_60": 41,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 35,
+          "ess_gate_rejection_samples_after_60": 5
+        }
+      }
+    },
+    {
+      "case": "static_spoof",
+      "seed": 101,
+      "samples": 120,
+      "gates": {
+        "legacy_post_15": {
+          "p95_m": 128.70456924288138,
+          "max_m": 242.11019595035998,
+          "terminal_m": 33.000681087706695,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 59,
+            "INS": 1
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 60,
+          "first_rejection_latency_s": 0.0,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15": {
+          "p95_m": 128.70456924288138,
+          "max_m": 242.11019595035998,
+          "terminal_m": 33.000681087706695,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 58,
+            "INS": 2
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 60,
+          "first_rejection_latency_s": 0.0,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 2
+        },
+        "pre_05": {
+          "p95_m": 128.70456924288138,
+          "max_m": 242.11019595035998,
+          "terminal_m": 33.000681087706695,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 59,
+            "INS": 1
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 60,
+          "first_rejection_latency_s": 0.0,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15_guard": {
+          "p95_m": 128.70456924288138,
+          "max_m": 242.11019595035998,
+          "terminal_m": 33.000681087706695,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 58,
+            "INS": 2
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 60,
+          "first_rejection_latency_s": 0.0,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 2
+        }
+      }
+    },
+    {
+      "case": "static_spoof",
+      "seed": 102,
+      "samples": 120,
+      "gates": {
+        "legacy_post_15": {
+          "p95_m": 500.00000000046526,
+          "max_m": 500.00000000046526,
+          "terminal_m": 52.261788224301064,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 9,
+            "MAGNETIC": 51
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 51,
+          "first_rejection_latency_s": 9.0,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15": {
+          "p95_m": 500.00000000046526,
+          "max_m": 500.00000000046526,
+          "terminal_m": 52.261788224301064,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 9,
+            "MAGNETIC": 50,
+            "INS": 1
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 51,
+          "first_rejection_latency_s": 9.0,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 1
+        },
+        "pre_05": {
+          "p95_m": 500.00000000046526,
+          "max_m": 500.00000000046526,
+          "terminal_m": 52.261788224301064,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 9,
+            "MAGNETIC": 51
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 51,
+          "first_rejection_latency_s": 9.0,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15_guard": {
+          "p95_m": 500.00000000046526,
+          "max_m": 500.00000000046526,
+          "terminal_m": 52.261788224301064,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 9,
+            "MAGNETIC": 50,
+            "INS": 1
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 51,
+          "first_rejection_latency_s": 9.0,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 1
+        }
+      }
+    },
+    {
+      "case": "static_spoof",
+      "seed": 103,
+      "samples": 120,
+      "gates": {
+        "legacy_post_15": {
+          "p95_m": 95.41184084619042,
+          "max_m": 113.55325090210525,
+          "terminal_m": 61.07287291803098,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 60,
+          "first_rejection_latency_s": 0.0,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15": {
+          "p95_m": 95.41184084619042,
+          "max_m": 113.55325090210525,
+          "terminal_m": 61.07287291803098,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 60,
+          "first_rejection_latency_s": 0.0,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_05": {
+          "p95_m": 95.41184084619042,
+          "max_m": 113.55325090210525,
+          "terminal_m": 61.07287291803098,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 60,
+          "first_rejection_latency_s": 0.0,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15_guard": {
+          "p95_m": 95.41184084619042,
+          "max_m": 113.55325090210525,
+          "terminal_m": 61.07287291803098,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 60,
+          "first_rejection_latency_s": 0.0,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        }
+      }
+    },
+    {
+      "case": "nominal_gnss",
+      "seed": 101,
+      "samples": 120,
+      "gates": {
+        "legacy_post_15": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 60
+          },
+          "gnss_not_evaluated_after_60": 1,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 60
+          },
+          "gnss_not_evaluated_after_60": 2,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 2
+        },
+        "pre_05": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 60
+          },
+          "gnss_not_evaluated_after_60": 1,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15_guard": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 60
+          },
+          "gnss_not_evaluated_after_60": 2,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 2
+        }
+      }
+    },
+    {
+      "case": "nominal_gnss",
+      "seed": 102,
+      "samples": 120,
+      "gates": {
+        "legacy_post_15": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 60
+          },
+          "gnss_not_evaluated_after_60": 1,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 1
+        },
+        "pre_05": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15_guard": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 60
+          },
+          "gnss_not_evaluated_after_60": 1,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 1
+        }
+      }
+    },
+    {
+      "case": "nominal_gnss",
+      "seed": 103,
+      "samples": 120,
+      "gates": {
+        "legacy_post_15": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_05": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        },
+        "pre_15_guard": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "ins_p95_m": 111.73410142750531,
+          "sources": {
+            "GNSS": 60
+          },
+          "gnss_not_evaluated_after_60": 0,
+          "gnss_rejected_before_60": 0,
+          "gnss_rejected_after_60": 0,
+          "first_rejection_latency_s": null,
+          "magnetic_disagreement_latched_after_60": 0,
+          "ess_gate_rejection_samples_after_60": 0
+        }
+      }
+    }
+  ]
+}
