@@ -100,6 +100,7 @@ code/
 │   ├── metrics.py             % of distance, CEP, detection, coverage
 │   └── integrity.py           PARAKH reference sketch (kickoff build replaces this)
 ├── service.py                 live experimental JSON/SSE service + pilot console
+├── make_hosted_replays.py     static Pages replays from the Python navigator
 ├── run_realtime_benchmark.py  causal synthetic real-time benchmark
 ├── run_route_analysis.py      pre-flight magnetic availability report
 ├── run_baselines.py           dev/eval benchmark runner

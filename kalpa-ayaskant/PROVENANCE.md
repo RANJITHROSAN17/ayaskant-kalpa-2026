@@ -18,6 +18,7 @@ claims. This file is the answer.*
 | `ayaskant-comparison.html` | historical scoreboard from the legacy report + selected literature | ⚠️ rankings explicitly marked unverified; revise after rerun |
 | `code/results/realtime/realtime_benchmark.json` and `.md` | `code/run_realtime_benchmark.py` using `src/realtime.py` and `src/scenario.py` | 🧪 **synthetic-only causal benchmark**; not flight validation; uncertainty uncalibrated |
 | `pilot-console/` live display | hand-written static UI served by `code/service.py`; estimates come from `src/realtime.py` | experimental advisory interface; demo truth is shown only for synthetic replay |
+| `pilot-console/assets/replay-*.json` | `code/make_hosted_replays.py` running `src/realtime.py` on `src/scenario.py` | hosted Pages replay of actual Python outputs; synthetic, not live telemetry or flight validation |
 | Route analysis JSON/GeoJSON | `code/run_route_analysis.py` using `src/route.py` | planning aid only; not a route approval |
 
 ## SUPPORTING / SUPERSEDED (kept for the debugging record)
