@@ -35,7 +35,7 @@
 <div class="wrap">
 <header class="top">
   <a class="brand" href="../hub.html"><span class="sigil" aria-hidden="true">⌁</span><span>AYASKANT<small>PARAKH · NAVIGATION INTEGRITY</small></span></a>
-  <nav class="top-nav" aria-label="Page navigation"><a href="#how-it-works">How it works</a><a href="#demo">Try the demo</a><a href="#map-replay">Test replay</a><a href="../hub.html">All experiences ↗</a></nav>
+  <nav class="top-nav" aria-label="Page navigation"><a href="#how-it-works">How it works</a><a href="#demo">Try the demo</a><a href="#recorded-flight">Flight check</a><a href="#map-replay">Test replay</a><a href="../hub.html">All experiences ↗</a></nav>
   <span class="status-tag">SIMULATION · NOT FLIGHT DATA</span>
 </header>
 <main id="main-content">
@@ -126,6 +126,18 @@
     <article class="source-card"><span>04 / SURROUNDINGS</span><h3>Terrain or visual aiding</h3><p>Terrain sensors or cameras can compare observations with maps or landmarks. Performance depends on terrain or visual features, weather, lighting and map quality.</p><div class="availability">CONTEXT ONLY · NOT IMPLEMENTED</div></article>
   </div>
   <p class="usage-intro">Magnetic navigation is complementary, not a replacement for certified avionics. A disagreement between sources does not by itself identify which one is wrong.</p>
+</section>
+
+<section id="recorded-flight" class="section" aria-labelledby="recorded-title">
+  <div class="section-head"><div><div class="kicker">Real measurements · exploratory integration check</div><h2 id="recorded-title">A flight replay, with important limits</h2></div><p>One recorded aircraft segment checks that the causal Python navigator can process real magnetic and INS measurements. It does <strong>not</strong> validate GPS-denied performance.</p></div>
+  <div class="warning-panel"><strong>Why not GPS-denied?</strong> No explicit GNSS observation was provided after the initial fix, but the recorded INS may already use GNSS. The recorded position used for scoring may not be independent. This is not an operational flight display or a spoofing test.</div>
+  <div class="usage-grid">
+    <article class="use-step"><span>01 · INPUTS</span><h3>636 seconds of flight</h3><p>DAF–MIT AIA Flight 2005, line 2004: 637 samples at 1 Hz, compensated tail-stinger magnetometer, recorded INS and the Eastern_395 map. The map altitude differs from flight altitude.</p></article>
+    <article class="use-step"><span>02 · COMPARISON</span><h3>82.7 m vs 81.6 m</h3><p>95th-percentile discrepancy against the recorded reference: navigator 82.7 m, recorded-INS baseline 81.6 m. Reference independence is unverified; smaller is not proof of safety.</p></article>
+    <article class="use-step"><span>03 · WHAT HAPPENED</span><h3>Mostly INS fallback</h3><p>The navigator reported magnetic output for 71 of 637 samples; the remaining 566 used INS. No jamming or spoofing was injected. One segment and one seed do not establish reliability.</p></article>
+  </div>
+  <p class="usage-intro">Dataset: DAF–MIT AIA Open Flight Data for Magnetic Navigation Research, v3, provided by the United States Air Force pursuant to Cooperative Agreement FA8750-19-2-1000; used 9 December 2026. Gnadt et al. <a href="https://doi.org/10.5281/zenodo.12723700">Dataset ↗</a> · <a href="https://doi.org/10.48550/arXiv.2007.12158">Accompanying paper ↗</a></p>
+  <div class="evidence-links"><a href="../kalpa-ayaskant/code/results/flight-integration/FLIGHT_2005_EXPLORATORY.md">Read methods, results and limitations ↗</a></div>
 </section>
 
 <section id="map-replay" class="section" aria-labelledby="replay-title">
