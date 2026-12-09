@@ -43,10 +43,12 @@ Magnetic aiding is withheld when:
 
 - the filter is warming up;
 - map coverage is insufficient;
-- particle agreement/ESS is too low;
+- the existing post-resampling ESS check is too low (see limitation below);
 - the local map gradient lacks position information;
 - heuristic uncertainty exceeds the configured advisory limit;
 - the telemetry gap is too large.
+
+**ESS limitation:** `pre_resampling_effective_sample_size` exposes weight concentration before any resampling; `particles_resampled` indicates whether resampling happened. The legacy `effective_sample_size` is measured after resampling and resets to the particle count when resampling occurs. The current availability check still uses that legacy value and can therefore miss concentrated weights on those updates. These diagnostics do not fix that gate. Changing the gate needs a separately evaluated threshold and independent validation; neither ESS nor particle count establishes accuracy or integrity. `null` pre-resampling ESS means no finite weights were available.
 
 If magnetic aiding is unavailable and GNSS is absent or rejected, the output is explicitly **INS dead reckoning**, with a growing uncertainty heuristic. The system does not present that as a magnetic fix.
 

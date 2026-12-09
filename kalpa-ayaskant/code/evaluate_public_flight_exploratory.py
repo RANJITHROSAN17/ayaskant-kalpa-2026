@@ -5,12 +5,13 @@ import hashlib
 import json
 from collections import Counter
 from pathlib import Path
+from typing import Sequence
 import h5py
 import numpy as np
 from src.config import DATA_DIR, EARTH_RADIUS_M
 from src.datalib import load_map
 from src.magnav import AnomalyMap
-from src.realtime import NavigationInput, RealtimeConfig, RealtimeNavigator
+from src.realtime import NavigationEstimate, NavigationInput, RealtimeConfig, RealtimeNavigator
 from src.scenario import horizontal_error_m
 
 
@@ -20,6 +21,36 @@ PROFILES = {
     'ad29d8bb5ab8a3c97ac02b8f83b41b01': ('Flt1007_train, line 1007.02', 1007.02, 'Perth_800', 2020 + 188 / 366),
     'a8ed06c21d699ac09851fb70382ca749': ('Flt2007_train, line 2005.01', 2005.01, 'Eastern_drape', 2021 + 357 / 365),
 }
+
+def summarize_diagnostics(estimates: Sequence[NavigationEstimate], errors: Sequence[float]) -> dict[str, object]:
+    """Summarize states and scored discrepancies, without publishing tracks.
+
+    Reasons overlap and output-source groups are not randomized.
+    """
+    if len(estimates) != len(errors) or not len(estimates):
+        raise ValueError('estimates and errors must have the same nonzero length')
+    reasons = Counter(reason for estimate in estimates for reason in set(estimate.reasons))
+    counts = Counter(estimate.source for estimate in estimates)
+    scored = {}
+    for source in sorted(counts):
+        group = np.array([float(err) for est, err in zip(estimates, errors) if est.source == source])
+        if not np.isfinite(group).all():
+            raise ValueError('non-finite scoring error')
+        scored[source] = {'samples': len(group), 'median_m': float(np.percentile(group, 50)),
+                          'p95_m': float(np.percentile(group, 95)), 'max_m': float(np.max(group))}
+    latched = [estimate.timestamp_s for estimate in estimates if estimate.magnetic_disagreement_alarm]
+    pre_ess = [estimate.pre_resampling_effective_sample_size for estimate in estimates
+               if estimate.pre_resampling_effective_sample_size is not None]
+    ess_stats = (None if not pre_ess else {'samples': len(pre_ess),
+                 'min': float(min(pre_ess)), 'median': float(np.median(pre_ess))})
+    resampled = sum(estimate.particles_resampled for estimate in estimates)
+    return {'pre_resampling_ess': ess_stats, 'resampled_samples': resampled,
+            'reason_sample_counts': dict(sorted(reasons.items())),
+            'errors_by_output_source': scored,
+            'first_magnetic_disagreement_latch_s': float(latched[0]) if latched else None,
+            'magnetic_disagreement_latched_samples': len(latched),
+            'interpretation': 'Reason counts may overlap. Conditional errors are descriptive, not causal or independent flight validation.'}
+
 
 def run(path, output):
     path = Path(path)
@@ -62,6 +93,7 @@ def run(path, output):
     def stats(a):
         return {'median_m':float(np.percentile(a,50)), 'p95_m':float(np.percentile(a,95)), 'terminal_m':float(a[-1]), 'max_m':float(np.max(a))}
     report = {'title':'Recorded-flight integration check · not GPS-denied validation','flight':flight,'source':'DAF–MIT AIA Open Flight Data for Magnetic Navigation Research v3','doi':'https://doi.org/10.5281/zenodo.12723700','md5':digest,'samples':len(t),'duration_s':float(t[-1]),'sample_interval_s':1,'initial_fix':'first recorded reference position','navigator_gnss_input':'none after initial fix; recorded INS may contain GNSS aiding','reference':'recorded lat/lon; independence from recorded INS is unverified','sensor':'mag_1_c: compensated tail-stinger total field; not cabin sensor','map':map_name,'map_altitude_m':float(map_alt),'flight_altitude_min_m':float(np.min(alt)),'flight_altitude_max_m':float(np.max(alt)),'navigator':stats(errors),'recorded_ins':stats(baseline),'source_counts':dict(Counter(e.source for e in estimates)),'warnings':['Recorded INS GNSS dependence is unverified; do not call this GPS-denied accuracy.','Comparison reference independence is unverified.','One segment and one seed; recorded INS independence and reference independence are unverified.','Fixed map altitude; no altitude continuation in this causal replay.','No injected jamming or spoofing; GNSS monitor is unavailable.','Magnetic sensor is a compensated tail-stinger, not a calibrated cabin installation.']}
+    report['diagnostics'] = summarize_diagnostics(estimates, errors)
     Path(output).write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
     return report
 

@@ -1,172 +1,61 @@
-<div align="center">
+# AYASKANT / PARAKH
 
-# AYASKANT
-### Navigation that keeps its bearings when the sky lies.
+### A cautious second opinion when aircraft GPS cannot be trusted
 
-**A magnetic-aided navigation research prototype · Kalpa 2026 Deep Tech Hackathon · Track 1**
+Ayaskant explores using a magnetic anomaly map and aircraft motion to estimate position when satellite signals are missing or misleading. PARAKH compares available navigation sources and can report disagreement or a degraded estimate rather than assert that one source is correct. This is an **experimental research prototype**, not a certified navigation system or a proven replacement for GPS.
 
-[Open the guided interactive PoC](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-poc-demo/) · [Browse all experiences](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/hub.html) · [Flight Deck](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-flightdeck/) · [Comparison](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-comparison.html) · [Dashboard](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/kalpa-ayaskant/dashboard.html)
+**Track:** Navigation Without GPS. **Working challenge:** navigate when satellite signals are jammed or spoofed using public magnetic-field flight data; confirm exact wording and judging rules at kickoff. **Our focus:** a reproducible, integrity-aware research workflow—not a claim to have invented magnetic navigation or outperformed existing systems.
 
-*Start with the project overview for the problem, approach, evidence and limitations. The Pages root redirects there; explore the synthetic navigation lab or concept walkthrough next (GitHub source links show code, not the interactive site).*
+**60-second tour:** [guided concept demo](ayaskant-poc-demo/) → [project overview](hub.html) → [evidence and limitations](#evidence-at-a-glance). The browser demo is an illustrative simulation, not the Python estimator or a real flight.
 
-*Ayaskant* (आयस्कान्त, “lodestone”) pairs magnetic-anomaly navigation with GNSS/INS.
-Its integrity layer, **PARAKH** (परख, “to examine”), asks not just “do these sensors disagree?” but “which source should we trust—and when should we abstain?”
+## What exists now / 36-hour build declaration
 
-</div>
+The causal Python navigator, synthetic tests, recorded-data integration checks, visual demos and documentation in this repository are **pre-kickoff work**. No 36-hour sprint work is claimed here. The team must log what is added during the actual event, including timestamps, contributors, dependencies and AI use; preserve the pre-kickoff baseline. Event dates and submission rules require organiser confirmation. See [disclosure](docs/COMPLIANCE_DISCLOSURE.md).
 
----
+## Quickstart: reproduce the synthetic benchmark
 
-## The idea in one picture
-
-```text
- GNSS ──────────────┐
-                     ├── PARAKH: compare · detect · isolate · report confidence ──► trusted navigation output
- INS ───────────────┤
-                     │
- Magnetometer ─► magnetic-map matching ──────────────────────────────────────────┘
-```
-
-GNSS can be jammed or spoofed; inertial navigation drifts; magnetic-map matching depends on the quality and distinctiveness of the map and sensor installation. Ayaskant explores a **second navigation reference plus an integrity referee**—not a claim that any one sensor is infallible or that this research prototype is ready to fly.
-
-## Why this project is different
-
-- **A second answer, not another GNSS alarm.** Magnetic map matching supplies an independent position estimate to compare against the GNSS/INS solution.
-- **Two-way fault reasoning.** A disagreement is evidence, not proof that GPS is at fault. PARAKH considers map-side faults too and can return **UNKNOWN** rather than confidently blaming the wrong source.
-- **Evidence and explanation travel together.** The repository includes a reproducible Python benchmark, a real-track replay, a separate synthetic concept demo, and provenance/compliance notes. The demo is designed to make the system legible—not to substitute for measured results.
-- **Limitations are part of the result.** Hold-outs, imperfect fault isolation, map observability, and sensor-tier effects are surfaced instead of hidden behind a single headline score.
-
-## Results snapshot
-
-**Status correction (8 Dec 2026): the numbers below are an archived baseline, not proof of GPS-denied end-to-end navigation.** The earlier runner used recorded reference coordinates for per-sample IGRF core-field correction and passed latitude/longitude to `ppigrf` in the wrong order. The estimator has now been changed to iterate IGRF at its INS/MagNav estimated positions using the documented API order, but the real-flight report has not yet been regenerated with those fixes. Raw flights are not included in this checkout, so the revised method has no verified benchmark numbers yet. See [GPS-denied evaluation protocol](kalpa-ayaskant/code/GPS_DENIED_VALIDATION.md).
-
-The archived report evaluates six USAF/MIT AIA flight segments against INS. S1–S4 were development-influenced; S5 is a held-out segment and S6 an unseen held-out flight. Its main position metric is horizontal error as a percentage of distance travelled. **Do not quote these archived values as results of the revised GPS-denied pipeline.**
-
-| Segment | Evaluation | INS error | Magnetic-aided error | Reported comparison |
-|---|---|---:|---:|---:|
-| S1 | Development-influenced · 557 m | 1.198% | **0.086%** | 13.9× lower error |
-| S2 | Development-influenced · 300 m | 3.543% | **0.086%** | 41.4× lower error |
-| S3 | Development-influenced · 799 m | **0.014%** | 0.018% | INS was better |
-| S4 | Development-influenced hard case · 3,101 m | 0.449% | **0.342%** | 1.3× lower error |
-| S5 | Held-out segment · 402 m | 0.118% | **0.023%** | 5.1× lower error |
-| S6 | Held-out flight · 401 m | 0.009% | **0.007%** | 1.4× lower error |
-
-These are **research benchmark results, not operational performance guarantees**. The report’s attack matrix uses software fault-injection scenarios, not live RF spoofing. Across 36 attack cases, it records 23 correct classifications, 8 safe abstentions, 3 wrong confident classifications, and 2 not evaluated. In particular, fault isolation remains a known weakness; a fast alarm is not the same as a correct diagnosis. Read the complete [benchmark report](kalpa-ayaskant/code/results/TEST_REPORT.md) and [provenance map](kalpa-ayaskant/PROVENANCE.md) before quoting results.
-
-A separate [causal real-time synthetic benchmark](kalpa-ayaskant/code/results/realtime/REALTIME_BENCHMARK.md) now exercises the live navigator without future samples or post-initial GPS input to the magnetic estimator. It includes jamming, higher noise, and persistent static-spoof rejection. These are constructed software tests—not measured aircraft performance—and its uncertainty values are uncalibrated heuristics.
-
-## Try it
-
-### Live pilot navigation lab
-
-A causal Python navigator, authenticated JSON/SSE service, synthetic live replay, and pilot-facing console are now included. This is the path intended for future telemetry adapters; it is separate from the browser concept simulator.
+Python 3.10+ and the checked-in Perth magnetic map are required; Node.js is needed only for the browser simulation tests. Example for macOS/Linux, from the repository root:
 
 ```bash
 cd kalpa-ayaskant/code
-python -m pip install -r requirements.txt
-python service.py --host 0.0.0.0 --port 8000 --map Perth_800
-```
-
-Open `http://localhost:8000`. See the [pilot console guide](pilot-console/README.md) and [real-time implementation/API notes](kalpa-ayaskant/code/REALTIME.md). It remains **experimental advisory software, not operational or certified navigation**.
-
-### Browser experiences
-
-**The Pages root opens the [Ayaskant project overview](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/hub.html).** It explains the problem, approach, synthetic evidence and limits, and guides visitors to the experiences below. Links to `github.com/.../blob/.../*.html` show the source code; use the Pages links to run the interface.
-
-| Experience | Live page | What it shows | Evidence status |
-|---|---|---|---|
-| Pilot Navigation Lab | [Open the lab](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/pilot-console/) | Hosted replay, source and integrity displays, and synthetic validation explorer | Hosted data are **synthetic**; not certified navigation |
-| Ayaskant concept walkthrough | [Open guided PoC](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-poc-demo/) | Start with a guided explanation, explore simulated GPS takeover/jamming/map faults, then inspect the Python estimator replay over a checked-in magnetic map | Browser scenarios and replay track are **synthetic**; the map raster is real project data, not real-flight evidence |
-| Flight Deck | [Open replay](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-flightdeck/) | Archived benchmark flight tracks and timelines, with a 2D/3D replay | Legacy visualization; not a rerun of the revised GPS-denied estimator |
-| Benchmark comparison | [Open comparison](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-comparison.html) | Historical project and published-result context | Archived claims; not current GPS-denied evidence |
-| War-room dashboard | [Open dashboard](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/kalpa-ayaskant/dashboard.html) | Project overview and hackathon planning materials | Planning/dashboard view |
-
-For local use, serve the repository with a local HTTP server (for example, `python -m http.server 8000` from the repository root) and open the corresponding page in a browser. Online geographic tiles require internet; relative links from GitHub's source viewer do not render the site.
-
-### Reproduce the benchmark
-
-Requires Python 3.10 or newer. The raw flight files are not included; the downloader fetches them from the source and converts them locally. Please review the dataset terms in [`LICENSE_COMPLIANCE.md`](kalpa-ayaskant/LICENSE_COMPLIANCE.md) before downloading or reusing data.
-
-```bash
-cd kalpa-ayaskant/code
-python -m venv .venv
-# macOS / Linux
+python3 -m venv .venv
 source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python get_data.py
-python run_full_test_suite.py
+python run_realtime_benchmark.py --output-dir /tmp/ayaskant-kalpa-benchmark
+cat /tmp/ayaskant-kalpa-benchmark/REALTIME_BENCHMARK.md
+python -m unittest discover -s tests -q
 ```
 
-The benchmark writes `results/TEST_REPORT.md`, `results/RESULTS.json`, and figures. It may take several minutes and downloads roughly 280 MB. To run the synthetic demo’s behavioral checks instead:
+The benchmark writes a Markdown table and JSON to the chosen directory, without downloading flight data. One run took **24 s** in the development sandbox using Python 3.11; setup, runtime and per-update timing vary by machine. Expect endpoint errors approximately 153.2 m vs 227.7 m INS in the 5 nT jamming case and 227.7 m vs 227.7 m in the 20 nT case. See [benchmark](kalpa-ayaskant/code/results/realtime/REALTIME_BENCHMARK.md) for all four cases and conditions. Timing is not an embedded-hardware measurement. On Windows, use `.venv\Scripts\Activate.ps1` and a writable local output directory.
 
-```bash
-cd ../..  # return to the repository root
-python scripts/check_html.py
-(cd ayaskant-poc-demo && node test-sim.js)
-```
+To inspect the project in a browser, from the repository root run `python -m http.server 8000` and open `http://localhost:8000`. The [pilot lab](pilot-console/) contains a synthetic replay; a local API-backed service can be started with `python service.py --host 127.0.0.1 --port 8000 --map Perth_800` from `kalpa-ayaskant/code`. Do not expose it to an untrusted network without reviewing [service notes](kalpa-ayaskant/code/REALTIME.md). For browser checks: `python scripts/check_html.py` and `node ayaskant-poc-demo/test-sim.js` from the root.
 
-## How to read this repository
+## Evidence at a glance
 
-```text
-.
-├── .github/                         CI plus issue/PR templates
-├── README.md                        overview, demos, evidence status, setup
-├── index.html / hub.html            Pages entry point and frontend directory
-├── ayaskant-poc-demo/               synthetic interactive concept demo + tests
-├── ayaskant-flightdeck/              archived benchmark replay visualization
-├── pilot-console/                   live experimental advisory UI (served by Python)
-├── ayaskant-comparison.html          archived, unranked historical comparisons
-├── make_release.py                   safe convenience bundle builder
-├── scripts/check_html.py             HTML/local-link/accessibility smoke checks
-├── CONTRIBUTING.md / SECURITY.md     contribution and responsible-use guidance
-└── kalpa-ayaskant/
-    ├── dashboard.html                planning dashboard (draft dates/rubric)
-    ├── code/
-    │   ├── run_full_test_suite.py    experimental GPS-denied benchmark runner
-    │   ├── service.py                authenticated live telemetry API + SSE + demo
-    │   ├── run_realtime_benchmark.py causal synthetic real-time benchmark
-    │   ├── run_route_analysis.py     pre-flight magnetic availability analysis
-    │   ├── REALTIME.md               real-time architecture, API, and limits
-    │   ├── GPS_DENIED_VALIDATION.md  evaluation protocol, assumptions, and status
-    │   ├── results/                  archived and synthetic reports, clearly separated
-    │   ├── src/                      offline + real-time navigation and integrity code
-    │   └── tests/                    offline, real-time, route, and service tests
-    ├── docs/                         technical design, strategy, evidence, submissions
-    ├── LICENSE_COMPLIANCE.md         dataset rights and redistribution policy
-    └── PROVENANCE.md                 artifact-to-code map and trust checklist
-```
+| Experiment | Comparison | What it means |
+|---|---|---|
+| **Synthetic jamming, 5 nT** | Endpoint **153.2 m** vs INS **227.7 m**; output post-30 s p95 **203.7 m** | One constructed 240 s route; GNSS available for first 30 s; not flight accuracy. |
+| **Synthetic jamming, 20 nT** | Endpoint **227.7 m** vs INS **227.7 m**; output p95 **217.8 m** | No endpoint gain in this case; magnetic aiding can fail or worsen tail errors. |
+| **Recorded flights, exploratory** | Navigator p95 vs recorded INS: Flight 1007 **165.6 vs 163.5 m**, Flight 2007 **123.4 vs 123.2 m**, Flight 2005 **82.7 vs 81.6 m** | Recorded INS may use GNSS; scoring reference independence unverified. Not GPS-denied validation. |
+| **Synthetic magnetic bias** | +100 nT guard latch at **2 s** in three constructed seeds | Threshold chosen after looking at examples; no independent validation or calibrated integrity. |
 
-## Research boundaries & responsible interpretation
+The synthetic nominal GNSS case uses an unrealistically perfect fix. The browser toy additionally uses simulated true velocity and must not be presented as the flight algorithm. [Recorded-flight methods](kalpa-ayaskant/code/results/flight-integration/MULTI_FLIGHT_EXPLORATORY.md) · [Synthetic fault cases](kalpa-ayaskant/code/results/realtime/ROBUSTNESS_SYNTHETIC.md) · [Claim-to-evidence matrix](docs/RESEARCH_AND_EVIDENCE.md).
 
-- **Not certified and not for operational navigation.** This is a hackathon research prototype, not an avionics system, safety case, or flight-ready GPS replacement. The new live service is an experimental advisory path, not an exception to this boundary.
-- **Fault injection is not RF testing.** Attack experiments alter data in software; they do not transmit or validate real-world GNSS interference.
-- **A demo is not evidence.** The concept demo is synthetic. The checked-in benchmark report is an archived run with reference-position IGRF preprocessing; do not cite it as GPS-denied end-to-end evidence. The revised estimator assumes one known initial fix, then uses INS/MagNav estimates; fresh held-out results and convergence checks are pending.
-- **Data rights are separate from code rights.** Raw DAF-MIT flight data is not redistributed. Users fetch it from the source and are responsible for its access terms; maps and other third-party materials retain their own licenses.
-- **Reproducibility matters.** Fixed seeds and a machine-readable results file support reruns, but results depend on the frozen code, data, maps, and stated evaluation protocol.
+**Still unverified:** GNSS-independent INS input and independent reference in real flight, broad map/altitude coverage, aircraft magnetic compensation, calibrated confidence, reliable spoof isolation, autopilot integration, Raspberry Pi performance, regulatory approval and commercial viability. No system here is for operational flight.
 
-## Protecting the project
+## Venture and India-rooted IP hypothesis
 
-This repository is public so judges and reviewers can inspect the work. **Public visibility does not grant permission to copy, rebrand, republish, or host a competing copy of the project.** Project-authored source, documentation, and page designs are reserved under [`LICENSE`](LICENSE); third-party datasets and dependencies are excluded and remain subject to their own terms.
+The first proposed buyer is an **Indian UAV or aerospace research organisation** that needs an offline, instrumented evaluation of positioning resilience—not an airline buying a certified system. The proposed paid pilot would be a scoped replay and sensor-integration study, subject to permissions and technical feasibility; no partner, price or commercial agreement exists. India-rooted IP is a possible future outcome of locally developed integration, calibration and evaluation know-how, **not an established patent, ownership claim over geomagnetic data, or novelty claim over prior art**. See the [pilot, indicative cost model and 90-day plan](docs/VENTURE_AND_IP.md).
 
-A repository license is a legal notice, **not technical copy protection**. Because the browser experiences are static files and the source is publicly readable, no README, watermark, or JavaScript check can make them impossible to copy or redeploy. Preventing practical copying requires keeping deployable source private (or serving it from infrastructure you control) and sharing only an authorized demo. Please preserve the Ayaskant/PARAKH identity and attribution when discussing this project.
+## Repository guide
 
-For review and collaboration, see [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`SECURITY.md`](SECURITY.md). To make a convenience ZIP of Git-tracked project files, run `python make_release.py`; it writes under the ignored `dist/` directory and excludes raw flight recordings. **Review third-party terms before redistributing any bundle**—packaging does not grant additional rights.
+| Need | Location |
+|---|---|
+| Causal navigator, synthetic scenario, integrity monitoring | [`kalpa-ayaskant/code/src/`](kalpa-ayaskant/code/src/) |
+| Reproducible cases, baselines and recorded-flight evaluator | [`kalpa-ayaskant/code/`](kalpa-ayaskant/code/) · [`results/`](kalpa-ayaskant/code/results/) |
+| Methods and claim boundaries | [Research and evidence](docs/RESEARCH_AND_EVIDENCE.md) |
+| Pilot economics, IP and delivery gates | [Venture and IP](docs/VENTURE_AND_IP.md) |
+| Prior work, AI, datasets and licences | [Compliance disclosure](docs/COMPLIANCE_DISCLOSURE.md) |
+| Submission drafts | [`submission/`](submission/) |
 
-## Citation & provenance
-
-For benchmark context, cite the dataset as specified by its maintainers:
-
-> [DataSet Name] provided by the United States Air Force pursuant to Cooperative Agreement Number FA8750-19-2-1000.
-
-See [`PROVENANCE.md`](kalpa-ayaskant/PROVENANCE.md) for which code produces each artifact, and [`LICENSE_COMPLIANCE.md`](kalpa-ayaskant/LICENSE_COMPLIANCE.md) for dataset use and redistribution notes.
-
----
-
-<div align="center">
-
-**AYASKANT · PARAKH**<br>
-*Navigation that tells the truth—even when it has to say “I don’t know.”*
-
-© 2026 Ayaskant project authors · All rights reserved. See [LICENSE](LICENSE).
-
-</div>
+Third-party flight files are not committed. The dataset release includes both a public-domain notice and an access agreement; their application to this event, publication and future commercial use requires confirmation with the provider. External code and data retain their own terms; the [project licence](LICENSE) is separate and grants limited review permission. Legacy reports contain known preprocessing errors and must not be cited as validation of the revised GPS-denied estimator. See [dataset terms](kalpa-ayaskant/LICENSE_COMPLIANCE.md) and [validation protocol](kalpa-ayaskant/code/GPS_DENIED_VALIDATION.md).

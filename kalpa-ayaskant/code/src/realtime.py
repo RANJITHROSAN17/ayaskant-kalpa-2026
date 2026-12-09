@@ -235,6 +235,8 @@ class NavigationEstimate:
     observability_nt_per_m: float
     effective_sample_size: float
     innovation_rms_nt: float
+    pre_resampling_effective_sample_size: float | None = None
+    particles_resampled: bool = False
     magnetic_ins_disagreement_m: float | None = None
     magnetic_disagreement_alarm: bool = False
     magnetic_disagreement_pending: bool = False
@@ -406,6 +408,8 @@ class RealtimeNavigator:
         variance = dof * cfg.measurement_sigma_nt ** 2
         log_weights = -0.5 * (dof + 1.0) * np.log1p(np.square(residual) / variance)
         log_weights[~valid_map] = -np.inf
+        pre_resampling_ess: float | None = None
+        particles_resampled = False
         if not np.isfinite(log_weights).any():
             weights = np.zeros(cfg.particle_count)
             weights[:] = 1.0 / cfg.particle_count
@@ -425,7 +429,9 @@ class RealtimeNavigator:
                 weights[valid_map] * np.square(finite_residual))))
                 if len(finite_residual) else float("nan"))
             ess = float(1.0 / max(np.square(weights).sum(), 1e-15))
+            pre_resampling_ess = ess
             if ess < cfg.min_ess_fraction * cfg.particle_count:
+                particles_resampled = True
                 self._particles = self._resample(self._particles, weights, cfg.particle_count)
                 self._particles += self.rng.normal(0.0, 2.0, self._particles.shape)
                 weights = np.full(cfg.particle_count, 1.0 / cfg.particle_count)
@@ -555,6 +561,8 @@ class RealtimeNavigator:
             magnetic_disagreement_pending=disagreement_pending,
             magnetic_confidence=round(float(confidence), 1), map_coverage=round(coverage, 4),
             observability_nt_per_m=round(gradient, 7), effective_sample_size=round(ess, 1),
+            pre_resampling_effective_sample_size=(round(pre_resampling_ess, 1) if pre_resampling_ess is not None else None),
+            particles_resampled=particles_resampled,
             innovation_rms_nt=(round(innovation_rms, 3) if math.isfinite(innovation_rms) else None),
             integrity=integrity,
             ins_latitude_deg=sample.ins_lat_deg, ins_longitude_deg=sample.ins_lon_deg,
