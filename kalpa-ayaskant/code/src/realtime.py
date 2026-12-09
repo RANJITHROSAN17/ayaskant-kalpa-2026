@@ -354,6 +354,14 @@ class RealtimeNavigator:
         indices = np.searchsorted(cumulative, positions)
         return particles[indices].copy()
 
+    def _ess_gate_rejects(self, post_ess: float, pre_ess: float | None) -> bool:
+        """Legacy post-resampling gate; isolated for controlled research comparisons."""
+        return post_ess < self.config.min_ess_fraction * self.config.particle_count
+
+    def _disagreement_candidate_usable(self, magnetic_available: bool, reasons: list[str]) -> bool:
+        """Production behavior: only available magnetic estimates count toward the guard."""
+        return magnetic_available
+
     def update(self, sample: NavigationInput) -> NavigationEstimate:
         cfg = self.config
         ins_n, ins_e = self._to_local(sample.ins_lat_deg, sample.ins_lon_deg)
@@ -462,7 +470,7 @@ class RealtimeNavigator:
         if coverage < cfg.min_map_coverage:
             magnetic_available = False
             reasons.append("Insufficient magnetic map coverage")
-        if ess < cfg.min_ess_fraction * cfg.particle_count:
+        if self._ess_gate_rejects(ess, pre_resampling_ess):
             magnetic_available = False
             reasons.append("Magnetic hypotheses are too dispersed")
         if gradient < cfg.min_gradient_nt_per_m:
@@ -481,7 +489,8 @@ class RealtimeNavigator:
         # solutions, latch after sustained disagreement, and require reset.
         disagreement = (math.hypot(float(weighted[0]) - ins_n, float(weighted[1]) - ins_e)
                         if np.isfinite(weighted).all() and np.any(valid_map) else None)
-        disagreement_pending = (magnetic_available and disagreement is not None
+        disagreement_pending = (self._disagreement_candidate_usable(magnetic_available, reasons)
+                                and disagreement is not None
                                 and disagreement > cfg.magnetic_ins_limit_m)
         if disagreement_pending:
             self._magnetic_disagreement_streak += 1
