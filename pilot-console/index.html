@@ -7,6 +7,10 @@
   <meta name="description" content="Experimental replay of Ayaskant's causal magnetic-aided navigator, with integrity decisions and explicitly synthetic observations.">
   <title>Ayaskant · Pilot Navigation Lab</title>
   <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="geographic-map.css">
+<script defer src="vendor/leaflet/leaflet.js"></script>
+<script defer src="geographic-map.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to navigation display</a>
@@ -73,6 +77,14 @@
         <div id="map-empty" class="map-empty">Map preview unavailable</div>
         <div class="map-scale">Experimental · WGS-84 · not for flight</div>
       </div>
+<section class="geo-card" data-geographic-map="pilot" aria-label="Geographic reference map">
+  <h2>Interactive geographic map</h2>
+  <p>Teal marker and track show the current navigator output. The uncertainty circle is heuristic, not a protection limit. Hosted replay is synthetic; live service requires supplied telemetry.</p>
+  <p>Drag to pan; use + and − to zoom. Online map tiles disclose the viewed area and your IP address to OpenStreetMap. Map data is not an aeronautical chart; not for operational flight.</p>
+  <button type="button" class="geo-follow">Follow aircraft</button>
+  <div class="geo-map" role="region" aria-label="Interactive OpenStreetMap geographic view" tabindex="0"></div>
+  <p class="geo-status" role="status"></p>
+</section>
       <div class="legend" aria-label="Map legend">
         <span><i class="line solution"></i> Solution</span>
         <span><i class="line uncertainty"></i> Heuristic uncertainty (not a protection limit)</span>

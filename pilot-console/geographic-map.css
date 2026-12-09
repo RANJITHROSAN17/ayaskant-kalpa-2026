@@ -1,0 +1,12 @@
+.geo-card{background:#101c29;color:#e9f1f8;border:1px solid #294157;border-radius:14px;padding:18px;margin:18px 0;min-width:0;line-height:1.5;font-family:system-ui,sans-serif}
+.geo-card h2{margin:0 0 6px;font-size:18px;color:#e9f1f8;border:0;padding:0}
+.geo-card p{font-size:13px;color:#bfcedc;margin:5px 0 10px}
+.geo-card a{color:#8edbe0;text-decoration:underline}
+.geo-map{height:350px;min-width:0;width:100%;border-radius:9px;background:#233747;overflow:hidden}
+.geo-map .leaflet-control a{color:#222;text-decoration:none}
+.geo-map .leaflet-control-attribution a{color:#075d94}
+.geo-map .leaflet-control-attribution{color:#333}
+.geo-status{min-height:1.5em}
+.geo-card button.geo-follow{background:#173b45;color:#fff;border:1px solid #579c9c;border-radius:6px;padding:7px 11px;font:inherit;cursor:pointer;margin-bottom:10px}
+.geo-card button:focus-visible,.geo-card a:focus-visible{outline:3px solid #ffc56b;outline-offset:2px}
+@media(max-width:600px){.geo-card{padding:12px}.geo-map{height:280px}}

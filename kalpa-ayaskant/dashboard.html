@@ -73,6 +73,10 @@
   a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
   .tag{font-size:11px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--muted);margin-right:6px;display:inline-block;margin-bottom:4px}
 </style>
+<link rel="stylesheet" href="../pilot-console/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="../pilot-console/geographic-map.css">
+<script defer src="../pilot-console/vendor/leaflet/leaflet.js"></script>
+<script defer src="../pilot-console/geographic-map.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#dashboard-content">Skip to dashboard content</a>
@@ -191,6 +195,14 @@ code/specs/PARAKH_spec.md</pre>
   Pre-kickoff work is declared per competition rules.
 </div>
 
+<section class="geo-card" data-geographic-map="context" aria-label="Geographic reference map">
+  <h2>Interactive geographic map</h2>
+  <p>Reference map area only; this dashboard does not track an aircraft.</p>
+  <p>Drag to pan; use + and − to zoom. Online map tiles disclose the viewed area and your IP address to OpenStreetMap. Map data is not an aeronautical chart; not for operational flight.</p>
+
+  <div class="geo-map" role="region" aria-label="Interactive OpenStreetMap geographic view" tabindex="0"></div>
+  <p class="geo-status" role="status"></p>
+</section>
 </main>
 <script>
   const kick = new Date("2027-01-16T10:00:00+05:30");
