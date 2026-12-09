@@ -36,6 +36,26 @@ from src.scenario import ScenarioConfig, SyntheticScenario
 
 CODE_DIR = Path(__file__).resolve().parent
 CONSOLE_DIR = CODE_DIR.parents[1] / "pilot-console"
+# Explicit public project pages needed by the live console's results navigation.
+# Never serve the repository tree or raw flight files wholesale.
+PROJECT_DIR = CODE_DIR.parents[1]
+PUBLIC_PROJECT_FILES = frozenset({
+    "hub.html", "ayaskant-comparison.html", "assets/landing.css", "assets/ayaskant-hero.jpg",
+    "assets/results-strip.css", "ayaskant-poc-demo/index.html", "ayaskant-poc-demo/sim.js",
+    "ayaskant-flightdeck/index.html", "ayaskant-flightdeck/flight_data.js",
+    "kalpa-ayaskant/dashboard.html", "README.md", "LICENSE",
+    "docs/RESEARCH_AND_EVIDENCE.md", "kalpa-ayaskant/code/REALTIME.md",
+    "kalpa-ayaskant/code/GPS_DENIED_VALIDATION.md",
+    "kalpa-ayaskant/code/results/flight-integration/MULTI_FLIGHT_EXPLORATORY.md",
+    "kalpa-ayaskant/code/results/realtime/REALTIME_BENCHMARK.md",
+    "kalpa-ayaskant/code/results/realtime/ROBUSTNESS_SYNTHETIC.md",
+    "kalpa-ayaskant/code/results/ess-gate-evaluation/README.md",
+    "kalpa-ayaskant/code/results/synthetic/GPS_DENIED_BENCHMARK.md",
+    "kalpa-ayaskant/code/results/synthetic/PUBLISHED_BENCHMARK_COMPARISON.md",
+    "kalpa-ayaskant/code/results/synthetic/gps_denied_scenario.png",
+})
+PUBLIC_DIRECTORIES = {"ayaskant-poc-demo/": "ayaskant-poc-demo/index.html",
+                      "ayaskant-flightdeck/": "ayaskant-flightdeck/index.html"}
 MAP_NAMES = ("Eastern_395", "Eastern_drape", "Perth_800", "Renfrew_555", "Renfrew_drape")
 MAX_BODY_BYTES = 32_768
 
@@ -444,8 +464,16 @@ class AyaskantHandler(BaseHTTPRequestHandler):
 
     def _static(self, path: str) -> None:
         relative = "index.html" if path in ("", "/") else path.lstrip("/")
-        target = (CONSOLE_DIR / relative).resolve()
-        if CONSOLE_DIR.resolve() not in target.parents or not target.is_file():
+        relative = PUBLIC_DIRECTORIES.get(relative, relative)
+        if relative in PUBLIC_PROJECT_FILES:
+            target = (PROJECT_DIR / relative).resolve()
+            allowed_root = PROJECT_DIR.resolve()
+        else:
+            if relative.startswith("pilot-console/"):
+                relative = relative[len("pilot-console/"):] or "index.html"
+            target = (CONSOLE_DIR / relative).resolve()
+            allowed_root = CONSOLE_DIR.resolve()
+        if allowed_root not in target.parents or not target.is_file():
             self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
             return
         body = target.read_bytes()
