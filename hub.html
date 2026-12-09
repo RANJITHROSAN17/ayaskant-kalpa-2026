@@ -3,172 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080d13">
-  <meta name="description" content="Explore Ayaskant: a magnetic-aided navigation research prototype with interactive demos and benchmark replays.">
-  <title>Ayaskant — Navigation that tells the truth</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #080d13;
-      --panel: #101923;
-      --panel-hi: #152230;
-      --line: #233546;
-      --text: #ecf3f8;
-      --muted: #9aabba;
-      --amber: #ffc05b;
-      --mint: #74dfbd;
-      --blue: #7cb9ff;
-      --violet: #b99bff;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--text);
-      background:
-        radial-gradient(ellipse at 78% 8%, #183326 0, transparent 35rem),
-        radial-gradient(ellipse at 12% 30%, #192b42 0, transparent 40rem), var(--bg);
-      font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    a { color: inherit; }
-    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
-    header { display: flex; align-items: center; justify-content: space-between; padding: 26px 0; }
-    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 800; letter-spacing: .13em; }
-    .sigil {
-      display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #967444;
-      border-radius: 13px; color: var(--amber); background: #ffc05b12; font-size: 19px;
-    }
-    .brand small { display: block; color: var(--muted); font-size: 10px; letter-spacing: .18em; font-weight: 600; }
-    .repo { color: var(--muted); font-size: 13px; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-    .skip-link { position: absolute; left: -10000px; top: auto; padding: 10px; background: var(--text); color: var(--bg); z-index: 5; }
-    .skip-link:focus { left: 12px; top: 12px; }
-    .hero { padding: clamp(44px, 9vw, 106px) 0 58px; max-width: 850px; }
-    .eyebrow { color: var(--mint); font: 700 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .17em; text-transform: uppercase; }
-    h1 { margin: 16px 0 20px; font-size: clamp(42px, 8vw, 82px); line-height: .98; letter-spacing: -.065em; }
-    h1 span { color: var(--amber); }
-    .lede { max-width: 720px; color: #c1ccd5; font-size: clamp(17px, 2vw, 20px); }
-    .lede strong { color: white; }
-    .flow {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 27px;
-      color: var(--muted); font: 700 12px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .flow span { padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; background: #0c141caa; }
-    .flow b { color: var(--amber); font-size: 15px; }
-    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin: 0 0 18px; }
-    h2 { margin: 0; font-size: 23px; letter-spacing: -.035em; }
-    .section-head p { margin: 0; max-width: 430px; color: var(--muted); font-size: 13px; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .card {
-      position: relative; display: flex; flex-direction: column; min-height: 230px; padding: 23px;
-      overflow: hidden; border: 1px solid var(--line); border-radius: 17px; text-decoration: none;
-      background: linear-gradient(145deg, #14202b, #0d151e 75%); transition: transform .18s ease, border-color .18s ease, background .18s ease;
-    }
-    .card:hover { transform: translateY(-3px); border-color: #617787; background: linear-gradient(145deg, #192a38, #0e1821 75%); }
-    .card:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-color: var(--amber); }
-    .card::after { position: absolute; content: "↗"; right: 23px; top: 19px; color: #8194a3; font-size: 22px; }
-    .card .number { color: var(--amber); font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; }
-    .card h3 { margin: 24px 0 8px; font-size: 22px; letter-spacing: -.035em; }
-    .card p { max-width: 440px; margin: 0; color: var(--muted); font-size: 14px; }
-    .tag { align-self: flex-start; margin-top: auto; padding: 6px 9px; border: 1px solid #324656; border-radius: 99px; color: #c5d2dc; font-size: 11px; }
-    .card.demo .number { color: var(--mint); }
-    .card.flight .number { color: var(--amber); }
-    .card.compare .number { color: var(--blue); }
-    .card.warroom .number { color: var(--violet); }
-    .card.pilot .number { color: var(--mint); }
-    .truth { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; margin: 18px 0 56px; padding: 20px 22px; border: 1px solid #46513a; border-radius: 14px; background: #161b15aa; }
-    .truth strong { display: block; margin-bottom: 4px; color: #e8d4a8; font-size: 13px; }
-    .truth p { margin: 0; color: #b3b8aa; font-size: 12px; }
-    .truth a { color: var(--amber); font-size: 12px; white-space: nowrap; }
-    footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 22px 0 32px; border-top: 1px solid #1f2b36; color: #8393a1; font-size: 12px; }
-    footer a { text-underline-offset: 3px; }
-    @media (max-width: 650px) {
-      .wrap { width: min(100% - 28px, 560px); }
-      header { padding: 18px 0; flex-wrap: wrap; }
-      .repo { font-size: 11px; }
-      .hero { padding-top: 56px; }
-      .grid { grid-template-columns: 1fr; }
-      .card { min-height: 195px; }
-      .section-head { display: block; }
-      .section-head p { margin-top: 6px; }
-      .truth { grid-template-columns: 1fr; gap: 10px; }
-      .truth a { white-space: normal; }
-    }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
-  </style>
+  <meta name="theme-color" content="#0b141b">
+  <meta name="description" content="Ayaskant is an experimental aircraft navigation research project exploring magnetic maps, inertial navigation and honest integrity monitoring when GNSS is disrupted.">
+  <title>Ayaskant — Navigating when GPS can't be trusted</title>
+  <link rel="stylesheet" href="./assets/landing.css">
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-  <div class="wrap">
-    <header>
-      <a class="brand" href="./">
-        <span class="sigil" aria-hidden="true">⌁</span>
-        <span>AYASKANT<small>PARAKH · NAVIGATION INTEGRITY</small></span>
-      </a>
-      <a class="repo" href="https://github.com/RANJITHROSAN17/ayaskant-kalpa-2026">View project repository ↗</a>
-    </header>
-
-    <main id="main-content">
-      <section class="hero" aria-labelledby="main-title">
-        <div class="eyebrow">Kalpa 2026 · Deep Tech Hackathon · Track 1</div>
-        <h1 id="main-title">When the sky lies,<br><span>find another way.</span></h1>
-        <p class="lede"><strong>Ayaskant</strong> explores magnetic-aided navigation alongside GNSS and inertial sensors. <strong>PARAKH</strong> compares the evidence, flags disagreement, and can say “unknown” instead of making an unjustified call.</p>
-        <div class="flow" role="img" aria-label="Navigation flow: GNSS, inertial navigation, and magnetic map matching feed the PARAKH integrity layer">
-          <span>GNSS</span><b>+</b><span>INS</span><b>+</b><span>MAGNETIC MAP MATCHING</span><b>→</b><span>PARAKH INTEGRITY</span>
-        </div>
-      </section>
-
-      <section aria-labelledby="explore-title">
-        <div class="section-head">
-          <h2 id="explore-title">Explore the project</h2>
-          <p>Each experience opens directly. Start with the concept demo, then compare it with the benchmark replay.</p>
-        </div>
-        <div class="grid">
-          <a class="card demo" href="./ayaskant-poc-demo/">
-            <span class="number">01 / INTERACTIVE</span>
-            <h3>Concept demo</h3>
-            <p>Start with a guided walkthrough, explore simulated fault scenarios, then inspect a GPS-denied estimator replay on a real map with synthetic flight data.</p>
-            <span class="tag">Synthetic scenario · runs in browser</span>
-          </a>
-          <a class="card flight" href="./ayaskant-flightdeck/">
-            <span class="number">02 / BENCHMARK REPLAY</span>
-            <h3>Flight Deck</h3>
-            <p>Replay the archived benchmark tracks and timelines. These predate the revised GPS-denied estimator and are not its results.</p>
-            <span class="tag">Legacy visualization · not current validation</span>
-          </a>
-          <a class="card compare" href="./ayaskant-comparison.html">
-            <span class="number">03 / CONTEXT</span>
-            <h3>Benchmark comparison</h3>
-            <p>Browse an archived comparison page. Its rankings and claims are being revalidated; do not treat them as current results.</p>
-            <span class="tag">Archived claims · verify before citing</span>
-          </a>
-          <a class="card warroom" href="./kalpa-ayaskant/dashboard.html">
-            <span class="number">04 / PROJECT VIEW</span>
-            <h3>War-room dashboard</h3>
-            <p>Browse the project overview, hackathon plan, evidence links, and technical work map.</p>
-            <span class="tag">Project dashboard</span>
-          </a>
-          <a class="card pilot" href="./pilot-console/">
-            <span class="number">05 / VISUALIZED LAB</span>
-            <h3>Pilot Navigation Lab</h3>
-            <p>Open the animated anomaly map, live system flow, integrity decisions, and navigation tracks. The hosted version replays outputs generated by the Python navigator.</p>
-            <span class="tag">Hosted replay · experimental, not certified</span>
-          </a>
-        </div>
-      </section>
-
-      <aside class="truth" aria-label="Research status note">
-        <div>
-          <strong>Research prototype — not flight-ready or certified.</strong>
-          <p>The concept demo is synthetic; the checked-in real-data benchmark is a legacy run pending GPS-denied re-evaluation. Attack cases are software fault injections, not live RF testing.</p>
-        </div>
-        <a href="./kalpa-ayaskant/code/results/TEST_REPORT.md">Read the complete benchmark report ↗</a>
-      </aside>
-    </main>
-
-    <footer>
-      <span>AYASKANT · PARAKH · Kalpa 2026</span>
-      <span><a href="./README.md">Project README</a> · <a href="./LICENSE">Reuse terms</a></span>
-    </footer>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="header">
+  <div class="shell header-inner">
+    <a href="./hub.html" class="brand"><span class="brand-mark" aria-hidden="true">⌁</span><span>AYASKANT<small>MAGNETIC NAVIGATION RESEARCH</small></span></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="#problem">The problem</a><a href="#approach">Our approach</a><a href="#evidence">The evidence</a><a href="#explore">Explore</a></nav>
+    <a class="header-cta" href="./pilot-console/">Open the lab <span aria-hidden="true">↗</span></a>
   </div>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="shell hero-inner">
+      <div class="hero-copy">
+        <div class="kicker"><span class="pulse" aria-hidden="true"></span> A KALPA 2026 TRACK 1 CONCEPT <span class="dash">/</span> RESEARCH PROTOTYPE</div>
+        <h1 id="hero-title">When GPS is<br>uncertain, <em>navigation</em><br>shouldn't pretend.</h1>
+        <p>Aircraft rely on satellite navigation. Ayaskant explores another reference: the Earth's magnetic field—and a system that tells you when the evidence doesn't agree.</p>
+        <div class="actions"><a class="button primary" href="./pilot-console/">Explore the navigation lab <span aria-hidden="true">↗</span></a><a class="button ghost" href="#approach">See how it works <span aria-hidden="true">↓</span></a></div>
+        <div class="hero-foot"><span><i aria-hidden="true"></i> EXPERIMENTAL RESEARCH</span><span>01 / NAVIGATION WITHOUT GPS</span></div>
+      </div>
+      <div class="hero-aside" aria-label="Research status"><span class="aside-label">THE IDEA IN ONE LINE</span><p>Use the Earth's magnetic signature to help an aircraft navigate when satellite signals can't be relied on.</p><span class="aside-rule"></span><span class="aside-meta">EARTH FIELD <b>+</b> MOTION <b>+</b> INTEGRITY</span></div>
+    </div>
+    <span class="image-credit">ILLUSTRATIVE AI-GENERATED IMAGE · NOT FLIGHT DATA</span>
+  </section>
+  <div class="status-strip"><div class="shell status-inner"><span class="status-label"><i aria-hidden="true"></i> PROJECT STATUS</span><p><strong>Research, not a flight-ready product.</strong> Hosted demos are synthetic; real-flight validation of the current navigator is pending.</p><a href="#evidence">Understand the evidence <span aria-hidden="true">↗</span></a></div></div>
+
+  <section id="problem" class="section shell problem-section" aria-labelledby="problem-title">
+    <div class="section-index"><span>01</span> THE CHALLENGE</div>
+    <div class="problem-body"><div class="problem-heading"><p class="eyebrow">THE SIGNAL ISN'T ALWAYS THE TRUTH</p><h2 id="problem-title">A navigation problem<br><em>worth solving.</em></h2></div><div class="problem-copy"><p class="large">When satellite signals are jammed, lost or spoofed, an aircraft can lose its position—or receive a convincing but incorrect one.</p><p>Inertial navigation keeps estimating movement without satellites, but its position drifts. Magnetic maps offer another source of evidence, though they too can be incomplete, ambiguous or affected by interference.</p><a class="text-link" href="#approach">How Ayaskant approaches this <span aria-hidden="true">↗</span></a></div></div>
+    <div class="problem-cards"><article><span class="mini-number">01 / SIGNAL LOSS</span><h3>What if GPS disappears?</h3><p>Motion sensors can carry an estimate forward, but error can grow with time.</p></article><article><span class="mini-number">02 / SIGNAL DECEPTION</span><h3>What if GPS is wrong?</h3><p>Compare available sources instead of assuming that one reading is always right.</p></article><article><span class="mini-number">03 / THE HARD PART</span><h3>What if the backup is wrong?</h3><p>Magnetic interference and weak maps can also mislead. Uncertainty must be visible.</p></article></div>
+  </section>
+
+  <section id="approach" class="section approach-section" aria-labelledby="approach-title"><div class="shell">
+    <div class="section-index"><span>02</span> THE APPROACH</div>
+    <div class="section-heading"><div><p class="eyebrow">A SECOND REFERENCE, NOT A MAGIC SIGNAL</p><h2 id="approach-title">From Earth's field<br><em>to a cautious estimate.</em></h2></div><p>Ayaskant is a prototype for magnetic-aided navigation. PARAKH is the integrity layer that checks for disagreements and can mark the output degraded.</p></div>
+    <div class="flow-grid"><article><span class="flow-num">01</span><div class="flow-icon" aria-hidden="true">⌁</div><h3>Sense</h3><p>Start from a declared position and use motion and magnetic observations from the current sample.</p><span class="flow-tag">INS + MAGNETIC FIELD</span></article><article><span class="flow-num">02</span><div class="flow-icon" aria-hidden="true">◈</div><h3>Match</h3><p>Compare the observed field with an anomaly map. A particle filter maintains possible positions.</p><span class="flow-tag">MAGNETIC MAP</span></article><article><span class="flow-num">03</span><div class="flow-icon" aria-hidden="true">⌬</div><h3>Question</h3><p>PARAKH checks available GNSS and magnetic/INS consistency; disagreement doesn't prove which source is wrong.</p><span class="flow-tag">INTEGRITY MONITOR</span></article><article><span class="flow-num">04</span><div class="flow-icon" aria-hidden="true">↗</div><h3>Communicate</h3><p>Show the estimated position, source and uncertainty—or flag a degraded result when evidence is weak.</p><span class="flow-tag">ADVISORY OUTPUT</span></article></div>
+    <div class="approach-note"><span>THE KEY IDEA</span><p>Don't just output a coordinate. <strong>Show what supports it—and when that support is missing.</strong></p></div>
+    <div class="built-line"><span class="built-label">WHAT EXISTS TODAY</span><div><strong>01 / CAUSAL NAVIGATOR</strong><p>Python INS + magnetic particle filter and experimental integrity checks.</p></div><div><strong>02 / EXPLORABLE DEMOS</strong><p>Replay scenarios, map views and a visual test-results explorer.</p></div><div><strong>03 / EVALUATION TOOLS</strong><p>Separate-reference scoring and reproducible synthetic fault tests.</p></div></div>
+  </div></section>
+
+  <section id="evidence" class="section shell evidence-section" aria-labelledby="evidence-title">
+    <div class="section-index"><span>03</span> EVIDENCE, NOT HYPE</div>
+    <div class="section-heading"><div><p class="eyebrow">WHAT WE CAN ACTUALLY SAY</p><h2 id="evidence-title">Promising signals.<br><em>Honest boundaries.</em></h2></div><p>The current benchmarks are constructed scenarios, not aircraft-flight validation. They are useful for testing the software—not proving real-world accuracy.</p></div>
+    <div class="evidence-grid"><article class="result-card"><div class="result-top"><span>01 / SYNTHETIC JAMMING</span><span class="label">ONE SCENARIO</span></div><div class="big-number">32.7<span>%</span></div><h3>lower endpoint error than INS alone</h3><p>At 5 nT noise, output ended at <strong>153.2 m</strong> error versus <strong>227.7 m</strong> INS-only over a 240-second synthetic replay. GNSS was available for the first 30 seconds.</p><a href="./kalpa-ayaskant/code/results/realtime/REALTIME_BENCHMARK.md">See the test conditions <span aria-hidden="true">↗</span></a></article>
+    <article class="result-card"><div class="result-top"><span>02 / HIGHER NOISE</span><span class="label caution">LIMITATION</span></div><div class="big-number">0<span>%</span></div><h3>endpoint improvement in another test</h3><p>With 20 nT noise, both output and INS ended at <strong>227.7 m</strong>. Performance depends on the sensor, map and route; improvement is not guaranteed.</p><a href="./kalpa-ayaskant/code/results/realtime/REALTIME_BENCHMARK.md">See the comparison <span aria-hidden="true">↗</span></a></article>
+    <article class="result-card"><div class="result-top"><span>03 / BIAS STRESS TEST</span><span class="label caution">EXPLORATORY</span></div><div class="big-number">2<span> s</span></div><h3>guard latch in a constructed fault</h3><p>A +100 nT magnetic bias triggered the experimental disagreement guard after 2 seconds in three seeds. The guard was chosen after examining these cases; this is not independent validation.</p><a href="./kalpa-ayaskant/code/results/realtime/ROBUSTNESS_SYNTHETIC.md">Read the stress test <span aria-hidden="true">↗</span></a></article></div>
+    <div class="evidence-bottom"><div class="evidence-callout"><strong>What remains unproven</strong><p>Real-flight performance, reliable fault detection, calibrated uncertainty and safety. High-noise tests can be worse than INS. The system is not certified and must not be used for operational flight.</p></div><a href="./pilot-console/#research-heading" class="button dark-button">Explore the synthetic results <span aria-hidden="true">↗</span></a></div>
+  </section>
+
+  <section id="difference" class="section difference-section" aria-labelledby="difference-title"><div class="shell">
+    <div class="section-index"><span>04</span> THE LANDSCAPE</div>
+    <div class="difference-layout"><div><p class="eyebrow">WHERE AYASKANT FITS</p><h2 id="difference-title">Not the first.<br><em>Focused on the question.</em></h2><p class="difference-lede">Magnetic navigation and sensor fusion already exist. Ayaskant's focus is a transparent research workflow: compare sources, expose disagreement and show degraded states alongside the estimate.</p><a class="text-link" href="./kalpa-ayaskant/code/GPS_DENIED_VALIDATION.md">Read our evaluation protocol <span aria-hidden="true">↗</span></a></div><div class="comparison-list"><div><span>01</span><div><h3>GNSS navigation</h3><p>Provides global positioning when signals are available and trustworthy. Ayaskant explores what happens when that assumption fails.</p></div></div><div><span>02</span><div><h3>INS alone</h3><p>Works without external signals, but drift grows. Magnetic matching may help when the map and measurements are informative.</p></div></div><div><span>03</span><div><h3>Existing magnetic navigation research</h3><p>Established work such as <a href="https://github.com/MIT-AI-Accelerator/MagNav.jl">MIT's MagNav.jl</a> already studies airborne magnetic navigation. We do not claim to be first or more accurate.</p></div></div></div></div>
+  </div></section>
+
+  <section id="explore" class="section shell explore-section" aria-labelledby="explore-title">
+    <div class="section-index"><span>05</span> SEE IT FOR YOURSELF</div>
+    <div class="section-heading"><div><p class="eyebrow">A GUIDE TO THE PROJECT</p><h2 id="explore-title">Choose your<br><em>starting point.</em></h2></div><p>You don't need to open everything. Start with the lab to see the idea; the other views are there when you want more detail.</p></div>
+    <div class="explore-grid"><a class="explore-card featured" href="./pilot-console/"><div class="card-top"><span>START HERE / INTERACTIVE</span><b aria-hidden="true">↗</b></div><h3>Pilot Navigation Lab</h3><p>Watch a synthetic flight, inspect the estimate and see when sources disagree. Includes the validation explorer.</p><span class="card-tag">SYNTHETIC REPLAY · 3–5 MIN</span></a>
+    <a class="explore-card" href="./ayaskant-poc-demo/"><div class="card-top"><span>01 / LEARN THE CONCEPT</span><b aria-hidden="true">↗</b></div><h3>Concept demo</h3><p>A guided, simplified simulation of GPS faults and the integrity decision.</p><span class="card-tag">BROWSER SIMULATION</span></a>
+    <a class="explore-card" href="./ayaskant-flightdeck/"><div class="card-top"><span>02 / HISTORICAL DATA</span><b aria-hidden="true">↗</b></div><h3>Flight Deck</h3><p>Archived flight-track visualizations from an older method—not validation of the current navigator.</p><span class="card-tag">LEGACY REPLAY</span></a>
+    <a class="explore-card" href="./ayaskant-comparison.html"><div class="card-top"><span>03 / RESEARCH CONTEXT</span><b aria-hidden="true">↗</b></div><h3>Benchmark comparison</h3><p>Historical comparison and prior-art context; rankings are not verified.</p><span class="card-tag">ARCHIVED CLAIMS</span></a>
+    <a class="explore-card" href="./kalpa-ayaskant/dashboard.html"><div class="card-top"><span>04 / PROJECT PLANNING</span><b aria-hidden="true">↗</b></div><h3>Project dashboard</h3><p>Explore the project plan, evidence links and development roadmap.</p><span class="card-tag">PLANNING VIEW</span></a></div>
+  </section>
+
+  <section id="next" class="section roadmap-section" aria-labelledby="next-title"><div class="shell roadmap-layout"><div><div class="section-index"><span>06</span> THE ROAD AHEAD</div><p class="eyebrow">FROM CONCEPT TO CREDIBLE PILOT</p><h2 id="next-title">The next milestone<br><em>is evidence.</em></h2><p>A possible first pilot would be with aviation research teams or UAV developers evaluating navigation resilience. No customer or deployment is claimed. Before operational use, the system needs independently evaluated flight data, platform integration and applicable safety assurance.</p><a class="button primary" href="https://github.com/RANJITHROSAN17/ayaskant-kalpa-2026">Explore the open repository <span aria-hidden="true">↗</span></a></div><ol class="roadmap"><li><span>01</span><div><h3>Obtain suitable flight data</h3><p>Time-aligned aircraft sensors, compatible magnetic maps and a separate reference track.</p></div><b>NEEDED</b></li><li><span>02</span><div><h3>Evaluate beyond simulation</h3><p>Compare against INS on held-out flights and quantify failure and false-alarm rates.</p></div><b>PENDING</b></li><li><span>03</span><div><h3>Build a credible pilot</h3><p>Investigate simulation integration, calibration and independent aiding before any deployment.</p></div><b>FUTURE</b></li></ol></div></section>
+  <section class="closing shell"><div><p class="eyebrow">AYASKANT / PARAKH</p><h2>Better navigation starts<br>with better questions.</h2><p>Explore the prototype, its evidence and its limits.</p></div><a class="button primary" href="./pilot-console/">Open the navigation lab <span aria-hidden="true">↗</span></a></section>
+</main>
+<footer><div class="shell footer-inner"><div><a href="./hub.html" class="footer-brand">⌁ &nbsp; AYASKANT</a><p>Magnetic navigation integrity research.<br>Experimental. Not for operational flight.</p></div><div class="footer-links"><a href="#problem">The problem</a><a href="#evidence">Evidence</a><a href="#explore">All experiences</a><a href="./README.md">Project README</a><a href="./LICENSE">Reuse terms</a></div><div class="footer-note">KALPA 2026 · TRACK 1 CONCEPT<br>Pre-kickoff work should be declared.<br>Event details are subject to organiser confirmation.</div></div></footer>
 </body>
 </html>

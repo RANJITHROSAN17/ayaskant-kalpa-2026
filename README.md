@@ -7,7 +7,7 @@
 
 [Open the guided interactive PoC](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-poc-demo/) · [Browse all experiences](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/hub.html) · [Flight Deck](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-flightdeck/) · [Comparison](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-comparison.html) · [Dashboard](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/kalpa-ayaskant/dashboard.html)
 
-*Start with the PoC’s guided walkthrough, then explore the synthetic navigation scenarios and charts. The Pages root redirects to this PoC; use the live links above for the hosted experiences (GitHub source links show code, not the interactive site).*
+*Start with the project overview for the problem, approach, evidence and limitations. The Pages root redirects there; explore the synthetic navigation lab or concept walkthrough next (GitHub source links show code, not the interactive site).*
 
 *Ayaskant* (आयस्कान्त, “lodestone”) pairs magnetic-anomaly navigation with GNSS/INS.
 Its integrity layer, **PARAKH** (परख, “to examine”), asks not just “do these sensors disagree?” but “which source should we trust—and when should we abstain?”
@@ -70,16 +70,17 @@ Open `http://localhost:8000`. See the [pilot console guide](pilot-console/README
 
 ### Browser experiences
 
-**The Pages root opens the concept PoC by design.** To browse everything, open the [Ayaskant experience hub](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/hub.html). Each page is also directly available below. Links to `github.com/.../blob/.../*.html` show the source code; use the Pages links to run the interface.
+**The Pages root opens the [Ayaskant project overview](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/hub.html).** It explains the problem, approach, synthetic evidence and limits, and guides visitors to the experiences below. Links to `github.com/.../blob/.../*.html` show the source code; use the Pages links to run the interface.
 
 | Experience | Live page | What it shows | Evidence status |
 |---|---|---|---|
+| Pilot Navigation Lab | [Open the lab](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/pilot-console/) | Hosted replay, source and integrity displays, and synthetic validation explorer | Hosted data are **synthetic**; not certified navigation |
 | Ayaskant concept walkthrough | [Open guided PoC](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-poc-demo/) | Start with a guided explanation, explore simulated GPS takeover/jamming/map faults, then inspect the Python estimator replay over a checked-in magnetic map | Browser scenarios and replay track are **synthetic**; the map raster is real project data, not real-flight evidence |
 | Flight Deck | [Open replay](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-flightdeck/) | Archived benchmark flight tracks and timelines, with a 2D/3D replay | Legacy visualization; not a rerun of the revised GPS-denied estimator |
 | Benchmark comparison | [Open comparison](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-comparison.html) | Historical project and published-result context | Archived claims; not current GPS-denied evidence |
 | War-room dashboard | [Open dashboard](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/kalpa-ayaskant/dashboard.html) | Project overview and hackathon planning materials | Planning/dashboard view |
 
-For local use, download or clone the repository and open the corresponding `index.html` file in a modern browser. The pages are self-contained; relative links from GitHub's source viewer do not render the site.
+For local use, serve the repository with a local HTTP server (for example, `python -m http.server 8000` from the repository root) and open the corresponding page in a browser. Online geographic tiles require internet; relative links from GitHub's source viewer do not render the site.
 
 ### Reproduce the benchmark
 
