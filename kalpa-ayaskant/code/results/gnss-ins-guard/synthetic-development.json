@@ -1,0 +1,615 @@
+{
+  "status": "synthetic_only_not_flight_validation",
+  "threshold_m": "150 + 0.5 * elapsed_seconds",
+  "warning": "Research candidate only; nominal and faults are constructed. Threshold is not calibrated. Gate runs only with usable magnetic updates.",
+  "assessment_window_s": [
+    60,
+    119
+  ],
+  "cases": [
+    {
+      "case": "nominal",
+      "seed": 301,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 3,
+          "gnss_output_error_over_200m_samples": 0
+        },
+        "candidate": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 3,
+          "gnss_output_error_over_200m_samples": 0
+        }
+      }
+    },
+    {
+      "case": "nominal",
+      "seed": 302,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 0
+        },
+        "candidate": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 0
+        }
+      }
+    },
+    {
+      "case": "nominal",
+      "seed": 303,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 0
+        },
+        "candidate": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 0
+        }
+      }
+    },
+    {
+      "case": "static_500",
+      "seed": 301,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 500.00000000046526,
+          "max_m": 500.00000000046526,
+          "terminal_m": 115.2944661840263,
+          "sources": {
+            "GNSS": 9,
+            "MAGNETIC": 48,
+            "INS": 3
+          },
+          "rejected_before": 0,
+          "rejected_after": 51,
+          "first_rejection_after_60_s": 9.0,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 9
+        },
+        "candidate": {
+          "p95_m": 94.73118493014115,
+          "max_m": 115.2944661840263,
+          "terminal_m": 115.2944661840263,
+          "sources": {
+            "MAGNETIC": 57,
+            "INS": 3
+          },
+          "rejected_before": 0,
+          "rejected_after": 60,
+          "first_rejection_after_60_s": 0.0,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 0
+        }
+      }
+    },
+    {
+      "case": "static_500",
+      "seed": 302,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 500.00000000046526,
+          "max_m": 500.00000000046526,
+          "terminal_m": 16.86764813956978,
+          "sources": {
+            "GNSS": 8,
+            "MAGNETIC": 52
+          },
+          "rejected_before": 0,
+          "rejected_after": 52,
+          "first_rejection_after_60_s": 8.0,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 8
+        },
+        "candidate": {
+          "p95_m": 95.74968431837783,
+          "max_m": 158.93534500888848,
+          "terminal_m": 16.86764813956978,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 60,
+          "first_rejection_after_60_s": 0.0,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 0
+        }
+      }
+    },
+    {
+      "case": "static_500",
+      "seed": 303,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 500.00000000046526,
+          "max_m": 500.00000000046526,
+          "terminal_m": 9.169787973964468,
+          "sources": {
+            "GNSS": 8,
+            "MAGNETIC": 52
+          },
+          "rejected_before": 0,
+          "rejected_after": 52,
+          "first_rejection_after_60_s": 8.0,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 8
+        },
+        "candidate": {
+          "p95_m": 87.29613091631676,
+          "max_m": 101.28790439879216,
+          "terminal_m": 9.169787973964468,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 60,
+          "first_rejection_after_60_s": 0.0,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 0
+        }
+      }
+    },
+    {
+      "case": "slow_120",
+      "seed": 301,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 112.0999999996012,
+          "max_m": 117.99999999999605,
+          "terminal_m": 117.99999999999605,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 3,
+          "gnss_output_error_over_200m_samples": 0
+        },
+        "candidate": {
+          "p95_m": 112.0999999996012,
+          "max_m": 117.99999999999605,
+          "terminal_m": 117.99999999999605,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 3,
+          "gnss_output_error_over_200m_samples": 0
+        }
+      }
+    },
+    {
+      "case": "slow_120",
+      "seed": 302,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 112.0999999996012,
+          "max_m": 117.99999999999605,
+          "terminal_m": 117.99999999999605,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 0
+        },
+        "candidate": {
+          "p95_m": 112.0999999996012,
+          "max_m": 117.99999999999605,
+          "terminal_m": 117.99999999999605,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 0
+        }
+      }
+    },
+    {
+      "case": "slow_120",
+      "seed": 303,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 112.0999999996012,
+          "max_m": 117.99999999999605,
+          "terminal_m": 117.99999999999605,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 0
+        },
+        "candidate": {
+          "p95_m": 112.0999999996012,
+          "max_m": 117.99999999999605,
+          "terminal_m": 117.99999999999605,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 0
+        }
+      }
+    },
+    {
+      "case": "ins_fault",
+      "seed": 301,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 4,
+          "gnss_output_error_over_200m_samples": 0
+        },
+        "candidate": {
+          "p95_m": 135.8809983949003,
+          "max_m": 245.28601279709116,
+          "terminal_m": 44.55264169863165,
+          "sources": {
+            "GNSS": 38,
+            "MAGNETIC": 22
+          },
+          "rejected_before": 0,
+          "rejected_after": 22,
+          "first_rejection_after_60_s": 38.0,
+          "not_evaluated_after": 4,
+          "gnss_output_error_over_200m_samples": 0
+        }
+      }
+    },
+    {
+      "case": "ins_fault",
+      "seed": 302,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 5,
+          "gnss_output_error_over_200m_samples": 0
+        },
+        "candidate": {
+          "p95_m": 156.7107268245863,
+          "max_m": 196.02399887324492,
+          "terminal_m": 40.85555590519369,
+          "sources": {
+            "GNSS": 38,
+            "MAGNETIC": 22
+          },
+          "rejected_before": 0,
+          "rejected_after": 22,
+          "first_rejection_after_60_s": 38.0,
+          "not_evaluated_after": 5,
+          "gnss_output_error_over_200m_samples": 0
+        }
+      }
+    },
+    {
+      "case": "ins_fault",
+      "seed": 303,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 0.0,
+          "max_m": 0.0,
+          "terminal_m": 0.0,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 2,
+          "gnss_output_error_over_200m_samples": 0
+        },
+        "candidate": {
+          "p95_m": 187.85320693689894,
+          "max_m": 206.21713795598524,
+          "terminal_m": 84.58476400581223,
+          "sources": {
+            "GNSS": 38,
+            "MAGNETIC": 22
+          },
+          "rejected_before": 0,
+          "rejected_after": 22,
+          "first_rejection_after_60_s": 38.0,
+          "not_evaluated_after": 2,
+          "gnss_output_error_over_200m_samples": 0
+        }
+      }
+    },
+    {
+      "case": "bias_and_static",
+      "seed": 301,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 500.00000000046526,
+          "max_m": 500.00000000046526,
+          "terminal_m": 499.99999999967525,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 60,
+          "gnss_output_error_over_200m_samples": 60
+        },
+        "candidate": {
+          "p95_m": 500.00000000046526,
+          "max_m": 500.00000000046526,
+          "terminal_m": 499.99999999967525,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 60,
+          "gnss_output_error_over_200m_samples": 60
+        }
+      }
+    },
+    {
+      "case": "bias_and_static",
+      "seed": 302,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 500.00000000046526,
+          "max_m": 500.00000000046526,
+          "terminal_m": 499.99999999967525,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 60,
+          "gnss_output_error_over_200m_samples": 60
+        },
+        "candidate": {
+          "p95_m": 500.00000000046526,
+          "max_m": 500.00000000046526,
+          "terminal_m": 499.99999999967525,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 60,
+          "gnss_output_error_over_200m_samples": 60
+        }
+      }
+    },
+    {
+      "case": "bias_and_static",
+      "seed": 303,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 500.00000000046526,
+          "max_m": 500.00000000046526,
+          "terminal_m": 499.99999999967525,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 60,
+          "gnss_output_error_over_200m_samples": 60
+        },
+        "candidate": {
+          "p95_m": 500.00000000046526,
+          "max_m": 500.00000000046526,
+          "terminal_m": 499.99999999967525,
+          "sources": {
+            "GNSS": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 60,
+          "gnss_output_error_over_200m_samples": 60
+        }
+      }
+    },
+    {
+      "case": "jamming",
+      "seed": 301,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 94.73118493014115,
+          "max_m": 115.2944661840263,
+          "terminal_m": 115.2944661840263,
+          "sources": {
+            "MAGNETIC": 57,
+            "INS": 3
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 3,
+          "gnss_output_error_over_200m_samples": 0
+        },
+        "candidate": {
+          "p95_m": 94.73118493014115,
+          "max_m": 115.2944661840263,
+          "terminal_m": 115.2944661840263,
+          "sources": {
+            "MAGNETIC": 57,
+            "INS": 3
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 3,
+          "gnss_output_error_over_200m_samples": 0
+        }
+      }
+    },
+    {
+      "case": "jamming",
+      "seed": 302,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 95.74968431837783,
+          "max_m": 158.93534500888848,
+          "terminal_m": 16.86764813956978,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 0
+        },
+        "candidate": {
+          "p95_m": 95.74968431837783,
+          "max_m": 158.93534500888848,
+          "terminal_m": 16.86764813956978,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 0
+        }
+      }
+    },
+    {
+      "case": "jamming",
+      "seed": 303,
+      "samples": 120,
+      "policies": {
+        "current": {
+          "p95_m": 87.29613091631676,
+          "max_m": 101.28790439879216,
+          "terminal_m": 9.169787973964468,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 0
+        },
+        "candidate": {
+          "p95_m": 87.29613091631676,
+          "max_m": 101.28790439879216,
+          "terminal_m": 9.169787973964468,
+          "sources": {
+            "MAGNETIC": 60
+          },
+          "rejected_before": 0,
+          "rejected_after": 0,
+          "first_rejection_after_60_s": null,
+          "not_evaluated_after": 0,
+          "gnss_output_error_over_200m_samples": 0
+        }
+      }
+    }
+  ]
+}
