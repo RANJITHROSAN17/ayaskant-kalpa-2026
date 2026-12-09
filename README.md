@@ -6,6 +6,8 @@ Ayaskant explores using a magnetic anomaly map and aircraft motion to estimate p
 
 **Track:** Navigation Without GPS. **Working challenge:** navigate when satellite signals are jammed or spoofed using public magnetic-field flight data; confirm exact wording and judging rules at kickoff. **Our focus:** a reproducible, integrity-aware research workflow—not a claim to have invented magnetic navigation or outperformed existing systems.
 
+**Live website:** [Ayaskant project overview](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/hub.html) · [test results](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-comparison.html). For publishing and search discovery, see [search indexing guidance](docs/SEARCH_DISCOVERY.md).
+
 **60-second tour:** [guided concept demo](ayaskant-poc-demo/) → [project overview](hub.html) → [evidence and limitations](#evidence-at-a-glance). The browser demo is an illustrative simulation, not the Python estimator or a real flight.
 
 ## What exists now / 36-hour build declaration
