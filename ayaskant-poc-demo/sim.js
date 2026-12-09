@@ -4,7 +4,7 @@
    two-way integrity monitoring (NIS + CUSUM + observability-gated isolation).
 
    HONEST LABEL: this is a simulated world demonstrating algorithm behavior.
-   Real-flight evidence lives in the Python pipeline (kalpa-ayaskant/code/).
+   Revised Python estimators have synthetic evidence only; real-flight validation is pending.
 
    Loaded by index.html (browser) and test-sim.js (node). Classic script —
    works from file:// with zero dependencies.
@@ -306,7 +306,7 @@ function stepSim(state) {
       if (K.state === 'SUSPECT') {
         if (K.refG > 2 * K.refM + 40) {
           K.state = 'GNSS_FAULT'; K.decision = 'MAGNAV_ONLY';
-          pushEvent(state, 'INS referee: GNSS diverging from inertial truth → GNSS_FAULT', 'alarm');
+          pushEvent(state, 'INS referee: GNSS diverging from inertial estimate → GNSS_FAULT', 'alarm');
         } else if (K.refM > 2 * K.refG + 40) {
           K.state = 'MAP_FAULT'; K.decision = 'GNSS_ONLY';
           pushEvent(state, 'INS referee: magnetic solution diverging → MAP_FAULT', 'alarm');
