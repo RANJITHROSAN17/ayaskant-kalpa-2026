@@ -2,7 +2,7 @@
 
 *Target architecture and design intent—not a claim that every block is implemented or validated.*
 
-> Current implementation status (8 Dec 2026): the browser PoC is synthetic. The checked-in benchmark is an archived legacy run with reference-position IGRF preprocessing and incorrect `ppigrf` coordinate order. A revised GPS-denied-after-initial-fix path is under test; fresh real-data results are pending. See `../code/GPS_DENIED_VALIDATION.md`.
+> Current implementation status (9 Dec 2026): the browser PoC is synthetic. The checked-in benchmark is an archived legacy run with reference-position IGRF preprocessing and incorrect `ppigrf` coordinate order. A revised offline GPS-denied-after-initial-fix path and a separate **causal real-time advisory service** are now implemented; fresh real-data results are still pending. See `../code/GPS_DENIED_VALIDATION.md` and `../code/REALTIME.md`. Neither path is operational or certified navigation.
 
 ---
 
