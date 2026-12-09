@@ -60,7 +60,7 @@
           <output id="longitude">—</output>
         </div>
         <div class="metric"><span class="label">Altitude</span><output id="altitude">—</output><small>metres</small></div>
-        <div class="metric"><span class="label">Uncertainty</span><output id="uncertainty">—</output><small>heuristic metres</small></div>
+        <div class="metric"><span class="label">Uncertainty</span><output id="uncertainty">—</output><small>uncalibrated; metres when shown</small></div>
         <div class="metric"><span class="label">Sample age</span><output id="sample-age">—</output><small>seconds</small></div>
       </div>
       <div class="reason-line"><span class="label">System note</span><p id="system-note">Start the synthetic demo or connect a telemetry source.</p></div>
@@ -101,6 +101,8 @@
       <div class="integrity-status"><span class="label">GNSS state</span><strong id="gnss-state">UNAVAILABLE</strong></div>
       <dl class="diagnostics">
         <div><dt>Magnetic aiding</dt><dd id="mag-available">—</dd></div>
+        <div><dt>GNSS / INS separation</dt><dd id="gnss-ins-separation">—</dd></div>
+        <div><dt>GNSS / INS advisory</dt><dd id="gnss-ins-advisory">—</dd></div>
         <div><dt>Magnetic / INS disagreement</dt><dd id="mag-ins-disagreement">—</dd></div>
         <div><dt>Disagreement guard</dt><dd id="mag-guard">—</dd></div>
         <div><dt>Magnetic confidence</dt><dd id="mag-confidence">—</dd></div>
@@ -110,7 +112,7 @@
         <div><dt>NIS statistic</dt><dd id="nis">—</dd></div>
       </dl>
       <div class="meter-block"><div class="meter-label"><span>Magnetic confidence</span><span id="confidence-value">0%</span></div><div class="meter"><i id="confidence-bar"></i></div></div>
-      <p class="fine-print">Disagreement guard latches on sustained separation; it cannot identify which source is wrong. Effective particles shows weight concentration before resampling when available; the current aiding gate still uses the post-resampling value. Confidence and uncertainty are uncalibrated, not safety probabilities or protection limits.</p>
+      <p class="fine-print">GNSS / INS advisory is an uncalibrated separation warning, not fault identification or a protection limit. It does not automatically withhold a source; shared faults or agreement can hide errors. Disagreement guard latches on sustained magnetic separation; it cannot identify which source is wrong. Effective particles shows weight concentration before resampling when available; the current aiding gate still uses the post-resampling value. Unchecked GNSS and GNSS/INS conflict show uncertainty as not assessed. Confidence and uncertainty are uncalibrated, not safety probabilities or protection limits.</p>
     </aside>
 
     <section class="card controls-card" aria-labelledby="controls-heading">

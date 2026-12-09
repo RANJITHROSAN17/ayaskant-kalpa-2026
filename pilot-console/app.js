@@ -220,6 +220,8 @@ function updateSolution(estimate) {
     for (const id of ['latitude', 'longitude', 'altitude', 'uncertainty', 'sample-age']) $(id).textContent = '—';
     $('system-note').textContent = 'Start the synthetic demo or connect a telemetry source.';
     $('mag-ins-disagreement').textContent = '—';
+    $('gnss-ins-separation').textContent = '—';
+    $('gnss-ins-advisory').textContent = '—';
     $('mag-guard').textContent = '—';
     return;
   }
@@ -230,10 +232,14 @@ function updateSolution(estimate) {
   $('latitude').textContent = `${estimate.latitude_deg.toFixed(6)}°`;
   $('longitude').textContent = `${estimate.longitude_deg.toFixed(6)}°`;
   $('altitude').textContent = estimate.altitude_m.toFixed(0);
-  $('uncertainty').textContent = estimate.horizontal_uncertainty_m.toFixed(0);
+  const unassessed = estimate.gnss_ins_advisory_conflict === true || (estimate.source === 'GNSS' && estimate.integrity.status === 'NOT_EVALUATED');
+  $('uncertainty').textContent = unassessed ? 'Not assessed' : estimate.horizontal_uncertainty_m.toFixed(0);
+  $('uncertainty').title = estimate.uncertainty_basis || 'Uncalibrated heuristic, not an error bound';
   $('system-note').textContent = estimate.reasons.length ? estimate.reasons.join(' · ') : 'No integrity or availability warnings.';
 
   $('gnss-state').textContent = estimate.integrity.status;
+  $('gnss-ins-separation').textContent = Number.isFinite(estimate.gnss_ins_separation_m) ? `${estimate.gnss_ins_separation_m.toFixed(0)} m` : 'Unavailable';
+  $('gnss-ins-advisory').textContent = typeof estimate.gnss_ins_advisory_conflict !== 'boolean' ? 'Unavailable' : estimate.gnss_ins_advisory_conflict ? `CONFLICT · limit ${estimate.gnss_ins_advisory_limit_m.toFixed(0)} m` : `No conflict · limit ${estimate.gnss_ins_advisory_limit_m.toFixed(0)} m`;
   $('mag-available').textContent = estimate.magnetic_available ? 'Available' : 'Unavailable';
   $('mag-ins-disagreement').textContent = Number.isFinite(estimate.magnetic_ins_disagreement_m) ? `${estimate.magnetic_ins_disagreement_m.toFixed(0)} m` : '—';
   $('mag-guard').textContent = typeof estimate.magnetic_disagreement_alarm !== 'boolean' ? 'Unavailable' : estimate.magnetic_disagreement_alarm ? 'LATCHED · reset required' : estimate.magnetic_disagreement_pending ? 'DISAGREEMENT · checking' : !estimate.magnetic_available ? 'Not evaluated' : 'No sustained disagreement';

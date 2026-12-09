@@ -53,7 +53,7 @@
     {
       "id": "static",
       "label": "Static GNSS offset",
-      "description": "A sudden 500 m false position is withheld by PARAKH.",
+      "description": "A sudden simulated 500 m GNSS offset tests the monitor; rejection may be delayed or missed.",
       "file": "replay-static.json",
       "duration_s": 240.0,
       "sample_rate_hz": 1.0

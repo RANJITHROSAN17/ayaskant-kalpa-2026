@@ -18,7 +18,7 @@ ASSET_DIR = CODE_DIR.parents[1] / "pilot-console" / "assets"
 SCENARIOS = (
     ("jamming", "GNSS jamming", "Satellite fix is lost; magnetic aiding and INS fallback are shown.", 5.0),
     ("drift", "Slow GNSS takeover", "A slow false-position ramp is evaluated by the integrity monitor.", 5.0),
-    ("static", "Static GNSS offset", "A sudden 500 m false position is withheld by PARAKH.", 5.0),
+    ("static", "Static GNSS offset", "A sudden simulated 500 m GNSS offset tests the monitor; rejection may be delayed or missed.", 5.0),
     ("none", "Nominal flight", "GNSS remains available while magnetic evidence cross-checks it.", 5.0),
 )
 

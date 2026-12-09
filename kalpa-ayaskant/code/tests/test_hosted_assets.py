@@ -36,6 +36,10 @@ class HostedAssetTests(unittest.TestCase):
             first = replay["samples"][0]
             last = replay["samples"][-1]
             self.assertTrue(first["estimate"]["real_time"])
+            self.assertIsNone(first["estimate"]["gps_denied_after_initial_fix"])
+            self.assertIn("explicit_gnss_received_after_initial_update", last["estimate"])
+            self.assertIn("gnss_ins_advisory_conflict", last["estimate"])
+            self.assertIn("pre_resampling_effective_sample_size", last["estimate"])
             self.assertIn("magnetic_disagreement_alarm", last["estimate"])
             self.assertIn("latitude_deg", first["truth"])
             self.assertIn(last["estimate"]["source"], {"GNSS", "MAGNETIC", "INS"})

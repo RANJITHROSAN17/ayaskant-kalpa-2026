@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import inspect
-from dataclasses import replace
+from dataclasses import fields, replace
 from pathlib import Path
 import time
 import unittest
@@ -67,6 +67,117 @@ class RealtimeNavigatorTests(unittest.TestCase):
         self.assertFalse(estimate.particles_resampled)
         self.assertFalse(estimate.magnetic_available)
         self.assertEqual(estimate.map_coverage, 0)
+
+    def test_stale_gnss_never_selected_when_magnetic_unavailable(self):
+        scenario = self.scenario(attack="none", duration_s=3)
+        nav = self.navigator()
+        sample, _ = scenario.sample(0)
+        stale = replace(sample, gnss=replace(sample.gnss, age_s=nav.config.gnss_max_age_s + 1))
+        result = nav.update(stale)  # warm-up means MagNav is unavailable
+        self.assertFalse(result.magnetic_available)
+        self.assertEqual(result.source, "INS")
+        self.assertEqual(result.integrity['status'], 'UNAVAILABLE')
+        self.assertIsNone(result.gnss_ins_separation_m)
+
+    def test_gnss_ins_separation_visible_without_magnetic_reference(self):
+        sample, _ = self.scenario(attack="none", duration_s=3).sample(0)
+        result = self.navigator().update(sample)
+        self.assertFalse(result.magnetic_available)
+        self.assertEqual(result.integrity['status'], 'NOT_EVALUATED')
+        self.assertEqual(result.source, 'GNSS')
+        self.assertEqual(result.quality, 'CAUTION')
+        self.assertIn('not cross-checked', result.uncertainty_basis)
+        self.assertAlmostEqual(result.gnss_ins_separation_m, 2.24, delta=.05)
+        self.assertEqual(result.to_dict()['gnss_ins_separation_m'], result.gnss_ins_separation_m)
+
+    def test_gnss_ins_advisory_active_without_magnetic_fix(self):
+        sample, _ = self.scenario(attack="none", duration_s=3).sample(0)
+        bad_fix = replace(sample.gnss, lat_deg=sample.gnss.lat_deg + 500 / 111195)
+        estimate = self.navigator().update(replace(sample, gnss=bad_fix, timestamp_s=1000000))
+        self.assertFalse(estimate.magnetic_available)
+        self.assertEqual(estimate.integrity['status'], 'NOT_EVALUATED')
+        self.assertTrue(estimate.gnss_ins_advisory_conflict)
+        self.assertEqual(estimate.gnss_ins_advisory_limit_m, 150.0)
+        self.assertEqual(estimate.status, 'DEGRADED')
+        self.assertEqual(estimate.quality, 'CAUTION')
+        self.assertIn('source disagreement', estimate.uncertainty_basis)
+        self.assertEqual(estimate.source, 'GNSS')  # warns, does not diagnose or switch
+        self.assertTrue(any('source of error unknown' in r for r in estimate.reasons))
+
+    def test_gnss_ins_advisory_handles_absent_and_stale_data(self):
+        sample, _ = self.scenario(attack="none", duration_s=3).sample(0)
+        for fix in (None, replace(sample.gnss, age_s=3)):
+            estimate = self.navigator().update(replace(sample, gnss=fix))
+            self.assertIsNone(estimate.gnss_ins_advisory_conflict)
+            self.assertIsNone(estimate.gnss_ins_advisory_limit_m)
+            self.assertIsNone(estimate.gnss_ins_separation_m)
+
+    def test_advisory_time_origin_and_reset(self):
+        sample, _ = self.scenario(attack="none", duration_s=3).sample(0)
+        nav = self.navigator()
+        first = nav.update(replace(sample, timestamp_s=5000))
+        second = nav.update(replace(sample, timestamp_s=5002))
+        self.assertEqual(first.gnss_ins_advisory_limit_m, 150.0)
+        self.assertEqual(second.gnss_ins_advisory_limit_m, 151.0)
+        nav.reset()
+        self.assertEqual(nav.update(replace(sample, timestamp_s=7000)).gnss_ins_advisory_limit_m, 150.0)
+
+    def test_config_rejects_nonfinite_values_and_invalid_shapes(self):
+        for spec in fields(RealtimeConfig):
+            for value in (float('nan'), float('inf'), float('-inf')):
+                with self.subTest(field=spec.name, value=value), self.assertRaises(ValueError):
+                    RealtimeConfig(**{spec.name: value})
+        for kwargs in ({'robust_degrees_of_freedom': 0}, {'robust_degrees_of_freedom': -1},
+                       {'cusum_slack': -1}, {'seed': -1}, {'particle_count': 32.5},
+                       {'warmup_samples': 1.5}, {'seed': True}, {'measurement_sigma_nt': '5'}):
+            with self.subTest(config=kwargs), self.assertRaises(ValueError):
+                RealtimeConfig(**kwargs)
+        self.assertEqual(RealtimeConfig(cusum_slack=0).cusum_slack, 0)
+
+    def test_invalid_advisory_parameters_are_rejected(self):
+        for kwargs in ({'gnss_ins_advisory_base_m': 0}, {'gnss_ins_advisory_base_m': float('nan')},
+                       {'gnss_ins_advisory_growth_mps': -1}, {'gnss_ins_advisory_growth_mps': float('inf')}):
+            with self.assertRaises(ValueError): RealtimeConfig(**kwargs)
+
+    def test_gnss_unavailability_does_not_clear_existing_alarm(self):
+        nav = self.navigator()
+        sample, _ = self.scenario(attack="none", duration_s=3).sample(0)
+        nav.monitor.state.alarm = True
+        nav.monitor.state.status = 'REJECTED_SUSPECT'
+        result = nav.update(replace(sample, gnss=replace(sample.gnss, age_s=3)))
+        self.assertEqual(result.source, 'INS')
+        self.assertEqual(result.integrity['status'], 'UNAVAILABLE')
+        self.assertTrue(result.integrity['alarm'])
+        self.assertTrue(nav.monitor.state.alarm)
+        later = nav.update(replace(sample, timestamp_s=1))
+        self.assertEqual(later.source, 'INS')
+        self.assertTrue(later.integrity['alarm'])
+        self.assertEqual(later.integrity['status'], 'REJECTED_SUSPECT')
+
+    def test_no_gnss_denial_claim_without_ins_provenance(self):
+        sample, _ = self.scenario(attack="none", duration_s=3).sample(0)
+        nav = self.navigator()
+        first = nav.update(sample)
+        self.assertIsNone(first.gps_denied_after_initial_fix)
+        self.assertFalse(first.explicit_gnss_received_after_initial_update)
+        second = nav.update(replace(sample, timestamp_s=1, gnss=None))
+        self.assertIsNone(second.gps_denied_after_initial_fix)
+        self.assertFalse(second.explicit_gnss_received_after_initial_update)
+        third = nav.update(replace(sample, timestamp_s=2, gnss=replace(sample.gnss, age_s=3)))
+        self.assertTrue(third.explicit_gnss_received_after_initial_update)
+        self.assertIsNone(third.gps_denied_after_initial_fix)
+        nav.reset()
+        self.assertFalse(nav.update(replace(sample, timestamp_s=10)).explicit_gnss_received_after_initial_update)
+
+    def test_ins_uncertainty_uses_elapsed_time_not_timestamp_origin(self):
+        sample, _ = self.scenario(attack="none", duration_s=3).sample(0)
+        nav_a, nav_b = self.navigator(), self.navigator()
+        for t in (0, 1, 2):
+            a = nav_a.update(replace(sample, timestamp_s=t, gnss=None))
+            b = nav_b.update(replace(sample, timestamp_s=1_000_000 + t, gnss=None))
+            self.assertEqual(a.source, 'INS')
+            self.assertEqual(a.horizontal_uncertainty_m, b.horizontal_uncertainty_m)
+        self.assertEqual(a.horizontal_uncertainty_m, 36.0)
 
     def test_navigator_boundary_does_not_accept_truth(self):
         parameters = inspect.signature(RealtimeNavigator.update).parameters

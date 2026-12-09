@@ -12,8 +12,9 @@ Uncertainty values are engineering heuristics, not calibrated protection levels.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 import math
+import numbers
 from typing import Any
 
 import numpy as np
@@ -109,8 +110,26 @@ class RealtimeConfig:
     # Provisional disagreement guard, not a calibrated integrity threshold.
     magnetic_ins_limit_m: float = 300.0
     magnetic_disagreement_samples: int = 3
+    # Experimental display-only corridor; not an integrity bound or fault isolation.
+    gnss_ins_advisory_base_m: float = 150.0
+    gnss_ins_advisory_growth_mps: float = 0.5
 
     def __post_init__(self) -> None:
+        # Reject NaNs, infinities, strings and booleans before threshold tests:
+        # comparisons such as NaN <= 0 are false and can silently bypass them.
+        for spec in fields(self):
+            value = getattr(self, spec.name)
+            if isinstance(value, bool) or not isinstance(value, numbers.Real) or not math.isfinite(value):
+                raise ValueError(f"{spec.name} must be a finite number")
+        for name in ("particle_count", "seed", "warmup_samples", "recovery_samples", "magnetic_disagreement_samples"):
+            if not isinstance(getattr(self, name), numbers.Integral):
+                raise ValueError(f"{name} must be an integer")
+        if self.seed < 0:
+            raise ValueError("seed must be nonnegative")
+        if self.robust_degrees_of_freedom <= 0:
+            raise ValueError("robust_degrees_of_freedom must be positive")
+        if self.cusum_slack < 0:
+            raise ValueError("cusum_slack must be nonnegative")
         if self.particle_count < 32:
             raise ValueError("particle_count must be at least 32")
         for name in ("initial_radius_m", "rejuvenation_sigma_m", "process_sigma_mps",
@@ -124,6 +143,9 @@ class RealtimeConfig:
             raise ValueError("ESS and coverage fractions must be in (0, 1]")
         if self.warmup_samples < 1 or self.recovery_samples < 1 or self.magnetic_disagreement_samples < 1:
             raise ValueError("warmup_samples and recovery_samples must be positive")
+        if (not math.isfinite(self.gnss_ins_advisory_base_m) or self.gnss_ins_advisory_base_m <= 0
+                or not math.isfinite(self.gnss_ins_advisory_growth_mps) or self.gnss_ins_advisory_growth_mps < 0):
+            raise ValueError("GNSS/INS advisory corridor must be finite, with positive base and nonnegative growth")
         if not 1900 <= self.reference_year_decimal <= 2035:
             raise ValueError("reference_year_decimal must be between 1900 and 2035")
         for name in ("min_gradient_nt_per_m", "max_magnetic_uncertainty_m",
@@ -237,11 +259,17 @@ class NavigationEstimate:
     innovation_rms_nt: float
     pre_resampling_effective_sample_size: float | None = None
     particles_resampled: bool = False
+    gnss_ins_separation_m: float | None = None
+    gnss_ins_advisory_limit_m: float | None = None
+    gnss_ins_advisory_conflict: bool | None = None
     magnetic_ins_disagreement_m: float | None = None
     magnetic_disagreement_alarm: bool = False
     magnetic_disagreement_pending: bool = False
     core_iteration: str = "current-sample estimated position"
-    gps_denied_after_initial_fix: bool = True
+    # Sensor provenance is unknown: missing explicit GNSS does not prove that
+    # the supplied INS was unaided. Never assert GPS denial from this interface.
+    gps_denied_after_initial_fix: bool | None = None
+    explicit_gnss_received_after_initial_update: bool = False
     cold_start_supported: bool = False
     real_time: bool = True
     operational_use: bool = False
@@ -287,6 +315,8 @@ class RealtimeNavigator:
         self.sample_count = 0
         self._previous_ins: tuple[float, float] | None = None
         self._previous_time: float | None = None
+        self._start_time: float | None = None
+        self._gnss_seen_after_initial = False
         self._particles: np.ndarray | None = None
         self._last_estimate: NavigationEstimate | None = None
         self._last_magnetic_position: tuple[float, float] | None = None
@@ -300,6 +330,8 @@ class RealtimeNavigator:
         self.sample_count = 0
         self._previous_ins = None
         self._previous_time = None
+        self._start_time = None
+        self._gnss_seen_after_initial = False
         self._particles = None
         self._last_estimate = None
         self._last_magnetic_position = None
@@ -508,13 +540,32 @@ class RealtimeNavigator:
         if not magnetic_available:
             confidence = 0.0
 
-        elapsed = sample.timestamp_s
+        elapsed = sample.timestamp_s - (self._start_time if self._start_time is not None else sample.timestamp_s)
         ins_uncertainty = min(cfg.max_ins_uncertainty_m,
                               cfg.uncertainty_floor_m + cfg.ins_drift_rate_mps * elapsed)
+        gnss_fresh = sample.gnss is not None and sample.gnss.age_s <= cfg.gnss_max_age_s
+        gnss_ins_separation = None
+        gnss_ins_limit = None
+        gnss_ins_conflict = None
+        if gnss_fresh:
+            gnss_n, gnss_e = self._to_local(sample.gnss.lat_deg, sample.gnss.lon_deg)
+            gnss_ins_separation = math.hypot(gnss_n - ins_n, gnss_e - ins_e)
+            # This corridor is only a provisional warning threshold. It cannot
+            # determine which input is wrong, or detect a shared GNSS/INS fault.
+            since_start = sample.timestamp_s - (self._start_time if self._start_time is not None else sample.timestamp_s)
+            gnss_ins_limit = cfg.gnss_ins_advisory_base_m + cfg.gnss_ins_advisory_growth_mps * since_start
+            gnss_ins_conflict = gnss_ins_separation > gnss_ins_limit
+
         if magnetic_available:
             integrity = self.monitor.update(sample, magnetic_position, covariance)
         else:
-            if self.monitor.state.alarm:
+            if not gnss_fresh:
+                # Keep any rejection latched, but never present a missing or stale fix
+                # as an available position just because MagNav is unavailable.
+                integrity = asdict(self.monitor.state)
+                integrity["status"] = "UNAVAILABLE"
+                integrity["reason"] = "GNSS unavailable or stale; magnetic reference unavailable"
+            elif self.monitor.state.alarm:
                 # Loss of the magnetic reference must not erase an outstanding
                 # rejection or accidentally reinstate the rejected GNSS channel.
                 integrity = asdict(self.monitor.state)
@@ -525,7 +576,7 @@ class RealtimeNavigator:
                     reason="Magnetic reference unavailable; GNSS not cross-checked",
                 ))
                 self.monitor.state = IntegrityState(**integrity)
-        gnss_accepted = (integrity["status"] == "ACCEPTED" or
+        gnss_accepted = gnss_fresh and (integrity["status"] == "ACCEPTED" or
                          (integrity["status"] == "NOT_EVALUATED" and not integrity["alarm"]))
 
         if gnss_accepted and sample.gnss is not None:
@@ -535,6 +586,7 @@ class RealtimeNavigator:
             uncertainty_basis = "heuristic GNSS floor; not receiver-integrity certified"
             quality = "CAUTION" if integrity["status"] == "NOT_EVALUATED" else "EXPERIMENTAL"
             if quality == "CAUTION":
+                uncertainty_basis = "heuristic GNSS floor only; position not cross-checked, not an error bound"
                 reasons.append(integrity["reason"])
         elif magnetic_available:
             lat, lon = magnetic_position
@@ -552,7 +604,12 @@ class RealtimeNavigator:
             quality = "CAUTION"
             reasons.append("INS-only dead reckoning; magnetic aiding unavailable")
 
-        if (self._magnetic_disagreement_alarm or disagreement_pending or
+        if gnss_ins_conflict:
+            quality = "CAUTION"
+            uncertainty_basis = "uncalibrated heuristic; source disagreement, not an error bound"
+            reasons.append("GNSS/INS separation exceeds uncalibrated advisory corridor; source of error unknown")
+
+        if (gnss_ins_conflict or self._magnetic_disagreement_alarm or disagreement_pending or
                 (source == "INS" and (not gnss_accepted or not magnetic_available))):
             status = "DEGRADED"
         else:
@@ -565,6 +622,9 @@ class RealtimeNavigator:
             horizontal_uncertainty_m=round(float(uncertainty), 2),
             uncertainty_basis=uncertainty_basis, reasons=list(dict.fromkeys(reasons)),
             magnetic_available=magnetic_available,
+            gnss_ins_separation_m=(round(gnss_ins_separation, 2) if gnss_ins_separation is not None else None),
+            gnss_ins_advisory_limit_m=(round(gnss_ins_limit, 2) if gnss_ins_limit is not None else None),
+            gnss_ins_advisory_conflict=gnss_ins_conflict,
             magnetic_ins_disagreement_m=(round(disagreement, 2) if disagreement is not None else None),
             magnetic_disagreement_alarm=self._magnetic_disagreement_alarm,
             magnetic_disagreement_pending=disagreement_pending,
@@ -574,6 +634,8 @@ class RealtimeNavigator:
             particles_resampled=particles_resampled,
             innovation_rms_nt=(round(innovation_rms, 3) if math.isfinite(innovation_rms) else None),
             integrity=integrity,
+            explicit_gnss_received_after_initial_update=(
+                self._gnss_seen_after_initial or (self.sample_count > 1 and sample.gnss is not None)),
             ins_latitude_deg=sample.ins_lat_deg, ins_longitude_deg=sample.ins_lon_deg,
             gnss_latitude_deg=(sample.gnss.lat_deg if sample.gnss is not None else None),
             gnss_longitude_deg=(sample.gnss.lon_deg if sample.gnss is not None else None),
@@ -581,6 +643,10 @@ class RealtimeNavigator:
         )
         self._previous_ins = (ins_n, ins_e)
         self._previous_time = sample.timestamp_s
+        if self._start_time is None:
+            self._start_time = sample.timestamp_s
+        if self.sample_count > 1 and sample.gnss is not None:
+            self._gnss_seen_after_initial = True
         self._last_estimate = estimate
         return estimate
 

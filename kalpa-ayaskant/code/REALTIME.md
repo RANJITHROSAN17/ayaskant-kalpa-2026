@@ -50,9 +50,11 @@ Magnetic aiding is withheld when:
 
 **ESS limitation:** `pre_resampling_effective_sample_size` exposes weight concentration before any resampling; `particles_resampled` indicates whether resampling happened. The legacy `effective_sample_size` is measured after resampling and resets to the particle count when resampling occurs. The current availability check still uses that legacy value and can therefore miss concentrated weights on those updates. These diagnostics do not fix that gate. Changing the gate needs a separately evaluated threshold and independent validation; neither ESS nor particle count establishes accuracy or integrity. `null` pre-resampling ESS means no finite weights were available.
 
-If magnetic aiding is unavailable and GNSS is absent or rejected, the output is explicitly **INS dead reckoning**, with a growing uncertainty heuristic. The system does not present that as a magnetic fix.
+If magnetic aiding is unavailable and GNSS is absent or rejected, the output is explicitly **INS dead reckoning**, with a growing uncertainty heuristic based on elapsed time since the first update, not the absolute timestamp. The system does not present that as a magnetic fix.
 
 ### Integrity behavior
+
+A missing or stale GNSS fix is unavailable even when the magnetic reference is unavailable; a fresh but unchecked GNSS fix may still be displayed with caution. For a fresh fix, `gnss_ins_separation_m` is compared with a provisional advisory corridor `gnss_ins_advisory_base_m + gnss_ins_advisory_growth_mps × seconds since first update` (defaults 150 m and 0.5 m/s). If exceeded, `gnss_ins_advisory_conflict` is true, output quality is `CAUTION`, status is `DEGRADED`, and the unknown fault source is reported—even when magnetic aiding is unavailable. This advisory does **not** reject GNSS, switch the position source, identify which source is wrong, or provide a protection limit. A shared fault may be invisible and a drifting INS may cause a warning while GNSS is correct. Stale/missing GNSS gives null diagnostic fields. Historical hosted replay assets may not contain these fields. The live console displays uncertainty as “Not assessed” for unchecked GNSS or an active GNSS/INS conflict, instead of presenting the numeric heuristic as an accuracy guarantee; the API continues to return its heuristic with an explicit warning in `uncertainty_basis`. See `results/gnss-ins-advisory/README.md` for constructed successes and failures.
 
 The monitor reports `ACCEPTED`, `REJECTED_SUSPECT`, `UNAVAILABLE`, or `NOT_EVALUATED`. It deliberately does **not** claim “spoof detected” or “map fault proven” from disagreement alone.
 
@@ -93,9 +95,10 @@ The response includes:
 - `horizontal_uncertainty_m` and its explicit `uncertainty_basis`;
 - `reasons`;
 - magnetic availability/confidence/coverage/observability/ESS;
-- GNSS integrity diagnostics;
+- GNSS integrity diagnostics plus `gnss_ins_separation_m`, `gnss_ins_advisory_limit_m` and `gnss_ins_advisory_conflict` for fresh GNSS (uncalibrated advisory only);
 - INS and GNSS channel positions for display;
-- `real_time: true`, `cold_start_supported: false`, `operational_use: false`.
+- `real_time: true`, `cold_start_supported: false`, `operational_use: false`;
+- `gps_denied_after_initial_fix: null` (the navigator cannot establish INS provenance), plus `explicit_gnss_received_after_initial_update` (whether any GNSS object, even stale, was supplied after the first update; resets with the navigator). This does not prove or disprove GNSS aiding inside INS.
 
 ## Running the service
 
