@@ -13,6 +13,7 @@ const state = {
   connection: 'connecting',
   abort: null,
   demoSpeed: 2,
+  demoRequested: false,
 };
 
 const sourceLabels = {
@@ -110,6 +111,7 @@ function handleEvent(event) {
     state.history.push({ estimate: event.data, truth: event.demo_truth || null });
     if (state.history.length > 600) state.history.shift();
     updateSolution(event.data);
+    updatePipeline(event.data);
     drawMap();
     drawChart();
     maybeLogTransition(event.data);
@@ -119,18 +121,22 @@ function handleEvent(event) {
     state.events = [];
     renderEvents();
     updateSolution(null);
+    updatePipeline(null);
     drawMap();
     drawChart();
     $('start-demo').disabled = false;
     $('start-demo').textContent = 'Start replay';
+    state.demoRequested = false;
   } else if (event.type === 'demo_complete') {
     addEvent('Replay complete', 'recovery');
     $('start-demo').disabled = false;
     $('start-demo').textContent = 'Start replay';
+    state.demoRequested = false;
   } else if (event.type === 'demo_error') {
     addEvent(event.message, 'alarm');
     $('start-demo').disabled = false;
     $('start-demo').textContent = 'Start replay';
+    state.demoRequested = false;
   }
 }
 
@@ -162,6 +168,59 @@ function updateSolution(estimate) {
   $('observability').textContent = estimate.observability_nt_per_m.toFixed(4);
   $('ess').textContent = estimate.effective_sample_size.toFixed(0);
   $('nis').textContent = estimate.integrity.nis.toFixed(2);
+}
+
+function updatePipeline(estimate) {
+  const gnss = $('pipe-gnss');
+  const mag = $('pipe-mag');
+  const parakh = $('pipe-parakh');
+  const output = $('pipe-output');
+  gnss.className = 'pipeline-node';
+  mag.className = 'pipeline-node';
+  parakh.className = 'pipeline-node monitor';
+  output.className = 'pipeline-node output';
+  if (!estimate) {
+    $('pipeline-stage').textContent = 'Starting synthetic replay…';
+    $('pipe-gnss-state').textContent = 'Waiting';
+    $('pipe-mag-state').textContent = 'Waiting';
+    $('pipe-parakh-state').textContent = 'Integrity check';
+    $('pipe-output-state').textContent = 'Awaiting fix';
+    return;
+  }
+  const integrity = estimate.integrity.status;
+  if (integrity === 'ACCEPTED') {
+    gnss.classList.add('active');
+    $('pipe-gnss-state').textContent = 'Accepted';
+  } else if (integrity === 'REJECTED_SUSPECT') {
+    gnss.classList.add('rejected');
+    $('pipe-gnss-state').textContent = 'Withheld';
+  } else if (integrity === 'NOT_EVALUATED') {
+    gnss.classList.add('warning');
+    $('pipe-gnss-state').textContent = 'Unchecked';
+  } else {
+    $('pipe-gnss-state').textContent = 'Unavailable';
+  }
+  if (estimate.magnetic_available) {
+    mag.classList.add('active');
+    $('pipe-mag-state').textContent = 'Aiding position';
+  } else {
+    mag.classList.add('warning');
+    $('pipe-mag-state').textContent = 'Aiding unavailable';
+  }
+  if (estimate.quality === 'CAUTION' || estimate.status === 'DEGRADED') parakh.classList.add('warning');
+  else parakh.classList.add('active');
+  $('pipe-parakh-state').textContent = estimate.status === 'DEGRADED' ? 'Degraded output' : 'Monitoring agreement';
+  output.classList.add('active');
+  $('pipe-output-state').textContent = estimate.source === 'MAGNETIC' ? 'Magnetic + INS' : estimate.source;
+  if (estimate.source === 'GNSS') {
+    $('pipeline-stage').textContent = 'Satellite fix available · magnetic evidence cross-checks it';
+  } else if (estimate.source === 'MAGNETIC' && integrity === 'REJECTED_SUSPECT') {
+    $('pipeline-stage').textContent = 'GNSS withheld · magnetic map + INS carry the estimate';
+  } else if (estimate.source === 'MAGNETIC') {
+    $('pipeline-stage').textContent = 'GNSS lost · magnetic map + INS carry the estimate';
+  } else {
+    $('pipeline-stage').textContent = 'Magnetic aiding unavailable · INS drift is shown explicitly';
+  }
 }
 
 function maybeLogTransition(estimate) {
@@ -318,21 +377,26 @@ function drawChart() {
   ctx.strokeStyle = '#52e0d1'; ctx.lineWidth = 1.8; ctx.stroke();
 }
 
-$('demo-form').addEventListener('submit', async (event) => {
-  event.preventDefault();
+async function startDemo(scenario, speed) {
+  if (state.demoRequested) return;
+  state.demoRequested = true;
   const button = $('start-demo');
   button.disabled = true;
   button.textContent = 'Starting…';
   try {
-    await api('/api/demo', { method: 'POST', body: JSON.stringify({
-      action: 'start', scenario: $('scenario').value, speed: Number($('speed').value),
-    }) });
+    await api('/api/demo', { method: 'POST', body: JSON.stringify({ action: 'start', scenario, speed }) });
     button.textContent = 'Replay running';
   } catch (error) {
+    state.demoRequested = false;
     button.disabled = false;
     button.textContent = 'Start replay';
     addEvent(error.message, 'alarm');
   }
+}
+
+$('demo-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  startDemo($('scenario').value, Number($('speed').value));
 });
 
 $('reset').addEventListener('click', async () => {
@@ -353,6 +417,8 @@ setInterval(() => {
   try {
     await bootstrap();
     connectStream();
+    // Open directly into a visualized explanation rather than a setup screen.
+    setTimeout(() => startDemo('jamming', 2), 650);
   } catch (error) {
     setConnection('offline', 'Service unavailable');
     $('system-note').textContent = error.message;
