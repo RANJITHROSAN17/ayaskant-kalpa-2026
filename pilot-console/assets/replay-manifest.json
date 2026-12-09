@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "title": "Ayaskant hosted navigation replays",
+  "status": "experimental_advisory",
+  "live_telemetry": false,
+  "operational_use": false,
+  "generator": "kalpa-ayaskant/code/make_hosted_replays.py",
+  "navigator": "src/realtime.py",
+  "map": {
+    "name": "Perth_800",
+    "available_maps": [
+      "Eastern_395",
+      "Eastern_drape",
+      "Perth_800",
+      "Renfrew_555",
+      "Renfrew_drape"
+    ],
+    "bounds": {
+      "south": 44.584649489562615,
+      "north": 44.94107080295713,
+      "west": -76.23066098871145,
+      "east": -75.77449167613244
+    },
+    "reference_altitude_m": 800.0,
+    "initial_fix": {
+      "latitude_deg": 44.76286014625987,
+      "longitude_deg": -76.00257633242194
+    },
+    "resolution": {
+      "latitude_cells": 268,
+      "longitude_cells": 245
+    },
+    "rights": "Third-party map; review LICENSE_COMPLIANCE.md before redistribution."
+  },
+  "map_image": "map-perth.png",
+  "scenarios": [
+    {
+      "id": "jamming",
+      "label": "GNSS jamming",
+      "description": "Satellite fix is lost; magnetic aiding and INS fallback are shown.",
+      "file": "replay-jamming.json",
+      "duration_s": 240.0,
+      "sample_rate_hz": 1.0
+    },
+    {
+      "id": "drift",
+      "label": "Slow GNSS takeover",
+      "description": "A slow false-position ramp is evaluated by the integrity monitor.",
+      "file": "replay-drift.json",
+      "duration_s": 240.0,
+      "sample_rate_hz": 1.0
+    },
+    {
+      "id": "static",
+      "label": "Static GNSS offset",
+      "description": "A sudden 500 m false position is withheld by PARAKH.",
+      "file": "replay-static.json",
+      "duration_s": 240.0,
+      "sample_rate_hz": 1.0
+    },
+    {
+      "id": "none",
+      "label": "Nominal flight",
+      "description": "GNSS remains available while magnetic evidence cross-checks it.",
+      "file": "replay-none.json",
+      "duration_s": 240.0,
+      "sample_rate_hz": 1.0
+    }
+  ],
+  "limitations": [
+    "Hosted replay of actual Python navigator outputs, not a live backend or new simulation in the browser.",
+    "Synthetic observations; not measured flight data.",
+    "Uncertainty is uncalibrated and this is not certified navigation."
+  ]
+}
