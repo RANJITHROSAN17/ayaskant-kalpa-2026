@@ -17,8 +17,8 @@
       "output_cep50_m": 0.0,
       "output_cep95_m": 0.0,
       "ins_cep95_m": 217.815,
-      "mean_update_ms": 12.527,
-      "p95_update_ms": 15.084,
+      "mean_update_ms": 12.057,
+      "p95_update_ms": 13.914,
       "source_sample_counts": {
         "GNSS": 240
       },
@@ -37,8 +37,8 @@
       "output_cep50_m": 47.953,
       "output_cep95_m": 203.66,
       "ins_cep95_m": 217.815,
-      "mean_update_ms": 12.327,
-      "p95_update_ms": 16.934,
+      "mean_update_ms": 12.939,
+      "p95_update_ms": 15.804,
       "source_sample_counts": {
         "GNSS": 30,
         "MAGNETIC": 174,
@@ -59,8 +59,8 @@
       "output_cep50_m": 124.365,
       "output_cep95_m": 217.815,
       "ins_cep95_m": 217.815,
-      "mean_update_ms": 12.552,
-      "p95_update_ms": 14.946,
+      "mean_update_ms": 12.402,
+      "p95_update_ms": 14.459,
       "source_sample_counts": {
         "GNSS": 30,
         "MAGNETIC": 103,
@@ -81,8 +81,8 @@
       "output_cep50_m": 47.953,
       "output_cep95_m": 203.66,
       "ins_cep95_m": 217.815,
-      "mean_update_ms": 12.488,
-      "p95_update_ms": 14.817,
+      "mean_update_ms": 12.234,
+      "p95_update_ms": 13.606,
       "source_sample_counts": {
         "GNSS": 30,
         "MAGNETIC": 174,

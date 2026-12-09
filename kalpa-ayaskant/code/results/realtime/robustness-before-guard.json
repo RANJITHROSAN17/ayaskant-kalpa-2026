@@ -1,0 +1,755 @@
+{
+  "status": "synthetic_only_not_flight_validation",
+  "map": "Perth_800",
+  "warning": "Constructed observations and fault injections; not aircraft performance, certification, or calibrated safety probabilities.",
+  "cases": [
+    {
+      "case": "baseline",
+      "seed": 23,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 27.03942636764155,
+        "p95": 57.62499238039461,
+        "max": 66.55218804672103,
+        "terminal": 35.22401571670335
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "MAGNETIC": 60
+      },
+      "degraded_fraction_after_60s": 0.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 1.0,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; 5 nT magnetic noise"
+    },
+    {
+      "case": "baseline",
+      "seed": 24,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 20.757994706327885,
+        "p95": 46.11869326309088,
+        "max": 62.96484822045031,
+        "terminal": 16.811006893152626
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "MAGNETIC": 60
+      },
+      "degraded_fraction_after_60s": 0.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 1.0,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; 5 nT magnetic noise"
+    },
+    {
+      "case": "baseline",
+      "seed": 25,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 65.88321315664771,
+        "p95": 114.73203412195787,
+        "max": 121.06563662981635,
+        "terminal": 76.60923845270311
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "MAGNETIC": 60
+      },
+      "degraded_fraction_after_60s": 0.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 1.0,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; 5 nT magnetic noise"
+    },
+    {
+      "case": "high_noise",
+      "seed": 23,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 85.08001526455313,
+        "p95": 213.74821555892947,
+        "max": 308.4657787741102,
+        "terminal": 95.53849973574673
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "MAGNETIC": 60
+      },
+      "degraded_fraction_after_60s": 0.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 1.0,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; 20 nT magnetic noise"
+    },
+    {
+      "case": "high_noise",
+      "seed": 24,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 138.5227488584929,
+        "p95": 285.6911921155375,
+        "max": 433.76254935326807,
+        "terminal": 251.7822884739988
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "MAGNETIC": 56,
+        "INS": 4
+      },
+      "degraded_fraction_after_60s": 0.06666666666666667,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 0.75,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; 20 nT magnetic noise"
+    },
+    {
+      "case": "high_noise",
+      "seed": 25,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 95.03669239026338,
+        "p95": 202.47212488769156,
+        "max": 342.10948618183573,
+        "terminal": 68.84763006787661
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "MAGNETIC": 60
+      },
+      "degraded_fraction_after_60s": 0.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 0.95,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; 20 nT magnetic noise"
+    },
+    {
+      "case": "magnetic_bias",
+      "seed": 23,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 533.9403786947939,
+        "p95": 674.7998426602968,
+        "max": 677.1687094788612,
+        "terminal": 494.44808817435063
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "MAGNETIC": 60
+      },
+      "degraded_fraction_after_60s": 0.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 0.55,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; +100 nT magnetic bias from 60 s"
+    },
+    {
+      "case": "magnetic_bias",
+      "seed": 24,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 528.9320761711949,
+        "p95": 574.4977523209267,
+        "max": 583.5370666005397,
+        "terminal": 460.34116734215223
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "MAGNETIC": 56,
+        "INS": 4
+      },
+      "degraded_fraction_after_60s": 0.06666666666666667,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 0.25,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; +100 nT magnetic bias from 60 s"
+    },
+    {
+      "case": "magnetic_bias",
+      "seed": 25,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 517.5862311586209,
+        "p95": 560.9951214640231,
+        "max": 567.6499684758861,
+        "terminal": 432.86720857398274
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "MAGNETIC": 57,
+        "INS": 3
+      },
+      "degraded_fraction_after_60s": 0.05,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 0.4166666666666667,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; +100 nT magnetic bias from 60 s"
+    },
+    {
+      "case": "flat_map",
+      "seed": 23,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "INS": 60
+      },
+      "degraded_fraction_after_60s": 1.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 0.23333333333333334,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; estimator uses a flat magnetic map"
+    },
+    {
+      "case": "flat_map",
+      "seed": 24,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "INS": 60
+      },
+      "degraded_fraction_after_60s": 1.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 0.23333333333333334,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; estimator uses a flat magnetic map"
+    },
+    {
+      "case": "flat_map",
+      "seed": 25,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "INS": 60
+      },
+      "degraded_fraction_after_60s": 1.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 0.23333333333333334,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; estimator uses a flat magnetic map"
+    },
+    {
+      "case": "limited_coverage",
+      "seed": 23,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "INS": 60
+      },
+      "degraded_fraction_after_60s": 1.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 0.23333333333333334,
+      "minimum_particle_map_coverage_after_60s": 0.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; estimator map truncated north of initial fix"
+    },
+    {
+      "case": "limited_coverage",
+      "seed": 24,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "INS": 60
+      },
+      "degraded_fraction_after_60s": 1.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 0.23333333333333334,
+      "minimum_particle_map_coverage_after_60s": 0.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; estimator map truncated north of initial fix"
+    },
+    {
+      "case": "limited_coverage",
+      "seed": 25,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "INS": 60
+      },
+      "degraded_fraction_after_60s": 1.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 0.23333333333333334,
+      "minimum_particle_map_coverage_after_60s": 0.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; estimator map truncated north of initial fix"
+    },
+    {
+      "case": "initial_fix_error",
+      "seed": 23,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 31.699383733111866,
+        "p95": 83.43680053954417,
+        "max": 100.3172625219877,
+        "terminal": 23.45842027743068
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "MAGNETIC": 55,
+        "INS": 5
+      },
+      "degraded_fraction_after_60s": 0.08333333333333333,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 0.9166666666666666,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; initial fix displaced 100 m north"
+    },
+    {
+      "case": "initial_fix_error",
+      "seed": 24,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 40.75016619844173,
+        "p95": 87.61114967768349,
+        "max": 91.87968528930364,
+        "terminal": 6.577703333878584
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "MAGNETIC": 60
+      },
+      "degraded_fraction_after_60s": 0.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 1.0,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; initial fix displaced 100 m north"
+    },
+    {
+      "case": "initial_fix_error",
+      "seed": 25,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 31.1708266010645,
+        "p95": 133.03536197488614,
+        "max": 139.15670711920833,
+        "terminal": 12.582516488526588
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "MAGNETIC": 60
+      },
+      "degraded_fraction_after_60s": 0.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 1.0,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS withheld; initial fix displaced 100 m north"
+    },
+    {
+      "case": "static_spoof",
+      "seed": 23,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 27.03942636764155,
+        "p95": 57.62499238039461,
+        "max": 66.55218804672103,
+        "terminal": 35.22401571670335
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "MAGNETIC": 60
+      },
+      "degraded_fraction_after_60s": 0.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 1.0,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 60,
+      "first_rejection_latency_s": 0.0,
+      "description": "GNSS offset by 500 m from 60 s"
+    },
+    {
+      "case": "static_spoof",
+      "seed": 24,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 20.757994706327885,
+        "p95": 46.11869326309088,
+        "max": 62.96484822045031,
+        "terminal": 16.811006893152626
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "MAGNETIC": 60
+      },
+      "degraded_fraction_after_60s": 0.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 1.0,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 60,
+      "first_rejection_latency_s": 0.0,
+      "description": "GNSS offset by 500 m from 60 s"
+    },
+    {
+      "case": "static_spoof",
+      "seed": 25,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 65.88321315664771,
+        "p95": 114.73203412195787,
+        "max": 121.06563662981635,
+        "terminal": 76.60923845270311
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "MAGNETIC": 60
+      },
+      "degraded_fraction_after_60s": 0.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 1.0,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 60,
+      "first_rejection_latency_s": 0.0,
+      "description": "GNSS offset by 500 m from 60 s"
+    },
+    {
+      "case": "nominal_gnss",
+      "seed": 23,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "terminal": 0.0
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "GNSS": 60
+      },
+      "degraded_fraction_after_60s": 0.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 1.0,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS available; no injected fault"
+    },
+    {
+      "case": "nominal_gnss",
+      "seed": 24,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "terminal": 0.0
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "GNSS": 60
+      },
+      "degraded_fraction_after_60s": 0.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 1.0,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS available; no injected fault"
+    },
+    {
+      "case": "nominal_gnss",
+      "seed": 25,
+      "samples": 120,
+      "assessment_window_s": [
+        60,
+        119.0
+      ],
+      "navigator_errors_m": {
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "terminal": 0.0
+      },
+      "ins_errors_m": {
+        "median": 86.64321663222862,
+        "p95": 111.68077651143787,
+        "max": 114.46277294260683,
+        "terminal": 114.46277294260683
+      },
+      "sources_after_60s": {
+        "GNSS": 60
+      },
+      "degraded_fraction_after_60s": 0.0,
+      "heuristic_uncertainty_coverage_fraction_after_60s": 1.0,
+      "minimum_particle_map_coverage_after_60s": 1.0,
+      "rejected_before_60s": 0,
+      "rejected_after_60s": 0,
+      "first_rejection_latency_s": null,
+      "description": "GNSS available; no injected fault"
+    }
+  ]
+}

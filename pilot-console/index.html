@@ -26,7 +26,7 @@
   </header>
 
   <div class="safety-banner" role="note">
-    <strong>Not for operational flight.</strong> <span id="mode-note">Research interface. Position, confidence and uncertainty are experimental and uncalibrated.</span>
+    <strong>Not for operational flight.</strong> <span id="mode-note">Research interface. Position, confidence and uncertainty are experimental and uncalibrated.</span> Magnetic / INS disagreement monitoring is experimental: faults can still go undetected, and INS fallback is not guaranteed safe.
   </div>
 
   <section class="pipeline-card" aria-labelledby="pipeline-heading">
@@ -99,6 +99,8 @@
       <div class="integrity-status"><span class="label">GNSS state</span><strong id="gnss-state">UNAVAILABLE</strong></div>
       <dl class="diagnostics">
         <div><dt>Magnetic aiding</dt><dd id="mag-available">—</dd></div>
+        <div><dt>Magnetic / INS disagreement</dt><dd id="mag-ins-disagreement">—</dd></div>
+        <div><dt>Disagreement guard</dt><dd id="mag-guard">—</dd></div>
         <div><dt>Magnetic confidence</dt><dd id="mag-confidence">—</dd></div>
         <div><dt>Map coverage</dt><dd id="map-coverage">—</dd></div>
         <div><dt>Observability</dt><dd id="observability">—</dd></div>
@@ -106,7 +108,7 @@
         <div><dt>NIS statistic</dt><dd id="nis">—</dd></div>
       </dl>
       <div class="meter-block"><div class="meter-label"><span>Magnetic confidence</span><span id="confidence-value">0%</span></div><div class="meter"><i id="confidence-bar"></i></div></div>
-      <p class="fine-print">Confidence is a heuristic from map coverage, particle agreement and terrain gradient. It is not a probability of safety.</p>
+      <p class="fine-print">Disagreement guard latches on sustained separation; it cannot identify which source is wrong. Confidence and uncertainty are uncalibrated, not safety probabilities or protection limits.</p>
     </aside>
 
     <section class="card controls-card" aria-labelledby="controls-heading">
@@ -131,9 +133,20 @@
       <p class="fine-print">Replay observations are synthetic and processed by the Python navigator; hosted replays are precomputed. Simulated truth is shown only for replay, not as an aircraft position source.</p>
     </section>
 
+    <section class="card research-card" aria-labelledby="research-heading">
+      <div class="card-heading"><div><p class="eyebrow">Validation explorer · synthetic only</p><h2 id="research-heading">When does the estimate fail?</h2></div><span class="badge warning">Not flight evidence</span></div>
+      <p class="research-intro">Explore the same constructed cases before and after the experimental magnetic / INS disagreement guard. The guard was designed after inspecting these cases; this is not an independent test.</p>
+      <div class="research-controls"><label for="research-case">Test condition <select id="research-case"></select></label><label for="research-seed">Noise seed <select id="research-seed"></select></label></div>
+      <div class="research-chart" aria-label="Comparison of position errors" id="research-chart">
+        <p id="research-loading" role="status">Loading benchmark results…</p>
+      </div>
+      <p class="research-detail" id="research-detail"></p>
+      <p class="research-note">Each bar is the 95th percentile horizontal error from 60–119 seconds of one simulated 120-second route, not a safety limit. A lower number does not prove the estimate is safe. GNSS nominal uses a perfect simulated fix. <a href="assets/robustness-summary.txt">Read the benchmark and limitations</a>.</p>
+    </section>
+
     <section class="card events-card" aria-labelledby="events-heading">
       <div class="card-heading compact"><div><p class="eyebrow">Decision timeline</p><h2 id="events-heading">Events</h2></div><button type="button" class="text-button" id="clear-events">Clear</button></div>
-      <ol id="events" class="event-list" aria-live="polite"><li class="event-empty">No transitions yet.</li></ol>
+      <ol id="events" class="event-list" tabindex="0" aria-label="Navigation decision events" aria-live="polite"><li class="event-empty">No transitions yet.</li></ol>
     </section>
 
     <section class="card chart-card" aria-labelledby="chart-heading">
@@ -145,5 +158,6 @@
 
   <footer><span>Ayaskant / PARAKH · Research build 1.0</span><span id="footer-status">Initializing service</span></footer>
   <script src="app.js" defer></script>
+  <script src="robustness.js" defer></script>
 </body>
 </html>
