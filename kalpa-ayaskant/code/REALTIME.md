@@ -166,3 +166,19 @@ References:
 6. Complete the assurance and certification work required by the intended aviation operation.
 
 Until those gates are met, the correct label remains **experimental advisory**.
+
+## Moving map and recorded-flight evaluation
+
+The pilot console displays the navigator's estimate and INS/GNSS tracks on the local magnetic map by default. The optional **online geographic map** requests visible OpenStreetMap raster tiles directly from its public service; it needs internet and discloses the viewed tile area and IP address to the provider. It is an ordinary street map, **not an aeronautical chart**. Tile failure does not stop the navigator. An uncertainty ellipse represents the existing heuristic horizontal uncertainty, not a calibrated protection limit. Hosted scenarios and their truth track remain explicitly synthetic. Live service mode displays only observations actually sent to it; it does not collect aircraft telemetry by itself.
+
+`evaluate_realtime_flight.py` is a causal offline replay/scoring tool for separately obtained recordings. It runs the same experimental navigator with **all GNSS inputs withheld**, then loads the separate reference file for scoring. It does not establish that an upstream INS track was independently generated: verify that the INS, velocity, initial fix, calibration and preprocessing do not use post-initialization GNSS, reference data, or future samples. Otherwise the test is not GNSS-denied. Inputs must be timestamp-aligned and in SI units; `raw_total_nt` must be aircraft-compensated, `diurnal_nt` an aligned correction. Map altitude compatibility and coverage must be assessed independently; this causal evaluator does not altitude-continue the map. Filter parameters are uncalibrated defaults, not performance claims.
+
+Telemetry CSV columns: `timestamp_s,ins_lat_deg,ins_lon_deg,altitude_m,velocity_north_mps,velocity_east_mps,raw_total_nt,diurnal_nt`. Separate reference CSV: `timestamp_s,latitude_deg,longitude_deg`. Timestamps must match exactly, be finite and strictly increasing; align/resample externally with a documented method. The report contains per-sample estimates, INS baseline and navigator median, 95th-percentile, terminal and maximum horizontal error, plus descriptive uncertainty coverage. No measured aircraft dataset is included or claimed.
+
+```sh
+python evaluate_realtime_flight.py telemetry.csv held_out_reference.csv \
+  --map Perth_800 --initial-lat 44.75 --initial-lon -76.0 \
+  --year 2020.5 --output flight-evaluation.json
+```
+
+Use the actual independently declared initial fix, acquisition year and compatible map; coordinates above are illustrative. Obtain flight data lawfully, separate tuning and held-out flights, and test multiple routes, outage durations, map conditions and aircraft. DME/VOR, terrain and camera fusion are **not implemented or certified**; no claims about their performance are made. Do not use any output for flight or operational decisions.
