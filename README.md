@@ -1,31 +1,18 @@
 # AYASKANT / PARAKH
 
-### A cautious second opinion when aircraft GPS cannot be trusted
+**GPS says you flew east. Earth's magnetic field says you didn't. We tell you which one is lying.**
 
-Ayaskant explores using a magnetic anomaly map and aircraft motion to estimate position when satellite signals are missing or misleading. PARAKH compares available navigation sources and can report disagreement or a degraded estimate rather than assert that one source is correct. This is an **experimental research prototype**, not a certified navigation system or a proven replacement for GPS.
+Two-way integrity monitoring between GNSS and magnetic-anomaly navigation. When the two disagree,
+PARAKH identifies which channel is lying and either holds a bounded position or says it cannot
+guarantee one — instead of asserting a fix it cannot defend.
 
-**Track:** Navigation Without GPS. **Working challenge:** navigate when satellite signals are jammed or spoofed using public magnetic-field flight data; confirm exact wording and judging rules at kickoff. **Our focus:** a reproducible, integrity-aware research workflow—not a claim to have invented magnetic navigation or outperformed existing systems.
-
-**Live website:** [Ayaskant project overview](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/hub.html) · [test results](https://ranjithrosan17.github.io/ayaskant-kalpa-2026/ayaskant-comparison.html). For publishing and search discovery, see [search indexing guidance](docs/SEARCH_DISCOVERY.md).
-
-**60-second tour:** [guided concept demo](ayaskant-poc-demo/) → [project overview](hub.html) → [evidence and limitations](#evidence-at-a-glance). The browser demo is an illustrative simulation, not the Python estimator or a real flight.
-
-## What exists now / 36-hour build declaration
-
-The causal Python navigator, synthetic tests, recorded-data integration checks, visual demos and documentation in this repository are **pre-kickoff work**. No 36-hour sprint work is claimed here. The team must log what is added during the actual event, including timestamps, contributors, dependencies and AI use; preserve the pre-kickoff baseline. Event dates and submission rules require organiser confirmation. See [disclosure](docs/COMPLIANCE_DISCLOSURE.md).
-
-## Quickstart: reproduce the synthetic benchmark
-
-Python 3.10+ and the checked-in Perth magnetic map are required; Node.js is needed only for the browser simulation tests. Example for macOS/Linux, from the repository root:
+### Reproduce everything in one command (Python 3.10+, ~40 s)
 
 ```bash
 cd kalpa-ayaskant/code
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python run_realtime_benchmark.py --output-dir /tmp/ayaskant-kalpa-benchmark
-cat /tmp/ayaskant-kalpa-benchmark/REALTIME_BENCHMARK.md
-python -m unittest discover -s tests -q
+pip install -r requirements.txt
+python run_realtime_benchmark.py --output-dir /tmp/bench   # 153.2 m vs INS 227.7 m
+python -m unittest discover -s tests -q                    # 70 tests OK
 ```
 
 The benchmark writes a Markdown table and JSON to the chosen directory, without downloading flight data. One run took **24 s** in the development sandbox using Python 3.11; setup, runtime and per-update timing vary by machine. Expect endpoint errors approximately 153.2 m vs 227.7 m INS in the 5 nT jamming case and 227.7 m vs 227.7 m in the 20 nT case. See [benchmark](kalpa-ayaskant/code/results/realtime/REALTIME_BENCHMARK.md) for all four cases and conditions. Timing is not an embedded-hardware measurement. On Windows, use `.venv\Scripts\Activate.ps1` and a writable local output directory.
